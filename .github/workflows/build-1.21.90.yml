@@ -1,0 +1,32 @@
+name: Build Geyser with 1.21.90
+on:
+  push:
+    branches: [build-1.21.90]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the last official Geyser commit that supports 1.21.90
+        run: |
+          git clone https://github.com/GeyserMC/Geyser.git src
+          cd src
+          git checkout d35667a7ec9dbd85427d9307ac43b828fec17c2f
+          git submodule update --init --recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Spigot and Velocity jars
+        working-directory: src
+        run: ./gradlew :spigot:build :velocity:build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geyser-1.21.90
+          path: |
+            src/bootstrap/spigot/build/libs/Geyser-Spigot.jar
+            src/bootstrap/velocity/build/libs/Geyser-Velocity.jar
+          if-no-files-found: error
