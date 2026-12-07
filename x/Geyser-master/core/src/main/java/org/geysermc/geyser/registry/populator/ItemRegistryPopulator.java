@@ -46,6 +46,8 @@ import org.cloudburstmc.nbt.NbtMap;
 import org.cloudburstmc.nbt.NbtMapBuilder;
 import org.cloudburstmc.nbt.NbtUtils;
 import org.cloudburstmc.protocol.bedrock.codec.v1001.Bedrock_v1001;
+import org.cloudburstmc.protocol.bedrock.codec.v786.Bedrock_v786;
+import org.cloudburstmc.protocol.bedrock.codec.v800.Bedrock_v800;
 import org.cloudburstmc.protocol.bedrock.codec.v2168.Bedrock_v2168;
 import org.cloudburstmc.protocol.bedrock.codec.v2193.Bedrock_v2193;
 import org.cloudburstmc.protocol.bedrock.data.definitions.BlockDefinition;
@@ -153,6 +155,8 @@ public class ItemRegistryPopulator {
     // TODO: ideally split the populating of the Java ITEM registry (non-vanilla items) from the populating of item mappings
     public static void populate() {
         List<PaletteVersion> paletteVersions = new ArrayList<>(3);
+        paletteVersions.add(new PaletteVersion("1_21_70", Bedrock_v786.CODEC.getProtocolVersion(), WildernessBoundConverter.itemMappings()));
+        paletteVersions.add(new PaletteVersion("1_21_80", Bedrock_v800.CODEC.getProtocolVersion(), WildernessBoundConverter.itemMappings()));
         paletteVersions.add(new PaletteVersion("26_30", Bedrock_v1001.CODEC.getProtocolVersion(), WildernessBoundConverter.itemMappings()));
         paletteVersions.add(new PaletteVersion("26_40", Bedrock_v2168.CODEC.getProtocolVersion(), WildernessBoundConverter.itemMappings()));
         paletteVersions.add(new PaletteVersion("26_50", Bedrock_v2193.CODEC.getProtocolVersion()));
@@ -317,12 +321,23 @@ public class ItemRegistryPopulator {
 
                 String bedrockIdentifier = mappingItem.getBedrockIdentifier();
                 ItemDefinition definition = definitions.get(bedrockIdentifier);
+                boolean legacyPlaceholder = false;
+                if (definition == null && LegacyBlockFallback.isLegacy(palette.version())) {
+                    // Предмета нет в этой старой версии клиента - показываем бумагу вместо него
+                    GeyserMappingItem placeholder = items.get("minecraft:paper");
+                    if (placeholder != null && definitions.get(placeholder.getBedrockIdentifier()) != null) {
+                        mappingItem = placeholder;
+                        bedrockIdentifier = mappingItem.getBedrockIdentifier();
+                        definition = definitions.get(bedrockIdentifier);
+                        legacyPlaceholder = true;
+                    }
+                }
                 if (definition == null) {
                     throw new RuntimeException("Missing Bedrock ItemDefinition in version " + palette.version() + " for mapping: " + mappingItem);
                 }
 
                 BlockDefinition bedrockBlock = null;
-                Integer firstBlockRuntimeId = entry.getValue().getFirstBlockRuntimeId();
+                Integer firstBlockRuntimeId = legacyPlaceholder ? null : entry.getValue().getFirstBlockRuntimeId();
                 BlockDefinition customBlockItemOverride = null;
                 if (firstBlockRuntimeId != null) {
                     BlockDefinition blockOverride = bedrockBlockIdOverrides.get(bedrockIdentifier);

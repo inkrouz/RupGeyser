@@ -45,6 +45,8 @@ import org.cloudburstmc.nbt.NbtMapBuilder;
 import org.cloudburstmc.nbt.NbtType;
 import org.cloudburstmc.nbt.NbtUtils;
 import org.cloudburstmc.protocol.bedrock.codec.v1001.Bedrock_v1001;
+import org.cloudburstmc.protocol.bedrock.codec.v786.Bedrock_v786;
+import org.cloudburstmc.protocol.bedrock.codec.v800.Bedrock_v800;
 import org.cloudburstmc.protocol.bedrock.codec.v2168.Bedrock_v2168;
 import org.cloudburstmc.protocol.bedrock.codec.v2193.Bedrock_v2193;
 import org.cloudburstmc.protocol.bedrock.data.BlockPropertyData;
@@ -123,6 +125,8 @@ public final class BlockRegistryPopulator {
 
     private static void registerBedrockBlocks() {
         var blockMappers = ImmutableMap.<ObjectIntPair<String>, Remapper>builder()
+                .put(ObjectIntPair.of("1_21_70", Bedrock_v786.CODEC.getProtocolVersion()), WildernessBoundConverter::convertBlock)
+                .put(ObjectIntPair.of("1_21_80", Bedrock_v800.CODEC.getProtocolVersion()), WildernessBoundConverter::convertBlock)
                 .put(ObjectIntPair.of("26_30", Bedrock_v1001.CODEC.getProtocolVersion()), WildernessBoundConverter::convertBlock)
                 .put(ObjectIntPair.of("26_40", Bedrock_v2168.CODEC.getProtocolVersion()), WildernessBoundConverter::convertBlock)
                 .put(ObjectIntPair.of("26_50", Bedrock_v2193.CODEC.getProtocolVersion()), tag -> tag)
@@ -233,6 +237,8 @@ public final class BlockRegistryPopulator {
             Iterator<NbtMap> blocksIterator = BLOCKS_NBT.iterator();
 
             Remapper stateMapper = blockMappers.get(palette);
+            // Старые клиенты (1.21.7x/1.21.8x): блоков, добавленных позже, в их палитре нет - подбираем замену
+            LegacyBlockFallback legacyFallback = LegacyBlockFallback.isLegacy(palette.key()) ? new LegacyBlockFallback(vanillaBlockStates) : null;
 
             GeyserBedrockBlock[] javaToBedrockBlocks = new GeyserBedrockBlock[JAVA_BLOCKS_SIZE];
             GeyserBedrockBlock[] javaToVanillaBedrockBlocks = new GeyserBedrockBlock[JAVA_BLOCKS_SIZE];
@@ -265,6 +271,9 @@ public final class BlockRegistryPopulator {
 
                 NbtMap originalBedrockTag = buildBedrockState(blockState, entry);
                 NbtMap bedrockTag = stateMapper.remap(originalBedrockTag);
+                if (legacyFallback != null) {
+                    bedrockTag = legacyFallback.resolve(bedrockTag);
+                }
 
                 GeyserBedrockBlock vanillaBedrockDefinition = blockStateOrderedMap.get(bedrockTag);
 
