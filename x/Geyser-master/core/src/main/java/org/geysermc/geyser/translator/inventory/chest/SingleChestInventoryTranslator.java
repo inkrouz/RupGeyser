@@ -25,11 +25,13 @@
 
 package org.geysermc.geyser.translator.inventory.chest;
 
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.cloudburstmc.math.vector.Vector3i;
 import org.cloudburstmc.protocol.bedrock.data.inventory.ContainerSlotType;
 import org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType;
 import org.geysermc.geyser.GeyserImpl;
 import org.geysermc.geyser.inventory.Generic9X3Container;
+import org.geysermc.geyser.inventory.Inventory;
 import org.geysermc.geyser.inventory.holder.BlockInventoryHolder;
 import org.geysermc.geyser.inventory.holder.InventoryHolder;
 import org.geysermc.geyser.level.block.Blocks;
@@ -81,7 +83,7 @@ public class SingleChestInventoryTranslator extends ChestInventoryTranslator<Gen
     }
 
     @Override
-    public boolean canReuseInventory(GeyserSession session, @org.checkerframework.checker.nullness.qual.NonNull org.geysermc.geyser.inventory.Inventory newInventory, @org.checkerframework.checker.nullness.qual.NonNull org.geysermc.geyser.inventory.Inventory oldInventory) {
+    public boolean canReuseInventory(GeyserSession session, @NonNull Inventory newInventory, @NonNull Inventory oldInventory) {
         if (oldInventory.getHolderId() != -1 || newInventory.getHolderId() != -1) {
             return false;
         }

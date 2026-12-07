@@ -28,7 +28,7 @@ jobs:
         if: failure()
         run: |
           git fetch -q origin inventoryui-entity && git checkout -q inventoryui-entity
-          grep -nE "error:|FAILED|What went wrong|Caused by|Exception" /tmp/build.log | head -80 > build-error.log || true
+          grep -E -A3 "error:" /tmp/build.log | head -120 > build-error.log || true
           echo ---- >> build-error.log
           tail -120 /tmp/build.log >> build-error.log
           git config user.name ci && git config user.email ci@example.com
