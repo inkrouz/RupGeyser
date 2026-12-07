@@ -173,9 +173,25 @@ public class InventoryUtils {
      * Opens and updates an inventory
      */
     public static void openAndUpdateInventory(InventoryHolder<?> holder) {
+        // Окна на невидимой сущности (InventoryUI): ресурспаку нужно время, чтобы применить название
+        // (число рядов) и привязку сущности. Без паузы клиент 1.21.90+ рисует лишний/сплющенный ряд.
+        if (holder.inventory() instanceof org.geysermc.geyser.inventory.Container container
+                && container.getHolderId() != -1 && !container.isUsingRealBlock()) {
+            holder.session().scheduleInEventLoop(() -> {
+                if (holder.session().getInventoryHolder() != holder || holder.inventory().getHolderId() == -1) {
+                    return;
+                }
+                holder.openInventory();
+                holder.updateInventory();
+            }, ENTITY_WINDOW_OPEN_DELAY_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+            return;
+        }
         holder.openInventory();
         holder.updateInventory();
     }
+
+    /** Пауза (10 тиков) между привязкой сущности и открытием окна, как в InventoryUI. */
+    private static final long ENTITY_WINDOW_OPEN_DELAY_MS = 500;
 
     /**
      * Closes the inventory that matches the java id.
