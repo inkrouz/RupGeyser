@@ -17,12 +17,16 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Build Geyser-Spigot
-        working-directory: x/Geyser-master
-        run: ./gradlew :spigot:build -x test --no-daemon --stacktrace
+        run: |
+          # Geyser определяет версию по git, а исходники лежат в подпапке: собираем в отдельном git-репозитории
+          rm -rf /tmp/geyser-build && cp -r x/Geyser-master /tmp/geyser-build
+          cd /tmp/geyser-build
+          git init -q -b main && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "build"
+          ./gradlew :spigot:build -x test --no-daemon --stacktrace
       - name: Find jar
         run: |
           mkdir -p dist
-          J=$(ls x/Geyser-master/bootstrap/spigot/build/libs/Geyser-Spigot*.jar | grep -v -- '-sources\|-javadoc\|-dev' | head -1)
+          J=$(ls /tmp/geyser-build/bootstrap/spigot/build/libs/Geyser-Spigot*.jar | grep -v -- '-sources\|-javadoc\|-dev' | head -1)
           echo "jar: $J"
           cp "$J" dist/Geyser-Spigot-inventoryui.jar
           ls -la dist
