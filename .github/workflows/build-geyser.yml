@@ -22,7 +22,17 @@ jobs:
           rm -rf /tmp/geyser-build && cp -r x/Geyser-master /tmp/geyser-build
           cd /tmp/geyser-build
           git init -q -b main && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "build"
-          ./gradlew :spigot:build -x test --no-daemon --stacktrace
+          set -o pipefail
+          ./gradlew :spigot:build -x test --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+      - name: Save build log on failure
+        if: failure()
+        run: |
+          git fetch -q origin inventoryui-entity && git checkout -q inventoryui-entity
+          grep -nE "error:|FAILED|What went wrong|Caused by|Exception" /tmp/build.log | head -80 > build-error.log || true
+          echo ---- >> build-error.log
+          tail -120 /tmp/build.log >> build-error.log
+          git config user.name ci && git config user.email ci@example.com
+          git add build-error.log && git commit -qm "CI: лог ошибки сборки" && git push -q origin inventoryui-entity
       - name: Find jar
         run: |
           mkdir -p dist
