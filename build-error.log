@@ -1,0 +1,9 @@
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[23:57:12 [m[31mERROR[m[m] Exception in thread "main" java.lang.IllegalStateException: English locale not found in Geyser. Did you clone the submodules? (git submodule update --init)
+[23:57:12 [m[31mERROR[m[m] 	at org.geysermc.geyser.text.GeyserLocale.init(GeyserLocale.java:74)
+[23:57:12 [m[31mERROR[m[m] 	at org.geysermc.geyser.platform.standalone.GeyserStandaloneBootstrap.main(GeyserStandaloneBootstrap.java:89)
+----
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[23:57:12 [m[31mERROR[m[m] Exception in thread "main" java.lang.IllegalStateException: English locale not found in Geyser. Did you clone the submodules? (git submodule update --init)
+[23:57:12 [m[31mERROR[m[m] 	at org.geysermc.geyser.text.GeyserLocale.init(GeyserLocale.java:74)
+[23:57:12 [m[31mERROR[m[m] 	at org.geysermc.geyser.platform.standalone.GeyserStandaloneBootstrap.main(GeyserStandaloneBootstrap.java:89)
