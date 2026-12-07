@@ -1,0 +1,188 @@
+package org.geysermc.geyser.session.cache;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.cloudburstmc.nbt.NbtMap;
+import org.cloudburstmc.nbt.NbtType;
+import org.geysermc.geyser.GeyserImpl;
+import org.geysermc.geyser.entity.type.living.animal.FrogEntity;
+import org.geysermc.geyser.entity.type.living.animal.TemperatureVariantAnimal;
+import org.geysermc.geyser.entity.type.living.animal.VariantHolder;
+import org.geysermc.geyser.entity.type.living.animal.nautilus.ZombieNautilusEntity;
+import org.geysermc.geyser.entity.type.living.animal.tameable.CatEntity;
+import org.geysermc.geyser.entity.type.living.animal.tameable.WolfEntity;
+import org.geysermc.geyser.inventory.item.BannerPattern;
+import org.geysermc.geyser.inventory.item.GeyserInstrument;
+import org.geysermc.geyser.inventory.recipe.TrimRecipes;
+import org.geysermc.geyser.item.enchantment.Enchantment;
+import org.geysermc.geyser.level.JavaDimension;
+import org.geysermc.geyser.level.JukeboxSong;
+import org.geysermc.geyser.level.PaintingType;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.objects.Object2IntMap;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import org.geysermc.geyser.platform.spigot.shaded.net.kyori.adventure.key.Key;
+import org.geysermc.geyser.session.GeyserSession;
+import org.geysermc.geyser.session.cache.registry.JavaRegistries;
+import org.geysermc.geyser.session.cache.registry.JavaRegistry;
+import org.geysermc.geyser.session.cache.registry.JavaRegistryKey;
+import org.geysermc.geyser.session.cache.registry.JavaRegistryProvider;
+import org.geysermc.geyser.session.cache.registry.RegistryEntryContext;
+import org.geysermc.geyser.session.cache.registry.RegistryEntryData;
+import org.geysermc.geyser.session.cache.registry.RegistryUnit;
+import org.geysermc.geyser.session.cache.registry.SimpleJavaRegistry;
+import org.geysermc.geyser.session.dialog.Dialog;
+import org.geysermc.geyser.text.ChatDecoration;
+import org.geysermc.geyser.translator.level.BiomeTranslator;
+import org.geysermc.geyser.translator.protocol.java.entity.JavaDamageEventTranslator;
+import org.geysermc.geyser.util.MinecraftKey;
+import org.geysermc.mcprotocollib.protocol.MinecraftProtocol;
+import org.geysermc.mcprotocollib.protocol.data.game.RegistryEntry;
+import org.geysermc.mcprotocollib.protocol.packet.configuration.clientbound.ClientboundRegistryDataPacket;
+import org.jetbrains.annotations.VisibleForTesting;
+
+public final class RegistryCache implements JavaRegistryProvider {
+   private static final Map<JavaRegistryKey<?>, Map<Key, NbtMap>> DEFAULTS;
+   @VisibleForTesting
+   public static final Map<JavaRegistryKey<?>, RegistryCache.RegistryReader<?>> READERS = new HashMap<>();
+   private final GeyserSession session;
+   private final Reference2ObjectMap<JavaRegistryKey<?>, SimpleJavaRegistry<?>> registries;
+
+   public RegistryCache(GeyserSession session) {
+      this.session = session;
+      this.registries = new Reference2ObjectOpenHashMap<>(READERS.size());
+
+      for (JavaRegistryKey<?> registry : READERS.keySet()) {
+         this.registries.put(registry, new SimpleJavaRegistry());
+      }
+   }
+
+   public void load(ClientboundRegistryDataPacket packet) {
+      JavaRegistryKey registryKey = JavaRegistries.fromKey(packet.getRegistry());
+      if (registryKey != null) {
+         RegistryCache.RegistryReader reader = READERS.get(registryKey);
+         if (reader == null) {
+            throw new IllegalStateException("Expected reader for registry " + registryKey);
+         }
+
+         try {
+            readRegistry(this.session, registryKey, this.registries.get(registryKey), reader, packet.getEntries());
+         } catch (Exception var5) {
+            GeyserImpl.getInstance().getLogger().error("Failed parsing registry entries for " + registryKey + "!", var5);
+         }
+      } else {
+         GeyserImpl.getInstance().getLogger().debug("Ignoring registry of type " + packet.getRegistry());
+      }
+   }
+
+   @Override
+   public <T> JavaRegistry<T> registry(JavaRegistryKey<T> registryKey) {
+      if (!this.registries.containsKey(registryKey)) {
+         throw new IllegalArgumentException("The given registry is not data-driven");
+      } else {
+         return (JavaRegistry<T>)this.registries.get(registryKey);
+      }
+   }
+
+   private static <T> void readRegistry(
+      GeyserSession session,
+      JavaRegistryKey<T> registryKey,
+      SimpleJavaRegistry<T> registry,
+      RegistryCache.RegistryReader<T> reader,
+      List<RegistryEntry> entries
+   ) {
+      Map<Key, NbtMap> localRegistry = null;
+      Object2IntMap<Key> entryIdMap = new Object2IntOpenHashMap<>();
+
+      for (int i = 0; i < entries.size(); i++) {
+         entryIdMap.put(entries.get(i).getId(), i);
+      }
+
+      List<RegistryEntryData<T>> builder = new ArrayList<>(entries.size());
+
+      for (int i = 0; i < entries.size(); i++) {
+         RegistryEntry entry = entries.get(i);
+         if (entry.getData() == null) {
+            if (localRegistry == null) {
+               localRegistry = DEFAULTS.get(registryKey);
+            }
+
+            entry = new RegistryEntry(entry.getId(), localRegistry.get(entry.getId()));
+         }
+
+         RegistryEntryContext context = new RegistryEntryContext(entry, key -> entryIdMap.getOrDefault(key, -1), Optional.of(session));
+         T cacheEntry = reader.read(context);
+         if (cacheEntry == null) {
+            throw new IllegalStateException("Registry reader returned null for an entry!");
+         }
+
+         builder.add(i, new RegistryEntryData<>(i, entry.getId(), cacheEntry));
+      }
+
+      registry.reset(builder);
+   }
+
+   private static <T> void register(JavaRegistryKey<T> registryKey, RegistryCache.RegistryReader<T> reader) {
+      if (READERS.containsKey(registryKey)) {
+         throw new IllegalStateException("Tried to register registry reader for " + registryKey + " twice!");
+      } else {
+         READERS.put(registryKey, reader);
+      }
+   }
+
+   public static void init() {
+   }
+
+   static {
+      register(JavaRegistries.CHAT_TYPE, ChatDecoration::readChatType);
+      register(JavaRegistries.DIMENSION_TYPE, JavaDimension::read);
+      register(JavaRegistries.BIOME, BiomeTranslator::loadServerBiome);
+      register(JavaRegistries.ENCHANTMENT, Enchantment::read);
+      register(JavaRegistries.BANNER_PATTERN, context -> BannerPattern.getByJavaIdentifier(context.id()));
+      register(JavaRegistries.INSTRUMENT, GeyserInstrument::read);
+      register(JavaRegistries.JUKEBOX_SONG, JukeboxSong::read);
+      register(JavaRegistries.PAINTING_VARIANT, context -> PaintingType.getByName(context.id()));
+      register(JavaRegistries.TRIM_MATERIAL, TrimRecipes::readTrimMaterial);
+      register(JavaRegistries.TRIM_PATTERN, TrimRecipes::readTrimPattern);
+      register(JavaRegistries.DAMAGE_TYPE, JavaDamageEventTranslator::readDamageCause);
+      register(JavaRegistries.DIALOG, Dialog::readDialog);
+      register(JavaRegistries.WORLD_CLOCK, RegistryCache.RegistryReader.UNIT);
+      register(JavaRegistries.CAT_VARIANT, VariantHolder.reader(CatEntity.BuiltInVariant.class, CatEntity.BuiltInVariant.BLACK));
+      register(JavaRegistries.CAT_SOUND_VARIANT, RegistryCache.RegistryReader.UNIT);
+      register(JavaRegistries.FROG_VARIANT, VariantHolder.reader(FrogEntity.BuiltInVariant.class, FrogEntity.BuiltInVariant.TEMPERATE));
+      register(JavaRegistries.WOLF_VARIANT, VariantHolder.reader(WolfEntity.BuiltInVariant.class, WolfEntity.BuiltInVariant.PALE));
+      register(JavaRegistries.WOLF_SOUND_VARIANT, RegistryCache.RegistryReader.UNIT);
+      register(JavaRegistries.PIG_VARIANT, TemperatureVariantAnimal.VARIANT_READER);
+      register(JavaRegistries.PIG_SOUND_VARIANT, RegistryCache.RegistryReader.UNIT);
+      register(JavaRegistries.COW_VARIANT, TemperatureVariantAnimal.VARIANT_READER);
+      register(JavaRegistries.COW_SOUND_VARIANT, RegistryCache.RegistryReader.UNIT);
+      register(JavaRegistries.CHICKEN_VARIANT, TemperatureVariantAnimal.VARIANT_READER);
+      register(JavaRegistries.CHICKEN_SOUND_VARIANT, RegistryCache.RegistryReader.UNIT);
+      register(JavaRegistries.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusEntity.VARIANT_READER);
+      NbtMap tag = MinecraftProtocol.loadNetworkCodec();
+      Map<JavaRegistryKey<?>, Map<Key, NbtMap>> defaults = new HashMap<>();
+      READERS.forEach((key, $) -> {
+         List<NbtMap> rawValues = tag.getCompound(key.registryKey().asString()).getList("value", NbtType.COMPOUND);
+         Map<Key, NbtMap> values = new HashMap<>();
+
+         for (NbtMap value : rawValues) {
+            Key name = MinecraftKey.key(value.getString("name"));
+            values.put(name, value.getCompound("element"));
+         }
+
+         defaults.put((JavaRegistryKey<?>)key, Map.copyOf(values));
+      });
+      DEFAULTS = Map.copyOf(defaults);
+   }
+
+   @FunctionalInterface
+   public interface RegistryReader<T> {
+      RegistryCache.RegistryReader<RegistryUnit> UNIT = context -> RegistryUnit.INSTANCE;
+
+      T read(RegistryEntryContext context);
+   }
+}

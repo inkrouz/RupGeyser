@@ -1,0 +1,152 @@
+package org.geysermc.geyser.translator.inventory;
+
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.cloudburstmc.math.vector.Vector3i;
+import org.cloudburstmc.nbt.NbtMap;
+import org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType;
+import org.cloudburstmc.protocol.bedrock.data.inventory.ItemData;
+import org.geysermc.geyser.inventory.GeyserItemStack;
+import org.geysermc.geyser.inventory.InventoryHolder;
+import org.geysermc.geyser.inventory.LecternContainer;
+import org.geysermc.geyser.inventory.updater.ContainerInventoryUpdater;
+import org.geysermc.geyser.level.block.Blocks;
+import org.geysermc.geyser.level.block.property.Properties;
+import org.geysermc.geyser.level.block.type.LecternBlock;
+import org.geysermc.geyser.session.GeyserSession;
+import org.geysermc.geyser.translator.item.BedrockItemBuilder;
+import org.geysermc.geyser.util.BlockEntityUtils;
+import org.geysermc.geyser.util.InventoryUtils;
+import org.geysermc.geyser.util.MathUtils;
+import org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponentTypes;
+import org.geysermc.mcprotocollib.protocol.data.game.item.component.WritableBookContent;
+import org.geysermc.mcprotocollib.protocol.data.game.item.component.WrittenBookContent;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.inventory.ServerboundContainerButtonClickPacket;
+
+public class LecternInventoryTranslator extends AbstractBlockInventoryTranslator<LecternContainer> {
+   public LecternInventoryTranslator() {
+      super(1, Blocks.LECTERN, ContainerType.LECTERN, ContainerInventoryUpdater.INSTANCE);
+   }
+
+   public boolean prepareInventory(GeyserSession session, LecternContainer container) {
+      super.prepareInventory(session, container);
+      if (container.isBookInPlayerInventory()) {
+         this.updateBook(session, container, container.getItem(0));
+      }
+
+      return true;
+   }
+
+   public void openInventory(GeyserSession session, LecternContainer container) {
+      if (container.getBlockEntityTag() != null && !session.isDroppingLecternBook()) {
+         super.openInventory(session, container);
+      }
+   }
+
+   public boolean requiresOpeningDelay(GeyserSession session, LecternContainer container) {
+      return false;
+   }
+
+   public void closeInventory(GeyserSession session, LecternContainer container, boolean force) {
+      Vector3i position = container.getHolderPosition();
+      BlockEntityUtils.updateBlockEntity(session, LecternBlock.getBaseLecternTag(position, false), position);
+      session.setPendingOrCurrentBedrockInventoryId(-1);
+      session.setClosingInventory(false);
+      super.closeInventory(session, container, force);
+      if (container.isUsingRealBlock()) {
+         Runnable closeLecternRunnable = () -> {
+            boolean hasBook = session.getGeyser().getWorldManager().blockAt(session, position).getValue(Properties.HAS_BOOK, false);
+            BlockEntityUtils.updateBlockEntity(session, LecternBlock.getBaseLecternTag(position, hasBook), position);
+         };
+         if (force) {
+            session.scheduleInEventLoop(closeLecternRunnable, 100L, TimeUnit.MILLISECONDS);
+         } else {
+            closeLecternRunnable.run();
+         }
+      }
+   }
+
+   public void updateProperty(GeyserSession session, LecternContainer container, int key, int value) {
+      if (key == 0) {
+         container.setCurrentBedrockPage(value / 2);
+         if (container.getBlockEntityTag() != null) {
+            container.setBlockEntityTag(container.getBlockEntityTag().toBuilder().putInt("page", container.getCurrentBedrockPage()).build());
+            BlockEntityUtils.updateBlockEntity(session, container.getBlockEntityTag(), container.getHolderPosition());
+         }
+      }
+   }
+
+   public void updateInventory(GeyserSession session, LecternContainer container) {
+      GeyserItemStack itemStack = container.getItem(0);
+      if (!itemStack.isEmpty()) {
+         boolean wasDropping = session.isDroppingLecternBook();
+         int oldBookHash = container.getCurrentBookHash();
+         this.updateBook(session, container, itemStack);
+         if (!wasDropping && container.getBlockEntityTag() != null && oldBookHash == 0) {
+            this.openInventory(session, container);
+         }
+      }
+   }
+
+   public void updateSlot(GeyserSession session, LecternContainer container, int slot) {
+      super.updateSlot(session, container, slot);
+      if (slot == 0) {
+         this.updateBook(session, container, container.getItem(0));
+      }
+   }
+
+   @Nullable
+   public ContainerType closeContainerType(LecternContainer container) {
+      return null;
+   }
+
+   private void updateBook(GeyserSession session, LecternContainer container, GeyserItemStack book) {
+      if (session.isDroppingLecternBook()) {
+         InventoryHolder<?> holder = session.getInventoryHolder();
+         if (holder != null && !container.isBookInPlayerInventory()) {
+            ServerboundContainerButtonClickPacket packet = new ServerboundContainerButtonClickPacket(container.getJavaId(), 3);
+            session.sendDownstreamGamePacket(packet);
+            InventoryUtils.closeInventory(session, container.getJavaId(), false);
+         }
+
+         session.setDroppingLecternBook(false);
+      } else if (!Objects.equals(book.hashCode(), container.getCurrentBookHash())) {
+         Vector3i position = container.getHolderPosition();
+         NbtMap blockEntityTag;
+         int currentPage;
+         if (book.hasNonBaseComponents()) {
+            int pages = 0;
+            WrittenBookContent writtenBookComponents = book.getComponent(DataComponentTypes.WRITTEN_BOOK_CONTENT);
+            if (writtenBookComponents != null) {
+               pages = writtenBookComponents.getPages().size();
+            } else {
+               WritableBookContent writableBookComponents = book.getComponent(DataComponentTypes.WRITABLE_BOOK_CONTENT);
+               if (writableBookComponents != null) {
+                  pages = writableBookComponents.getPages().size();
+               }
+            }
+
+            currentPage = (int)MathUtils.clamp((float)container.getCurrentBedrockPage(), 0.0F, (float)(pages - 1));
+            container.setMaxPages(pages == 0 ? 0 : pages / 2);
+            ItemData itemData = book.getItemData(session);
+            blockEntityTag = LecternBlock.createLecternTag(position, BedrockItemBuilder.createItemNbt(itemData).build(), currentPage, pages);
+         } else {
+            blockEntityTag = LecternBlock.getBaseLecternTag(position, true);
+            currentPage = 0;
+            container.setMaxPages(0);
+         }
+
+         container.setCurrentBookHash(book.hashCode());
+         container.setCurrentBedrockPage(currentPage);
+         container.setBlockEntityTag(blockEntityTag);
+         BlockEntityUtils.updateBlockEntity(session, blockEntityTag, position);
+      }
+   }
+
+   public LecternContainer createInventory(
+      GeyserSession session, String name, int windowId, org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerType containerType
+   ) {
+      return new LecternContainer(session, name, windowId, this.size, containerType);
+   }
+}

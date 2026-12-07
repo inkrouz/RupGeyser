@@ -1,0 +1,13 @@
+package org.geysermc.geyser.platform.spigot.shaded.org.incendo.cloud.services.annotation;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+import org.geysermc.geyser.platform.spigot.shaded.org.incendo.cloud.services.ExecutionOrder;
+
+@Target({ElementType.TYPE, ElementType.METHOD})
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Order {
+   ExecutionOrder value() default ExecutionOrder.SOON;
+}

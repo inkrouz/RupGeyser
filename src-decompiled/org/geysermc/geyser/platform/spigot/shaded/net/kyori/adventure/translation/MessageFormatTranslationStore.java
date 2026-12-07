@@ -1,0 +1,22 @@
+package org.geysermc.geyser.platform.spigot.shaded.net.kyori.adventure.translation;
+
+import java.text.MessageFormat;
+import java.util.Locale;
+import org.geysermc.geyser.platform.spigot.shaded.net.kyori.adventure.key.Key;
+import org.jspecify.annotations.Nullable;
+
+final class MessageFormatTranslationStore extends AbstractTranslationStore.StringBased<MessageFormat> {
+   MessageFormatTranslationStore(final Key name) {
+      super(name);
+   }
+
+   protected MessageFormat parse(final String string, final Locale locale) {
+      return new MessageFormat(string, locale);
+   }
+
+   @Nullable
+   @Override
+   public MessageFormat translate(final String key, final Locale locale) {
+      return this.translationValue(key, locale);
+   }
+}

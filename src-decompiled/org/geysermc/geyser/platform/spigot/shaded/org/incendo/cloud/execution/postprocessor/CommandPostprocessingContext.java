@@ -1,0 +1,25 @@
+package org.geysermc.geyser.platform.spigot.shaded.org.incendo.cloud.execution.postprocessor;
+
+import org.apiguardian.api.API;
+import org.apiguardian.api.API.Status;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.geysermc.geyser.platform.spigot.shaded.org.incendo.cloud.Command;
+import org.geysermc.geyser.platform.spigot.shaded.org.incendo.cloud.context.CommandContext;
+import org.immutables.value.Value.Immutable;
+
+@API(
+   status = Status.STABLE
+)
+@Immutable
+public interface CommandPostprocessingContext<C> {
+   @NonNull
+   static <C> CommandPostprocessingContext<C> of(@NonNull final CommandContext<C> commandContext, @NonNull final Command<C> command) {
+      return CommandPostprocessingContextImpl.of(commandContext, command);
+   }
+
+   @NonNull
+   CommandContext<C> commandContext();
+
+   @NonNull
+   Command<C> command();
+}

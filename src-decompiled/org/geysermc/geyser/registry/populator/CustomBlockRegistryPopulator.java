@@ -1,0 +1,512 @@
+package org.geysermc.geyser.registry.populator;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.Map.Entry;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.cloudburstmc.nbt.NbtMap;
+import org.cloudburstmc.nbt.NbtMapBuilder;
+import org.cloudburstmc.nbt.NbtType;
+import org.cloudburstmc.protocol.bedrock.data.BlockPropertyData;
+import org.geysermc.geyser.GeyserImpl;
+import org.geysermc.geyser.api.block.custom.CustomBlockData;
+import org.geysermc.geyser.api.block.custom.CustomBlockPermutation;
+import org.geysermc.geyser.api.block.custom.CustomBlockState;
+import org.geysermc.geyser.api.block.custom.component.BoxComponent;
+import org.geysermc.geyser.api.block.custom.component.CustomBlockComponents;
+import org.geysermc.geyser.api.block.custom.component.GeometryComponent;
+import org.geysermc.geyser.api.block.custom.component.MaterialInstance;
+import org.geysermc.geyser.api.block.custom.component.PlacementConditions;
+import org.geysermc.geyser.api.block.custom.component.TransformationComponent;
+import org.geysermc.geyser.api.block.custom.nonvanilla.JavaBlockState;
+import org.geysermc.geyser.api.block.custom.property.CustomBlockProperty;
+import org.geysermc.geyser.api.block.custom.property.PropertyType;
+import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
+import org.geysermc.geyser.api.util.CreativeCategory;
+import org.geysermc.geyser.level.block.Blocks;
+import org.geysermc.geyser.level.block.GeyserCustomBlockState;
+import org.geysermc.geyser.level.block.type.Block;
+import org.geysermc.geyser.level.physics.BoundingBox;
+import org.geysermc.geyser.level.physics.PistonBehavior;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.ints.IntSet;
+import org.geysermc.geyser.platform.spigot.shaded.it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import org.geysermc.geyser.registry.BlockRegistries;
+import org.geysermc.geyser.registry.mappings.MappingsConfigReader;
+import org.geysermc.geyser.registry.mappings.MappingsType;
+import org.geysermc.geyser.registry.type.CustomSkull;
+import org.geysermc.geyser.translator.collision.OtherCollision;
+import org.geysermc.geyser.util.BlockUtils;
+import org.geysermc.geyser.util.MathUtils;
+
+public class CustomBlockRegistryPopulator {
+   public static AtomicInteger BLOCK_ID = new AtomicInteger();
+   public static final int START_OFFSET = 10000;
+   private static Set<CustomBlockData> CUSTOM_BLOCKS;
+   private static Map<String, CustomBlockData> CUSTOM_BLOCK_ITEM_OVERRIDES;
+   private static Map<JavaBlockState, CustomBlockState> NON_VANILLA_BLOCK_STATE_OVERRIDES;
+   private static Map<String, CustomBlockState> BLOCK_STATE_OVERRIDES_QUEUE;
+
+   public static void populate(CustomBlockRegistryPopulator.Stage stage) {
+      if (GeyserImpl.getInstance().config().gameplay().enableCustomContent()) {
+         switch (stage) {
+            case DEFINITION:
+               populateBedrock();
+               break;
+            case VANILLA_REGISTRATION:
+               populateVanilla();
+               break;
+            case NON_VANILLA_REGISTRATION:
+               populateNonVanilla();
+               break;
+            case CUSTOM_REGISTRATION:
+               registration();
+               break;
+            default:
+               throw new IllegalArgumentException("Unknown stage: " + stage);
+         }
+      }
+   }
+
+   private static void populateBedrock() {
+      CUSTOM_BLOCKS = new ObjectOpenHashSet<>();
+      CUSTOM_BLOCK_ITEM_OVERRIDES = new HashMap<>();
+      NON_VANILLA_BLOCK_STATE_OVERRIDES = new HashMap<>();
+      BLOCK_STATE_OVERRIDES_QUEUE = new HashMap<>();
+      final Set<String> customBlockIdentifiers = new ObjectOpenHashSet<>();
+      GeyserImpl.getInstance().getEventBus().fire(new GeyserDefineCustomBlocksEvent() {
+         @Override
+         public void register(@NonNull CustomBlockData customBlockData) {
+            if (customBlockData.name().isEmpty()) {
+               throw new IllegalArgumentException("Custom block name must have at least 1 character.");
+            } else if (!customBlockIdentifiers.add(customBlockData.identifier())) {
+               throw new IllegalArgumentException("Another custom block was already registered under the identifier: " + customBlockData.identifier());
+            } else if (Character.isDigit(customBlockData.name().charAt(0))) {
+               throw new IllegalArgumentException("Custom block can not start with a digit. Name: " + customBlockData.name());
+            } else {
+               CustomBlockRegistryPopulator.CUSTOM_BLOCKS.add(customBlockData);
+            }
+         }
+
+         @Override
+         public void registerOverride(@NonNull String javaIdentifier, @NonNull CustomBlockState customBlockState) {
+            if (!CustomBlockRegistryPopulator.CUSTOM_BLOCKS.contains(customBlockState.block())) {
+               throw new IllegalArgumentException("Custom block is unregistered. Name: " + customBlockState.name());
+            } else {
+               CustomBlockRegistryPopulator.BLOCK_STATE_OVERRIDES_QUEUE.put(javaIdentifier, customBlockState);
+            }
+         }
+
+         @Override
+         public void registerItemOverride(@NonNull String javaIdentifier, @NonNull CustomBlockData customBlockData) {
+            if (!CustomBlockRegistryPopulator.CUSTOM_BLOCKS.contains(customBlockData)) {
+               throw new IllegalArgumentException("Custom block is unregistered. Name: " + customBlockData.name());
+            } else {
+               CustomBlockRegistryPopulator.CUSTOM_BLOCK_ITEM_OVERRIDES.put(javaIdentifier, customBlockData);
+            }
+         }
+
+         @Override
+         public void registerOverride(@NonNull JavaBlockState javaBlockState, @NonNull CustomBlockState customBlockState) {
+            if (!CustomBlockRegistryPopulator.CUSTOM_BLOCKS.contains(customBlockState.block())) {
+               throw new IllegalArgumentException("Custom block is unregistered. Name: " + customBlockState.name());
+            } else {
+               CustomBlockRegistryPopulator.NON_VANILLA_BLOCK_STATE_OVERRIDES.put(javaBlockState, customBlockState);
+            }
+         }
+      });
+   }
+
+   private static void populateVanilla() {
+      Int2ObjectMap<CustomBlockState> blockStateOverrides = new Int2ObjectOpenHashMap<>();
+
+      for (CustomSkull customSkull : BlockRegistries.CUSTOM_SKULLS.get().values()) {
+         CUSTOM_BLOCKS.add(customSkull.getCustomBlockData());
+      }
+
+      for (Entry<String, CustomBlockState> entry : BLOCK_STATE_OVERRIDES_QUEUE.entrySet()) {
+         int id = BlockRegistries.JAVA_BLOCK_STATE_IDENTIFIER_TO_ID.getOrDefault(entry.getKey(), Integer.valueOf(-1));
+         if (id == -1) {
+            GeyserImpl.getInstance()
+               .getLogger()
+               .warning("Custom block state override for Java Identifier: " + entry.getKey() + " could not be registered as it is not a valid block state.");
+         } else {
+            CustomBlockState oldBlockState = blockStateOverrides.put(id, entry.getValue());
+            if (oldBlockState != null) {
+               GeyserImpl.getInstance()
+                  .getLogger()
+                  .warning(
+                     "Duplicate block state override for Java Identifier: "
+                        + entry.getKey()
+                        + " Old override: "
+                        + oldBlockState.name()
+                        + " New override: "
+                        + entry.getValue().name()
+                  );
+            }
+         }
+      }
+
+      BLOCK_STATE_OVERRIDES_QUEUE = null;
+      MappingsConfigReader.loadCustomMappingsFromJson(MappingsType.BLOCKS, (key, block) -> {
+         CUSTOM_BLOCKS.add(block.data());
+         if (block.overrideItem()) {
+            CUSTOM_BLOCK_ITEM_OVERRIDES.put(block.javaIdentifier(), block.data());
+         }
+
+         block.states().forEach((javaIdentifier, customBlockState) -> {
+            int idx = BlockRegistries.JAVA_BLOCK_STATE_IDENTIFIER_TO_ID.getOrDefault(javaIdentifier, Integer.valueOf(-1));
+            blockStateOverrides.put(idx, customBlockState);
+         });
+      });
+      BlockRegistries.CUSTOM_BLOCK_STATE_OVERRIDES.set(blockStateOverrides);
+      if (!blockStateOverrides.isEmpty()) {
+         GeyserImpl.getInstance().getLogger().info("Registered " + blockStateOverrides.size() + " custom block overrides.");
+      }
+
+      BlockRegistries.CUSTOM_BLOCK_ITEM_OVERRIDES.set(CUSTOM_BLOCK_ITEM_OVERRIDES);
+      if (!CUSTOM_BLOCK_ITEM_OVERRIDES.isEmpty()) {
+         GeyserImpl.getInstance().getLogger().info("Registered " + CUSTOM_BLOCK_ITEM_OVERRIDES.size() + " custom block item overrides.");
+      }
+   }
+
+   private static void populateNonVanilla() {
+      BlockRegistries.NON_VANILLA_BLOCK_STATE_OVERRIDES.set(NON_VANILLA_BLOCK_STATE_OVERRIDES);
+      if (NON_VANILLA_BLOCK_STATE_OVERRIDES.isEmpty()) {
+         BlockRegistries.BLOCK_STATES.freeze();
+      } else {
+         BlockRegistryPopulator.MIN_CUSTOM_RUNTIME_ID = BlockRegistries.NON_VANILLA_BLOCK_STATE_OVERRIDES
+            .get()
+            .keySet()
+            .stream()
+            .min(Comparator.comparing(JavaBlockState::javaId))
+            .orElseThrow()
+            .javaId();
+         int maxCustomRuntimeID = BlockRegistries.NON_VANILLA_BLOCK_STATE_OVERRIDES
+            .get()
+            .keySet()
+            .stream()
+            .max(Comparator.comparing(JavaBlockState::javaId))
+            .orElseThrow()
+            .javaId();
+         if (BlockRegistryPopulator.MIN_CUSTOM_RUNTIME_ID < BlockRegistries.BLOCK_STATES.get().size()) {
+            throw new RuntimeException(
+               "Non vanilla custom block state overrides runtime ID must start after the last vanilla block state ("
+                  + BlockRegistryPopulator.JAVA_BLOCKS_SIZE
+                  + ")"
+            );
+         } else {
+            BlockRegistryPopulator.JAVA_BLOCKS_SIZE = maxCustomRuntimeID + 1;
+            IntSet usedNonVanillaRuntimeIDs = new IntOpenHashSet();
+
+            for (JavaBlockState javaBlockState : BlockRegistries.NON_VANILLA_BLOCK_STATE_OVERRIDES.get().keySet()) {
+               if (!usedNonVanillaRuntimeIDs.add(javaBlockState.javaId())) {
+                  throw new RuntimeException(
+                     "Duplicate runtime ID " + javaBlockState.javaId() + " for non vanilla Java block state " + javaBlockState.identifier()
+                  );
+               }
+
+               String javaId = javaBlockState.identifier();
+               int stateRuntimeId = javaBlockState.javaId();
+               String pistonBehavior = javaBlockState.pistonBehavior();
+               Block.Builder builder = Block.builder()
+                  .javaId(stateRuntimeId)
+                  .destroyTime(javaBlockState.blockHardness())
+                  .pushReaction(pistonBehavior == null ? PistonBehavior.NORMAL : PistonBehavior.getByName(pistonBehavior));
+               if (!javaBlockState.canBreakWithHand()) {
+                  builder.requiresCorrectToolForDrops();
+               }
+
+               String cleanJavaIdentifier = BlockUtils.getCleanIdentifier(javaBlockState.identifier());
+               Block block = new Block(cleanJavaIdentifier, builder);
+               block.setJavaId(javaBlockState.stateGroupId());
+               BlockRegistries.JAVA_BLOCKS.registerWithAnyIndex(javaBlockState.stateGroupId(), block, Blocks.AIR);
+               BlockRegistries.JAVA_BLOCK_STATE_IDENTIFIER_TO_ID.register(javaId, Integer.valueOf(stateRuntimeId));
+               BlockRegistries.NON_VANILLA_BLOCK_IDS.register(set -> set.set(stateRuntimeId));
+               BoundingBox[] geyserCollisions = Arrays.stream(javaBlockState.collision())
+                  .map(box -> new BoundingBox(box.middleX(), box.middleY(), box.middleZ(), box.sizeX(), box.sizeY(), box.sizeZ()))
+                  .toArray(BoundingBox[]::new);
+               OtherCollision collision = new OtherCollision(geyserCollisions);
+               BlockRegistries.COLLISIONS.registerWithAnyIndex(javaBlockState.javaId(), collision, collision);
+            }
+
+            BlockRegistries.BLOCK_STATES.freeze();
+            if (!NON_VANILLA_BLOCK_STATE_OVERRIDES.isEmpty()) {
+               GeyserImpl.getInstance().getLogger().info("Registered " + NON_VANILLA_BLOCK_STATE_OVERRIDES.size() + " non-vanilla block overrides.");
+            }
+         }
+      }
+   }
+
+   private static void registration() {
+      BlockRegistries.CUSTOM_BLOCKS.set(CUSTOM_BLOCKS.toArray(new CustomBlockData[0]));
+      if (!CUSTOM_BLOCKS.isEmpty()) {
+         GeyserImpl.getInstance().getLogger().info("Registered " + CUSTOM_BLOCKS.size() + " custom blocks.");
+      }
+   }
+
+   static void generateCustomBlockStates(CustomBlockData customBlock, List<NbtMap> blockStates, List<CustomBlockState> customExtBlockStates) {
+      int totalPermutations = 1;
+
+      for (CustomBlockProperty<?> property : customBlock.properties().values()) {
+         totalPermutations *= property.values().size();
+      }
+
+      for (int i = 0; i < totalPermutations; i++) {
+         NbtMapBuilder statesBuilder = NbtMap.builder();
+         int permIndex = i;
+
+         for (CustomBlockProperty<?> property : customBlock.properties().values()) {
+            statesBuilder.put(property.name(), property.values().get(permIndex % property.values().size()));
+            permIndex /= property.values().size();
+         }
+
+         NbtMap states = statesBuilder.build();
+         blockStates.add(NbtMap.builder().putString("name", customBlock.identifier()).putCompound("states", states).build());
+         customExtBlockStates.add(new GeyserCustomBlockState(customBlock, states));
+      }
+   }
+
+   static BlockPropertyData generateBlockPropertyData(CustomBlockData customBlock) {
+      List<NbtMap> permutations = new ArrayList<>();
+
+      for (CustomBlockPermutation permutation : customBlock.permutations()) {
+         permutations.add(
+            NbtMap.builder().putCompound("components", convertComponents(permutation.components())).putString("condition", permutation.condition()).build()
+         );
+      }
+
+      List<NbtMap> properties = new ArrayList<>();
+
+      for (CustomBlockProperty<?> property : customBlock.properties().values()) {
+         NbtMapBuilder propertyBuilder = NbtMap.builder().putString("name", property.name());
+         if (property.type() == PropertyType.booleanProp()) {
+            propertyBuilder.putList("enum", NbtType.BYTE, List.of((byte)0, (byte)1));
+         } else if (property.type() == PropertyType.integerProp()) {
+            propertyBuilder.putList("enum", NbtType.INT, (Collection<Integer>)property.values());
+         } else if (property.type() == PropertyType.stringProp()) {
+            propertyBuilder.putList("enum", NbtType.STRING, (Collection<String>)property.values());
+         }
+
+         properties.add(propertyBuilder.build());
+      }
+
+      CreativeCategory creativeCategory = customBlock.creativeCategory() != null ? customBlock.creativeCategory() : CreativeCategory.NONE;
+      String creativeGroup = customBlock.creativeGroup() != null ? customBlock.creativeGroup() : "";
+      NbtMapBuilder propertyTag = NbtMap.builder()
+         .putCompound("components", convertComponents(customBlock.components()))
+         .putCompound(
+            "menu_category",
+            NbtMap.builder()
+               .putString("category", creativeCategory.bedrockName())
+               .putString("group", creativeGroup)
+               .putBoolean("is_hidden_in_commands", false)
+               .build()
+         )
+         .putInt("molangVersion", 1)
+         .putList("permutations", NbtType.COMPOUND, permutations)
+         .putList("properties", NbtType.COMPOUND, properties)
+         .putCompound("vanilla_block_data", NbtMap.builder().putInt("block_id", BLOCK_ID.getAndIncrement()).build());
+      return new BlockPropertyData(customBlock.identifier(), propertyTag.build());
+   }
+
+   private static NbtMap convertComponents(CustomBlockComponents components) {
+      if (components == null) {
+         return NbtMap.EMPTY;
+      } else {
+         NbtMapBuilder builder = NbtMap.builder();
+         if (components.displayName() != null) {
+            builder.putCompound("minecraft:display_name", NbtMap.builder().putString("value", components.displayName()).build());
+         }
+
+         BoxComponent selectionBox = components.selectionBox();
+         if (selectionBox != null) {
+            builder.putCompound("minecraft:selection_box", convertBox(selectionBox));
+         }
+
+         Set<BoxComponent> collisionBoxes = components.collisionBoxes();
+         if (!collisionBoxes.isEmpty()) {
+            builder.putCompound("minecraft:collision_box", convertCollisionBoxes(components.collisionBoxes()));
+         }
+
+         GeometryComponent geometryComponent = components.geometry();
+         if (geometryComponent != null) {
+            NbtMapBuilder geometryBuilder = NbtMap.builder();
+            geometryBuilder.putString("identifier", geometryComponent.identifier());
+            Map<String, String> boneVisibility = geometryComponent.boneVisibility();
+            if (boneVisibility != null) {
+               NbtMapBuilder boneVisibilityBuilder = NbtMap.builder();
+               boneVisibility.forEach(boneVisibilityBuilder::putString);
+               geometryBuilder.putCompound("bone_visibility", boneVisibilityBuilder.build());
+            }
+
+            builder.putCompound("minecraft:geometry", geometryBuilder.build());
+         }
+
+         if (!components.materialInstances().isEmpty()) {
+            NbtMapBuilder materialsBuilder = NbtMap.builder();
+
+            for (Entry<String, MaterialInstance> entry : components.materialInstances().entrySet()) {
+               MaterialInstance materialInstance = entry.getValue();
+               NbtMapBuilder materialBuilder = NbtMap.builder()
+                  .putFloat("ambient_occlusion", materialInstance.ambientOcclusionExponent())
+                  .putBoolean("isotropic", materialInstance.isotropic());
+               materialBuilder.putBoolean("packed_bools", materialInstance.faceDimming());
+               if (materialInstance.renderMethod() != null) {
+                  materialBuilder.putString("render_method", materialInstance.renderMethod());
+               }
+
+               if (materialInstance.tintMethod() != null) {
+                  materialBuilder.putString("tint_method", materialInstance.tintMethod());
+               }
+
+               if (materialInstance.texture() != null) {
+                  materialBuilder.putString("texture", materialInstance.texture());
+               }
+
+               materialsBuilder.putCompound(entry.getKey(), materialBuilder.build());
+            }
+
+            builder.putCompound(
+               "minecraft:material_instances",
+               NbtMap.builder().putCompound("mappings", NbtMap.EMPTY).putCompound("materials", materialsBuilder.build()).build()
+            );
+         }
+
+         List<PlacementConditions> placementFilter = components.placementFilter();
+         if (placementFilter != null) {
+            builder.putCompound(
+               "minecraft:placement_filter", NbtMap.builder().putList("conditions", NbtType.COMPOUND, convertPlacementFilter(placementFilter)).build()
+            );
+         }
+
+         Float destructibleByMining = components.destructibleByMining();
+         if (destructibleByMining != null) {
+            builder.putCompound("minecraft:destructible_by_mining", NbtMap.builder().putFloat("value", destructibleByMining).build());
+         }
+
+         Float friction = components.friction();
+         if (friction != null) {
+            builder.putCompound("minecraft:friction", NbtMap.builder().putFloat("value", friction).build());
+         }
+
+         Integer lightEmission = components.lightEmission();
+         if (lightEmission != null) {
+            builder.putCompound("minecraft:light_emission", NbtMap.builder().putByte("emission", lightEmission.byteValue()).build());
+         }
+
+         Integer lightDampening = components.lightDampening();
+         if (lightDampening != null) {
+            builder.putCompound("minecraft:light_dampening", NbtMap.builder().putByte("lightLevel", lightDampening.byteValue()).build());
+         }
+
+         TransformationComponent transformationComponent = components.transformation();
+         if (transformationComponent != null) {
+            builder.putCompound(
+               "minecraft:transformation",
+               NbtMap.builder()
+                  .putInt("RX", MathUtils.unwrapDegreesToInt((float)transformationComponent.rx()) / 90)
+                  .putInt("RY", MathUtils.unwrapDegreesToInt((float)transformationComponent.ry()) / 90)
+                  .putInt("RZ", MathUtils.unwrapDegreesToInt((float)transformationComponent.rz()) / 90)
+                  .putFloat("SX", transformationComponent.sx())
+                  .putFloat("SY", transformationComponent.sy())
+                  .putFloat("SZ", transformationComponent.sz())
+                  .putFloat("TX", transformationComponent.tx())
+                  .putFloat("TY", transformationComponent.ty())
+                  .putFloat("TZ", transformationComponent.tz())
+                  .build()
+            );
+         }
+
+         if (components.placeAir()) {
+            builder.putCompound("minecraft:on_player_placing", NbtMap.builder().putString("triggerType", "geyser:place_event").build());
+         }
+
+         if (!components.tags().isEmpty()) {
+            components.tags().forEach(tag -> builder.putCompound("tag:" + tag, NbtMap.EMPTY));
+         }
+
+         return builder.build();
+      }
+   }
+
+   private static NbtMap convertCollisionBoxes(Set<BoxComponent> boxes) {
+      List<NbtMap> boxesNbt = new ArrayList<>();
+      boolean empty = true;
+
+      for (BoxComponent boxComponent : boxes) {
+         if (!boxComponent.isEmpty()) {
+            empty = false;
+            float minX = 8.0F + boxComponent.originX();
+            float minY = boxComponent.originY();
+            float minZ = 8.0F + boxComponent.originZ();
+            boxesNbt.add(
+               NbtMap.builder()
+                  .putFloat("minX", minX)
+                  .putFloat("minY", minY)
+                  .putFloat("minZ", minZ)
+                  .putFloat("maxX", minX + boxComponent.sizeX())
+                  .putFloat("maxY", minY + boxComponent.sizeY())
+                  .putFloat("maxZ", minZ + boxComponent.sizeZ())
+                  .build()
+            );
+         }
+      }
+
+      return NbtMap.builder().putBoolean("enabled", !empty).putList("boxes", NbtType.COMPOUND, boxesNbt).build();
+   }
+
+   private static NbtMap convertBox(BoxComponent boxComponent) {
+      return NbtMap.builder()
+         .putBoolean("enabled", !boxComponent.isEmpty())
+         .putList("origin", NbtType.FLOAT, boxComponent.originX(), boxComponent.originY(), boxComponent.originZ())
+         .putList("size", NbtType.FLOAT, boxComponent.sizeX(), boxComponent.sizeY(), boxComponent.sizeZ())
+         .build();
+   }
+
+   private static List<NbtMap> convertPlacementFilter(List<PlacementConditions> placementFilter) {
+      List<NbtMap> conditions = new ArrayList<>();
+      placementFilter.forEach(condition -> {
+         NbtMapBuilder conditionBuilder = NbtMap.builder();
+         byte allowedFaces = 0;
+
+         for (PlacementConditions.Face face : condition.allowedFaces()) {
+            allowedFaces = (byte)(allowedFaces | 1 << face.ordinal());
+         }
+
+         conditionBuilder.putByte("allowed_faces", allowedFaces);
+         List<NbtMap> blockFilters = new ArrayList<>();
+         condition.blockFilters().forEach((value, type) -> {
+            NbtMapBuilder blockFilterBuilder = NbtMap.builder();
+            switch (type) {
+               case BLOCK:
+                  blockFilterBuilder.putString("name", value);
+                  break;
+               case TAG:
+                  blockFilterBuilder.putString("tags", value).putInt("tags_version", 6);
+            }
+
+            blockFilters.add(blockFilterBuilder.build());
+         });
+         conditionBuilder.putList("block_filters", NbtType.COMPOUND, blockFilters);
+         conditions.add(conditionBuilder.build());
+      });
+      return conditions;
+   }
+
+   public static enum Stage {
+      DEFINITION,
+      VANILLA_REGISTRATION,
+      NON_VANILLA_REGISTRATION,
+      CUSTOM_REGISTRATION;
+   }
+}

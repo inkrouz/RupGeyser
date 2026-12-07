@@ -1,0 +1,311 @@
+package org.geysermc.geyser.registry.mappings;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.Map.Entry;
+import java.util.function.Function;
+import org.geysermc.geyser.GeyserImpl;
+import org.geysermc.geyser.api.block.custom.CustomBlockData;
+import org.geysermc.geyser.api.block.custom.CustomBlockPermutation;
+import org.geysermc.geyser.api.block.custom.CustomBlockState;
+import org.geysermc.geyser.api.block.custom.component.CustomBlockComponents;
+import org.geysermc.geyser.api.block.custom.component.GeometryComponent;
+import org.geysermc.geyser.api.block.custom.component.MaterialInstance;
+import org.geysermc.geyser.api.block.custom.property.CustomBlockProperty;
+import org.geysermc.geyser.api.block.custom.property.PropertyType;
+import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
+import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomItemsEvent;
+import org.geysermc.geyser.api.item.custom.v2.CustomItemBedrockOptions;
+import org.geysermc.geyser.api.item.custom.v2.CustomItemDefinition;
+import org.geysermc.geyser.api.util.CreativeCategory;
+import org.geysermc.geyser.api.util.Identifier;
+import org.jspecify.annotations.Nullable;
+
+public class BuiltInMappings {
+   private static boolean REGISTERING = false;
+
+   public static boolean isRegistering() {
+      return REGISTERING;
+   }
+
+   public static void registerBlocks(GeyserDefineCustomBlocksEvent event) {
+      if (GeyserImpl.getInstance().config().gameplay().enableIntegratedPack()) {
+         REGISTERING = true;
+
+         try {
+            registerBlock(
+               event,
+               CustomBlockData.builder()
+                  .name("obsidian")
+                  .components(
+                     CustomBlockComponents.builder()
+                        .tags(Set.of("is_pickaxe_item_destructible", "diamond_tier_destructible"))
+                        .destructibleByMining(50.0F)
+                        .build()
+                  )
+                  .build(),
+               false,
+               null
+            );
+            registerBlock(
+               event,
+               CustomBlockData.builder()
+                  .name("crying_obsidian")
+                  .components(
+                     CustomBlockComponents.builder()
+                        .tags(Set.of("is_pickaxe_item_destructible", "diamond_tier_destructible"))
+                        .destructibleByMining(50.0F)
+                        .build()
+                  )
+                  .build(),
+               false,
+               null
+            );
+            registerBlock(
+               event,
+               CustomBlockData.builder()
+                  .name("brown_mushroom_block")
+                  .components(CustomBlockComponents.builder().destructibleByMining(0.2F).build())
+                  .booleanProperty("down")
+                  .booleanProperty("east")
+                  .booleanProperty("north")
+                  .booleanProperty("south")
+                  .booleanProperty("up")
+                  .booleanProperty("west")
+                  .build(),
+               false,
+               mushroomComponentsFromState("mushroom_block_inside", "mushroom_block_skin_brown")
+            );
+            registerBlock(
+               event,
+               CustomBlockData.builder()
+                  .name("red_mushroom_block")
+                  .components(CustomBlockComponents.builder().destructibleByMining(0.2F).build())
+                  .booleanProperty("down")
+                  .booleanProperty("east")
+                  .booleanProperty("north")
+                  .booleanProperty("south")
+                  .booleanProperty("up")
+                  .booleanProperty("west")
+                  .build(),
+               false,
+               mushroomComponentsFromState("mushroom_block_inside", "mushroom_block_skin_red")
+            );
+            registerBlock(
+               event,
+               CustomBlockData.builder()
+                  .name("mushroom_stem")
+                  .components(CustomBlockComponents.builder().destructibleByMining(0.2F).build())
+                  .booleanProperty("down")
+                  .booleanProperty("east")
+                  .booleanProperty("north")
+                  .booleanProperty("south")
+                  .booleanProperty("up")
+                  .booleanProperty("west")
+                  .build(),
+               false,
+               mushroomComponentsFromState("mushroom_block_inside", "mushroom_block_skin_stem")
+            );
+            registerBlock(
+               event,
+               CustomBlockData.builder()
+                  .name("test_block")
+                  .components(CustomBlockComponents.builder().destructibleByMining(Float.MAX_VALUE).build())
+                  .stringProperty("mode", List.of("start", "log", "fail", "accept"))
+                  .build(),
+               true,
+               null
+            );
+            registerBlock(
+               event,
+               CustomBlockData.builder()
+                  .name("test_instance_block")
+                  .components(CustomBlockComponents.builder().destructibleByMining(Float.MAX_VALUE).build())
+                  .build(),
+               true,
+               null
+            );
+         } finally {
+            REGISTERING = false;
+         }
+      }
+   }
+
+   public static void registerItems(GeyserDefineCustomItemsEvent event) {
+      REGISTERING = true;
+
+      try {
+         event.register(
+            Identifier.of("furnace_minecart"),
+            CustomItemDefinition.builder(Identifier.of("geysermc", "furnace_minecart"), Identifier.of("furnace_minecart"))
+               .displayName("item.minecartFurnace.name")
+               .bedrockOptions(
+                  CustomItemBedrockOptions.builder().icon("minecart_furnace").creativeCategory(CreativeCategory.ITEMS).creativeGroup("itemGroup.name.minecart")
+               )
+               .build()
+         );
+      } finally {
+         REGISTERING = false;
+      }
+   }
+
+   private static void registerBlock(
+      GeyserDefineCustomBlocksEvent event, CustomBlockData block, boolean item, @Nullable Function<CustomBlockState, CustomBlockComponents> permutationsMapper
+   ) {
+      List<Entry<String, CustomBlockProperty<?>>> properties = block.properties().entrySet().stream().sorted(Entry.comparingByKey()).toList();
+      int propertyCount = properties.size();
+      List<List<?>> propertyValues = new ArrayList<>(propertyCount);
+      int statesCount = 1;
+
+      for (Entry<String, CustomBlockProperty<?>> entry : properties) {
+         propertyValues.add(entry.getValue().values());
+         statesCount *= entry.getValue().values().size();
+      }
+
+      int[] propertyIndices = new int[propertyCount];
+      if (permutationsMapper != null) {
+         CustomBlockData.Builder builder = CustomBlockData.builder()
+            .name(block.name())
+            .includedInCreativeInventory(block.includedInCreativeInventory())
+            .creativeCategory(block.creativeCategory())
+            .creativeGroup(block.creativeGroup())
+            .components(block.components());
+
+         for (CustomBlockProperty<?> property : block.properties().values()) {
+            if (property.type() == PropertyType.booleanProp()) {
+               builder.booleanProperty(property.name());
+            } else if (property.type() == PropertyType.integerProp()) {
+               builder.intProperty(property.name(), (List<Integer>)property.values());
+            } else if (property.type() == PropertyType.stringProp()) {
+               builder.stringProperty(property.name(), (List<String>)property.values());
+            }
+         }
+
+         List<CustomBlockPermutation> permutations = new ArrayList<>(statesCount);
+
+         for (int stateIndex = 0; stateIndex < statesCount; stateIndex++) {
+            CustomBlockState.Builder stateBuilder = block.blockStateBuilder();
+            StringBuilder conditionBuilder = new StringBuilder();
+
+            for (int propertyIndex = 0; propertyIndex < propertyCount; propertyIndex++) {
+               String name = properties.get(propertyIndex).getKey();
+               Object value = propertyValues.get(propertyIndex).get(propertyIndices[propertyIndex]);
+               if (propertyIndex != 0) {
+                  conditionBuilder.append("&&");
+               }
+
+               if (value instanceof Byte booleanValue) {
+                  stateBuilder.booleanProperty(name, booleanValue != 0);
+                  if (booleanValue == 0) {
+                     conditionBuilder.append('!');
+                  }
+
+                  conditionBuilder.append("query.block_property('").append(name).append("')");
+               } else if (value instanceof Integer integerValue) {
+                  stateBuilder.intProperty(name, integerValue);
+                  conditionBuilder.append("query.block_property('").append(name).append("')==").append(integerValue);
+               } else if (value instanceof String stringValue) {
+                  stateBuilder.stringProperty(name, stringValue);
+                  conditionBuilder.append("query.block_property('").append(name).append("')=='").append(stringValue).append("'");
+               }
+            }
+
+            permutations.add(new CustomBlockPermutation(permutationsMapper.apply(stateBuilder.build()), conditionBuilder.toString()));
+
+            for (int propertyIndex = propertyCount - 1; propertyIndex >= 0; propertyIndex--) {
+               propertyIndices[propertyIndex]++;
+               if (propertyIndices[propertyIndex] < propertyValues.get(propertyIndex).size()) {
+                  break;
+               }
+
+               propertyIndices[propertyIndex] = 0;
+            }
+         }
+
+         block = builder.permutations(permutations).build();
+      }
+
+      event.register(block);
+      if (item) {
+         event.registerItemOverride("minecraft:" + block.name(), block);
+      }
+
+      propertyIndices = new int[propertyCount];
+
+      for (int stateIndex = 0; stateIndex < statesCount; stateIndex++) {
+         CustomBlockState.Builder stateBuilder = block.blockStateBuilder();
+         StringBuilder javaStateBuilder = new StringBuilder("minecraft:");
+         javaStateBuilder.append(block.name());
+         if (propertyCount != 0) {
+            javaStateBuilder.append('[');
+         }
+
+         for (int propertyIndex = 0; propertyIndex < propertyCount; propertyIndex++) {
+            String namex = properties.get(propertyIndex).getKey();
+            Object valuex = propertyValues.get(propertyIndex).get(propertyIndices[propertyIndex]);
+            if (propertyIndex != 0) {
+               javaStateBuilder.append(',');
+            }
+
+            javaStateBuilder.append(namex).append('=');
+            if (valuex instanceof Byte booleanValue) {
+               stateBuilder.booleanProperty(namex, booleanValue != 0);
+               javaStateBuilder.append(booleanValue != 0);
+            } else if (valuex instanceof Integer integerValue) {
+               stateBuilder.intProperty(namex, integerValue);
+               javaStateBuilder.append(integerValue);
+            } else if (valuex instanceof String stringValue) {
+               stateBuilder.stringProperty(namex, stringValue);
+               javaStateBuilder.append(stringValue);
+            }
+         }
+
+         if (propertyCount != 0) {
+            javaStateBuilder.append(']');
+         }
+
+         event.registerOverride(javaStateBuilder.toString(), stateBuilder.build());
+
+         for (int propertyIndex = propertyCount - 1; propertyIndex >= 0; propertyIndex--) {
+            propertyIndices[propertyIndex]++;
+            if (propertyIndices[propertyIndex] < propertyValues.get(propertyIndex).size()) {
+               break;
+            }
+
+            propertyIndices[propertyIndex] = 0;
+         }
+      }
+   }
+
+   private static Function<CustomBlockState, CustomBlockComponents> mushroomComponentsFromState(String insideTexture, String outsideTexture) {
+      return state -> {
+         int outsideCount = 0;
+
+         for (Object value : state.properties().values()) {
+            boolean outside = (Byte)value != 0;
+            if (outside) {
+               outsideCount++;
+            }
+         }
+
+         boolean fallbackOutside = outsideCount > 3;
+         CustomBlockComponents.Builder components = CustomBlockComponents.builder()
+            .geometry(GeometryComponent.builder().identifier("minecraft:geometry.full_block").build())
+            .materialInstance(
+               "*", MaterialInstance.builder().texture(fallbackOutside ? outsideTexture : insideTexture).ambientOcclusion(true).faceDimming(true).build()
+            );
+
+         for (Entry<String, Object> entry : state.properties().entrySet()) {
+            boolean outside = (Byte)entry.getValue() != 0;
+            if (outside != fallbackOutside) {
+               components.materialInstance(
+                  entry.getKey(), MaterialInstance.builder().texture(outside ? outsideTexture : insideTexture).ambientOcclusion(true).faceDimming(true).build()
+               );
+            }
+         }
+
+         return components.build();
+      };
+   }
+}

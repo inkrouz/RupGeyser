@@ -1,0 +1,6 @@
+package org.geysermc.geyser.platform.spigot.shaded.net.kyori.adventure.util;
+
+@FunctionalInterface
+public interface IntFunction2<R> {
+   R apply(final int first, final int second);
+}
