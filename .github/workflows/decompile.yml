@@ -1,0 +1,36 @@
+name: decompile
+# Разбирает builds/Geyser-Spigot-*.jar в исходники (src-decompiled/) через Vineflower и коммитит их в эту же ветку
+on:
+  push:
+    paths: ['builds/**', '.github/workflows/decompile.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Decompile
+        run: |
+          JAR=$(ls builds/Geyser-Spigot-*.jar | head -1)
+          echo "jar: $JAR"
+          curl -fsSL -o vf.jar https://repo1.maven.org/maven2/org/vineflower/vineflower/1.10.1/vineflower-1.10.1.jar
+          rm -rf tmp-classes src-decompiled && mkdir -p tmp-classes src-decompiled
+          # только классы самого Geyser (без вшитых библиотек), остальное подключается как библиотека
+          unzip -q "$JAR" 'org/geysermc/geyser/*' -d tmp-classes
+          java -Xmx4g -jar vf.jar -e="$JAR" tmp-classes src-decompiled
+          rm -rf tmp-classes vf.jar
+          find src-decompiled -name '*.java' | wc -l
+          du -sh src-decompiled
+      - name: Commit sources
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add src-decompiled
+          git commit -m "Исходники Geyser-Spigot (декомпиляция Vineflower)" || echo "no changes"
+          git push
