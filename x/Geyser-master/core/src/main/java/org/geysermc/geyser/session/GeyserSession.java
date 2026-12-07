@@ -963,7 +963,7 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
         upstream.sendPacket(biomeDefinitionListPacket);
 
         AvailableEntityIdentifiersPacket entityPacket = new AvailableEntityIdentifiersPacket();
-        entityPacket.setIdentifiers(Registries.BEDROCK_ENTITY_IDENTIFIERS.get());
+        entityPacket.setIdentifiers(org.geysermc.geyser.util.InventoryEntityHolder.withIdentifier(Registries.BEDROCK_ENTITY_IDENTIFIERS.get()));
         upstream.sendPacket(entityPacket);
 
         CameraPresetsPacket cameraPresetsPacket = new CameraPresetsPacket();

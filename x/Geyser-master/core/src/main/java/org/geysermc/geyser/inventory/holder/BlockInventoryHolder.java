@@ -132,6 +132,11 @@ public class BlockInventoryHolder extends InventoryHolder {
         return true;
     }
 
+    /** Пытается использовать настоящий блок, на который нажал игрок (без фейк-блока). */
+    public boolean tryRealBlock(GeyserSession session, Container container) {
+        return canUseRealBlock(session, container);
+    }
+
     protected boolean canUseRealBlock(GeyserSession session, Container container) {
         // Check to see if there is an existing block we can use that the player just selected.
         // First, verify that the player's position has not changed, so we don't try to select a block wildly out of range.

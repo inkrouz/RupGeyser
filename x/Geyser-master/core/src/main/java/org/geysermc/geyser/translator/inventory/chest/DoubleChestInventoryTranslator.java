@@ -49,6 +49,7 @@ import org.geysermc.geyser.registry.BlockRegistries;
 import org.geysermc.geyser.session.GeyserSession;
 import org.geysermc.geyser.translator.level.block.entity.BlockEntityTranslator;
 import org.geysermc.geyser.translator.level.block.entity.DoubleChestBlockEntityTranslator;
+import org.geysermc.geyser.util.InventoryEntityHolder;
 import org.geysermc.geyser.util.InventoryUtils;
 
 import java.util.Objects;
@@ -65,95 +66,25 @@ public class DoubleChestInventoryTranslator extends ChestInventoryTranslator<Con
     }
 
     /**
-     * Additional checks to verify that we can re-use the block inventory holder.
-     * Mirrors {@link BlockInventoryHolder#canReuseContainer(GeyserSession, Container, Container)}
+     * Окна открываются через невидимую сущность (или реальный блок), поэтому повторно использовать
+     * контейнер нельзя: всегда открываем заново, чтобы название и сущность были актуальны.
      */
     @Override
     public boolean canReuseInventory(GeyserSession session, @NonNull Inventory newInventory, @NonNull Inventory oldInventory) {
-        if (!super.canReuseInventory(session, newInventory, oldInventory) ||
-            !(newInventory instanceof Container) ||
-            !(oldInventory instanceof Container previous)
-        ) {
-            return false;
-        }
-
-        // While we could reuse real blocks for virtual inventories,
-        // it can result in unpleasant visual artifacts with specific plugins.
-        // Specifically - a few plugins send multiple ClientboundOpenScreen packets
-        // with different titles; where Geyser needs to re-open the menu fully in order to get
-        // the correct title to appear. The additional delay added by using virtual blocks masks
-        // the quick closing of the first packet.
-        if (previous.isUsingRealBlock()) {
-            return false;
-        }
-
-        // Check if we'd be using the same virtual inventory position.
-        Vector3i position = InventoryUtils.findAvailableWorldSpace(session);
-        if (Objects.equals(position, previous.getHolderPosition())) {
-            return true;
-        } else {
-            GeyserImpl.getInstance().getLogger().debug(session, "Not reusing inventory due to virtual block holder changing (%s -> %s)!",
-                previous.getHolderPosition(), position);
-            return false;
-        }
+        return false;
     }
 
     @Override
     public boolean prepareInventory(GeyserSession session, Container container) {
-        if (canUseRealBlock(session, container)) {
+        // реальный блок используем, только если окно без маркера и игрок открыл настоящий большой сундук
+        if (!InventoryEntityHolder.isMarked(container.getTitle()) && canUseRealBlock(session, container)) {
             return true;
         }
 
-        Vector3i position = InventoryUtils.findAvailableWorldSpace(session);
-        if (position == null) {
-            return false;
-        }
-
-        Vector3i pairPosition = position.add(Vector3i.UNIT_X);
-        BlockDefinition definition = session.getBlockMappings().getVanillaBedrockBlock(defaultJavaBlockState);
-
-        UpdateBlockPacket blockPacket = new UpdateBlockPacket();
-        blockPacket.setDataLayer(0);
-        blockPacket.setBlockPosition(position);
-        blockPacket.setDefinition(definition);
-        blockPacket.getFlags().addAll(UpdateBlockPacket.FLAG_ALL_PRIORITY);
-        session.sendUpstreamPacket(blockPacket);
-
-        NbtMapBuilder tag = BlockEntityTranslator.getConstantBedrockTag("Chest", position)
-                .putInt("pairx", pairPosition.getX())
-                .putInt("pairz", pairPosition.getZ())
-                .putString("CustomName", container.getTitle())
-                .putBoolean("pairlead", false);
-
-        BlockEntityDataPacket dataPacket = new BlockEntityDataPacket();
-        dataPacket.setData(tag.build());
-        dataPacket.setBlockPosition(position);
-        session.sendUpstreamPacket(dataPacket);
-
-        blockPacket = new UpdateBlockPacket();
-        blockPacket.setDataLayer(0);
-        blockPacket.setBlockPosition(pairPosition);
-        blockPacket.setDefinition(definition);
-        blockPacket.getFlags().addAll(UpdateBlockPacket.FLAG_ALL_PRIORITY);
-        session.sendUpstreamPacket(blockPacket);
-
-        tag = NbtMap.builder()
-                .putString("id", "Chest")
-                .putInt("x", pairPosition.getX())
-                .putInt("y", pairPosition.getY())
-                .putInt("z", pairPosition.getZ())
-                .putInt("pairx", position.getX())
-                .putInt("pairz", position.getZ())
-                .putString("CustomName", container.getTitle())
-                .putBoolean("pairlead", true);
-
-        dataPacket = new BlockEntityDataPacket();
-        dataPacket.setData(tag.build());
-        dataPacket.setBlockPosition(pairPosition);
-        session.sendUpstreamPacket(dataPacket);
-
-        container.setHolderPosition(position);
-
+        // вместо фейк-блоков: невидимая сущность, привязанная к игроку
+        long eid = InventoryEntityHolder.spawn(session, container.getTitle(), this.size);
+        container.setHolderId(eid);
+        container.setHolderPosition(session.getPlayerEntity().position().toInt());
         return true;
     }
 
@@ -181,23 +112,11 @@ public class DoubleChestInventoryTranslator extends ChestInventoryTranslator<Con
             session.sendUpstreamPacket(packet);
         }
 
-        if (!container.isUsingRealBlock()) {
-            Vector3i holderPos = container.getHolderPosition();
-            int realBlock = session.getGeyser().getWorldManager().getBlockAt(session, holderPos);
-            UpdateBlockPacket blockPacket = new UpdateBlockPacket();
-            blockPacket.setDataLayer(0);
-            blockPacket.setBlockPosition(holderPos);
-            blockPacket.setDefinition(session.getBlockMappings().getBedrockBlock(realBlock));
-            session.sendUpstreamPacket(blockPacket);
-
-            holderPos = holderPos.add(Vector3i.UNIT_X);
-            realBlock = session.getGeyser().getWorldManager().getBlockAt(session, holderPos);
-            blockPacket = new UpdateBlockPacket();
-            blockPacket.setDataLayer(0);
-            blockPacket.setBlockPosition(holderPos);
-            blockPacket.setDefinition(session.getBlockMappings().getBedrockBlock(realBlock));
-            session.sendUpstreamPacket(blockPacket);
+        if (container.getHolderId() != -1) {
+            InventoryEntityHolder.remove(session, container.getHolderId());
+            container.setHolderId(-1);
         }
+        // фейк-блоки больше не ставятся, сбрасывать нечего
     }
 
     private boolean canUseRealBlock(GeyserSession session, Container container) {

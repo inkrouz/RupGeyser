@@ -1,0 +1,38 @@
+name: build-geyser
+# Сборка Geyser-Spigot с патчем inventoryui (окна через невидимую сущность вместо фейк-блоков)
+on:
+  push:
+    branches: [inventoryui-entity]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Geyser-Spigot
+        working-directory: x/Geyser-master
+        run: ./gradlew :spigot:build -x test --no-daemon --stacktrace
+      - name: Find jar
+        run: |
+          mkdir -p dist
+          J=$(ls x/Geyser-master/bootstrap/spigot/build/libs/Geyser-Spigot*.jar | grep -v -- '-sources\|-javadoc\|-dev' | head -1)
+          echo "jar: $J"
+          cp "$J" dist/Geyser-Spigot-inventoryui.jar
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Geyser-Spigot-inventoryui
+          path: dist/Geyser-Spigot-inventoryui.jar
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view inventoryui >/dev/null 2>&1 || gh release create inventoryui --title "Geyser с патчем inventoryui" --notes "Автосборка ветки inventoryui-entity"
+          gh release upload inventoryui dist/Geyser-Spigot-inventoryui.jar --clobber

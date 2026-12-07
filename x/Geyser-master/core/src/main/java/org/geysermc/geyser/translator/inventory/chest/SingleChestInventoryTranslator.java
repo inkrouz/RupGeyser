@@ -40,9 +40,10 @@ import org.geysermc.geyser.level.block.type.ChestBlock;
 import org.geysermc.geyser.level.physics.Axis;
 import org.geysermc.geyser.level.physics.Direction;
 import org.geysermc.geyser.session.GeyserSession;
+import org.geysermc.geyser.util.InventoryEntityHolder;
 
 public class SingleChestInventoryTranslator extends ChestInventoryTranslator<Generic9X3Container> {
-    private final InventoryHolder holder;
+    private final BlockInventoryHolder holder;
 
     public SingleChestInventoryTranslator(int size) {
         super(size, 27);
@@ -80,8 +81,25 @@ public class SingleChestInventoryTranslator extends ChestInventoryTranslator<Gen
     }
 
     @Override
+    public boolean canReuseInventory(GeyserSession session, @org.checkerframework.checker.nullness.qual.NonNull org.geysermc.geyser.inventory.Inventory newInventory, @org.checkerframework.checker.nullness.qual.NonNull org.geysermc.geyser.inventory.Inventory oldInventory) {
+        if (oldInventory.getHolderId() != -1 || newInventory.getHolderId() != -1) {
+            return false;
+        }
+        return super.canReuseInventory(session, newInventory, oldInventory);
+    }
+
+    @Override
     public boolean prepareInventory(GeyserSession session, Generic9X3Container container) {
-        return holder.prepareInventory(session, container);
+        // настоящий блок (сундук, бочка, эндер-сундук) только для окон без маркера
+        if (!InventoryEntityHolder.isMarked(container.getTitle()) && holder.tryRealBlock(session, container)) {
+            return true;
+        }
+
+        // вместо фейк-блока: невидимая сущность, привязанная к игроку
+        long eid = InventoryEntityHolder.spawn(session, container.getTitle(), this.size);
+        container.setHolderId(eid);
+        container.setHolderPosition(session.getPlayerEntity().position().toInt());
+        return true;
     }
 
     @Override
@@ -91,6 +109,18 @@ public class SingleChestInventoryTranslator extends ChestInventoryTranslator<Gen
 
     @Override
     public void closeInventory(GeyserSession session, Generic9X3Container container, boolean force) {
+        if (container.getHolderId() != -1) {
+            if (container.isDisplayed()) {
+                org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket packet = new org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket();
+                packet.setId((byte) container.getBedrockId());
+                packet.setServerInitiated(true);
+                packet.setType(ContainerType.CONTAINER);
+                session.sendUpstreamPacket(packet);
+            }
+            InventoryEntityHolder.remove(session, container.getHolderId());
+            container.setHolderId(-1);
+            return;
+        }
         holder.closeInventory(session, container, ContainerType.CONTAINER);
     }
 
