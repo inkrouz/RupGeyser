@@ -23,6 +23,7 @@ jobs:
           rm -rf tmp-classes src-decompiled && mkdir -p tmp-classes src-decompiled
           # только классы самого Geyser (без вшитых библиотек), остальное подключается как библиотека
           unzip -q "$JAR" 'org/geysermc/geyser/*' -d tmp-classes
+          chmod -R u+rwX tmp-classes
           java -Xmx4g -jar vf.jar -e="$JAR" tmp-classes src-decompiled
           rm -rf tmp-classes vf.jar
           find src-decompiled -name '*.java' | wc -l
