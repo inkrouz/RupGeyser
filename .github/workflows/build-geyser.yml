@@ -21,6 +21,14 @@ jobs:
           # Geyser определяет версию по git, а исходники лежат в подпапке: собираем в отдельном git-репозитории
           rm -rf /tmp/geyser-build && cp -r x/Geyser-master /tmp/geyser-build
           cd /tmp/geyser-build
+          # В zip нет подмодулей (mappings, languages) - без них ядро не стартует. Берём версии на дату исходников (22.10.2026)
+          for m in "mappings 81700ab543c1f4e9f9041f58dac4154ecb0d0c8b" "languages a4ba5aed2596a1b06d5eccf8fe4507eb9a1fddc0"; do
+            set -- $m
+            git clone -q https://github.com/GeyserMC/$1.git core/src/main/resources/$1
+            git -C core/src/main/resources/$1 checkout -q $2
+            rm -rf core/src/main/resources/$1/.git
+          done
+          ls core/src/main/resources/mappings | head -5
           git init -q -b main && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "build"
           set -o pipefail
           ./gradlew :spigot:build -x test --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
