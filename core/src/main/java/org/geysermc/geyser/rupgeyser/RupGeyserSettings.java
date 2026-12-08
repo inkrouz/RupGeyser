@@ -91,6 +91,8 @@ public final class RupGeyserSettings {
         }
 
         instance = new RupGeyserSettings(values);
+        geyser.getLogger().info("RupGeyser: настройки загружены из " + file + " (стак зелий: " + instance.potionsStacking
+                + ", обычные/взрывные/туманные: " + instance.potionStackSize + "/" + instance.splashStackSize + "/" + instance.lingeringStackSize + ")");
 
         if (instance.potionsStacking && instance.extractIconPack) {
             try {
@@ -101,6 +103,9 @@ public final class RupGeyserSettings {
                     if (in != null) {
                         // всегда перезаписываем: пак входит в сборку и должен совпадать с id предметов
                         Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+                        geyser.getLogger().info("RupGeyser: пак с иконками зелий скопирован в " + target);
+                    } else {
+                        geyser.getLogger().error("RupGeyser: пак ruppim_icons.mcpack не найден внутри jar - иконок у зелий не будет");
                     }
                 }
             } catch (Exception e) {

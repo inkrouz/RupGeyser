@@ -745,6 +745,12 @@ public class ItemRegistryPopulator {
                 }
             }
 
+            if (firstMappingsPass) {
+                GeyserImpl.getInstance().getLogger().info("RupGeyser: зарегистрировано вариантов стакающихся зелий: "
+                        + (potionVariantDefinitions == null ? 0 : potionVariantDefinitions.size())
+                        + " (протокол " + palette.protocolVersion + ")");
+            }
+
             Set<CustomBlockData> skullBlocks = new ObjectOpenHashSet<>();
             for (CustomSkull skull : BlockRegistries.CUSTOM_SKULLS.get().values()) {
                 skullBlocks.add(skull.getCustomBlockData());
