@@ -34,6 +34,17 @@ jobs:
           chmod +x gradlew
           set -o pipefail
           ./gradlew :spigot:shadowJar -x test --no-daemon --console=plain 2>&1 | tee ../build.log
+      - name: Smoke test (start standalone, load all registries)
+        working-directory: Geyser-master
+        run: |
+          set +e
+          ./gradlew :standalone:shadowJar -x test --no-daemon --console=plain > ../standalone-build.log 2>&1
+          JAR=$(ls bootstrap/standalone/build/libs/*.jar | head -1)
+          mkdir -p /tmp/run && cd /tmp/run
+          timeout 90 java -Xmx512m -jar "$GITHUB_WORKSPACE/Geyser-master/$JAR" --nogui > /tmp/run/smoke.log 2>&1
+          echo "exit: $?" >> /tmp/run/smoke.log
+          cp /tmp/run/smoke.log $GITHUB_WORKSPACE/smoke.log
+          true
       - name: Publish build log to ci-logs branch
         if: always()
         run: |
@@ -43,7 +54,9 @@ jobs:
           git checkout --orphan ci-logs-tmp
           git rm -rf . -q || true
           cp /tmp/log.txt build-log.txt
-          git add build-log.txt
+          tail -n 250 smoke.log > smoke-log.txt 2>/dev/null || echo "no smoke log" > smoke-log.txt
+          tail -n 40 standalone-build.log > standalone-build-tail.txt 2>/dev/null || true
+          git add build-log.txt smoke-log.txt standalone-build-tail.txt
           git commit -qm "build log ${{ github.sha }}"
           git push -f origin HEAD:ci-logs
       - uses: actions/upload-artifact@v4
