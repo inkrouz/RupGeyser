@@ -27,6 +27,6 @@ public class Conversion844_827 {
    }
 
    public static GeyserMappingItem remapItem(Item item, GeyserMappingItem mapping) {
-      return item != Items.IRON_CHAIN && !item.javaIdentifier().endsWith("copper_chain") ? mapping : mapping.withBedrockIdentifier("minecraft:chain");
+      return item != Items.IRON_CHAIN && !item.javaIdentifier().toString().endsWith("copper_chain") ? mapping : mapping.withBedrockIdentifier("minecraft:chain");
    }
 }
