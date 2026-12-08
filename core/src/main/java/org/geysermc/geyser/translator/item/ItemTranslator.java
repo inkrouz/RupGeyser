@@ -403,9 +403,13 @@ public final class ItemTranslator {
         }
         StringBuilder out = new StringBuilder();
         for (org.geysermc.geyser.rupgeyser.PotionEffectTable.Entry entry : org.geysermc.geyser.rupgeyser.PotionEffectTable.of(potion)) {
-            TranslatableComponent line = Component.translatable("effect.minecraft." + entry.effect());
+            // если Java-локаль не загружена, строим строку сами на английском, а не показываем сырые ключи
+            boolean haveLang = MinecraftLocale.getLocaleStringIfPresent("effect.minecraft." + entry.effect(), language) != null;
+            Component line = haveLang ? Component.translatable("effect.minecraft." + entry.effect())
+                    : Component.text(org.geysermc.geyser.rupgeyser.PotionVariants.effectNameEn(entry.effect()));
             if (entry.amplifier() != 0) {
-                line = Component.translatable("potion.withAmplifier", line, Component.translatable("potion.potency." + entry.amplifier()));
+                line = haveLang ? Component.translatable("potion.withAmplifier", line, Component.translatable("potion.potency." + entry.amplifier()))
+                        : Component.text(((net.kyori.adventure.text.TextComponent) line).content() + " " + org.geysermc.geyser.rupgeyser.PotionVariants.romanLevel(entry.amplifier()));
             }
             int ticks = kind == 2 ? entry.ticks() / 4 : entry.ticks(); // туманное зелье действует в 4 раза короче
             if (ticks > 20) {
@@ -413,7 +417,8 @@ public final class ItemTranslator {
                 int sec = seconds % 60;
                 int min = seconds / 60;
                 String time = (min % 60) + ":" + (sec > 9 ? "" : "0") + sec;
-                line = Component.translatable("potion.withDuration", line, Component.text(time));
+                line = haveLang ? Component.translatable("potion.withDuration", line, Component.text(time))
+                        : Component.text(((net.kyori.adventure.text.TextComponent) line).content() + " (" + time + ")");
             }
             Component component = Component.text().resetStyle()
                     .color(entry.negative() ? NamedTextColor.RED : NamedTextColor.BLUE)
@@ -488,8 +493,11 @@ public final class ItemTranslator {
             org.geysermc.geyser.rupgeyser.RupGeyserSettings settings = org.geysermc.geyser.rupgeyser.RupGeyserSettings.get();
             int kind = org.geysermc.geyser.rupgeyser.PotionVariants.kindOf(mapping.getJavaItem().javaKey().value());
             if (settings.potionsStacking() && settings.stackSize(kind) > 1) {
-                String name = MessageTranslator.convertMessage(Component.translatable(mapping.getJavaItem().translationKey()
-                        + ".effect." + org.geysermc.geyser.rupgeyser.PotionVariants.langKey(potion)), language);
+                String nameKey = mapping.getJavaItem().translationKey() + ".effect." + org.geysermc.geyser.rupgeyser.PotionVariants.langKey(potion);
+                // если Java-локаль не загружена, ключ вернулся бы как есть - тогда берём английское название
+                String name = MinecraftLocale.getLocaleStringIfPresent(nameKey, language) != null
+                        ? MessageTranslator.convertMessage(Component.translatable(nameKey), language)
+                        : org.geysermc.geyser.rupgeyser.PotionVariants.displayName(kind, potion);
                 if (POTION_NAME_LOGS.getAndIncrement() < 10) { // диагностика: первые несколько названий в лог
                     org.geysermc.geyser.GeyserImpl.getInstance().getLogger().info("RupGeyser: название стакающегося зелья " + potion + " -> " + name);
                 }

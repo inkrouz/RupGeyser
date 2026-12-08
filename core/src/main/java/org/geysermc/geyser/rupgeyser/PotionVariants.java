@@ -50,19 +50,56 @@ public final class PotionVariants {
         return BEDROCK_PREFIX[kind] + potion.name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    private static String displayName(int kind, Potion potion) {
-        StringBuilder sb = new StringBuilder(kind == 1 ? "Splash Potion: " : kind == 2 ? "Lingering Potion: " : "Potion: ");
-        boolean up = true;
-        for (char c : potion.name().toCharArray()) {
-            if (c == '_') {
-                sb.append(' ');
-                up = true;
-            } else {
-                sb.append(up ? c : Character.toLowerCase(c));
-                up = false;
+    /** Английские названия эффектов: запасной вариант, если Java-локаль (en_us) не загрузилась. */
+    private static final java.util.Map<String, String> EFFECT_EN = java.util.Map.ofEntries(
+            java.util.Map.entry("night_vision", "Night Vision"), java.util.Map.entry("invisibility", "Invisibility"),
+            java.util.Map.entry("jump_boost", "Jump Boost"), java.util.Map.entry("fire_resistance", "Fire Resistance"),
+            java.util.Map.entry("speed", "Speed"), java.util.Map.entry("slowness", "Slowness"),
+            java.util.Map.entry("resistance", "Resistance"), java.util.Map.entry("water_breathing", "Water Breathing"),
+            java.util.Map.entry("instant_health", "Instant Health"), java.util.Map.entry("instant_damage", "Instant Damage"),
+            java.util.Map.entry("poison", "Poison"), java.util.Map.entry("regeneration", "Regeneration"),
+            java.util.Map.entry("strength", "Strength"), java.util.Map.entry("weakness", "Weakness"),
+            java.util.Map.entry("luck", "Luck"), java.util.Map.entry("slow_falling", "Slow Falling"),
+            java.util.Map.entry("wind_charged", "Wind Charged"), java.util.Map.entry("weaving", "Weaving"),
+            java.util.Map.entry("oozing", "Oozing"), java.util.Map.entry("infested", "Infested"));
+
+    public static String effectNameEn(String effect) {
+        return EFFECT_EN.getOrDefault(effect, effect);
+    }
+
+    private static final String[] ROMAN = {"", "II", "III", "IV", "V", "VI"};
+
+    public static String romanLevel(int amplifier) {
+        return amplifier > 0 && amplifier < ROMAN.length ? ROMAN[amplifier] : "";
+    }
+
+    /** Английское название зелья, как в Java: "Potion of Night Vision", "Splash Water Bottle" и т.д. */
+    public static String displayName(int kind, Potion potion) {
+        String key = langKey(potion).replace("long_", "").replace("strong_", "");
+        String prefix = kind == 1 ? "Splash " : kind == 2 ? "Lingering " : "";
+        return switch (key) {
+            case "water" -> prefix + "Water Bottle";
+            case "mundane" -> prefix + "Mundane Potion";
+            case "thick" -> prefix + "Thick Potion";
+            case "awkward" -> prefix + "Awkward Potion";
+            default -> {
+                StringBuilder sb = new StringBuilder(prefix).append("Potion of ");
+                if (key.equals("turtle_master")) {
+                    sb.append("the ");
+                }
+                boolean up = true;
+                for (char c : key.toCharArray()) {
+                    if (c == '_') {
+                        sb.append(' ');
+                        up = true;
+                    } else {
+                        sb.append(up ? Character.toUpperCase(c) : c);
+                        up = false;
+                    }
+                }
+                yield sb.toString();
             }
-        }
-        return sb.toString();
+        };
     }
 
     public static ItemDefinition create(int runtimeId, int kind, Potion potion, int stackSize) {
