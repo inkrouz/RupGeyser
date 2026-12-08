@@ -745,6 +745,35 @@ public class ItemRegistryPopulator {
                 }
             }
 
+            // RupGeyser: зелья в креативном меню тоже стакающиеся, иначе из креатива берётся ванильный предмет без стака
+            if (potionVariantDefinitions != null) {
+                for (int j = 0; j < creativeItems.size(); j++) {
+                    CreativeItemData creative = creativeItems.get(j);
+                    ItemData creativeItem = creative.getItem();
+                    int potionKind = switch (creativeItem.getDefinition().getIdentifier()) {
+                        case "minecraft:potion" -> 0;
+                        case "minecraft:splash_potion" -> 1;
+                        case "minecraft:lingering_potion" -> 2;
+                        default -> -1;
+                    };
+                    if (potionKind < 0) {
+                        continue;
+                    }
+                    org.geysermc.geyser.inventory.item.Potion creativePotion = org.geysermc.geyser.inventory.item.Potion.getByBedrockId(creativeItem.getDamage());
+                    ItemDefinition variant = creativePotion == null ? null
+                            : potionVariantDefinitions.get(org.geysermc.geyser.rupgeyser.PotionVariants.key(potionKind, creativePotion));
+                    if (variant == null) {
+                        continue;
+                    }
+                    creativeItems.set(j, new CreativeItemData(ItemData.builder()
+                            .usingNetId(true)
+                            .netId(creativeItem.getNetId())
+                            .definition(variant)
+                            .count(1)
+                            .build(), creative.getNetId(), creative.getGroupId()));
+                }
+            }
+
             if (firstMappingsPass) {
                 GeyserImpl.getInstance().getLogger().info("RupGeyser: зарегистрировано вариантов стакающихся зелий: "
                         + (potionVariantDefinitions == null ? 0 : potionVariantDefinitions.size())

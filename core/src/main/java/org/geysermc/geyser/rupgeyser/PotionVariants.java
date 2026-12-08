@@ -41,6 +41,21 @@ public final class PotionVariants {
         return BEDROCK_PREFIX[kind] + potion.name().toLowerCase(java.util.Locale.ROOT);
     }
 
+    private static String displayName(int kind, Potion potion) {
+        StringBuilder sb = new StringBuilder(kind == 1 ? "Splash Potion: " : kind == 2 ? "Lingering Potion: " : "Potion: ");
+        boolean up = true;
+        for (char c : potion.name().toCharArray()) {
+            if (c == '_') {
+                sb.append(' ');
+                up = true;
+            } else {
+                sb.append(up ? c : Character.toLowerCase(c));
+                up = false;
+            }
+        }
+        return sb.toString();
+    }
+
     public static ItemDefinition create(int runtimeId, int kind, Potion potion, int stackSize) {
         String identifier = identifier(kind, potion);
         boolean drinkable = kind == 0;
@@ -72,6 +87,8 @@ public final class PotionVariants {
             components.putCompound("minecraft:projectile", NbtMap.builder().putString("projectile_entity", "minecraft:snowball").build());
         }
         components.putCompound("item_properties", properties.build());
+        // запасное название (в основном для креатива); в инвентаре название ставит ItemTranslator
+        components.putCompound("minecraft:display_name", NbtMap.builder().putString("value", displayName(kind, potion)).build());
 
         NbtMap data = NbtMap.builder()
                 .putString("name", identifier)

@@ -203,7 +203,7 @@ public final class ItemTranslator {
             PotionContents potionContents = components.get(DataComponentTypes.POTION_CONTENTS);
             // Make custom effect information visible when shown in tooltip
             if (potionContents != null && tooltip.showInTooltip(DataComponentTypes.POTION_CONTENTS)) {
-                customName += getPotionEffectInfo(potionContents, session.locale()); // TODO should this be done with lore instead?
+                customName += getPotionEffectInfo(potionContents, session.locale(), javaItem); // TODO should this be done with lore instead?
             }
 
             nbtBuilder.setCustomName(customName);
@@ -388,6 +388,40 @@ public final class ItemTranslator {
         Effect.OOZING,
         Effect.INFESTED
     );
+
+    /** RupGeyser: у стакающихся зелий нет aux, поэтому эффекты ванильных зелий дописываем сами. */
+    public static String getPotionEffectInfo(PotionContents contents, String language, Item javaItem) {
+        String text = getPotionEffectInfo(contents, language);
+        org.geysermc.geyser.rupgeyser.RupGeyserSettings settings = org.geysermc.geyser.rupgeyser.RupGeyserSettings.get();
+        if (!text.isEmpty() || !settings.potionsStacking() || !(javaItem instanceof PotionItem)) {
+            return text;
+        }
+        int kind = org.geysermc.geyser.rupgeyser.PotionVariants.kindOf(javaItem.javaKey().value());
+        Potion potion = Potion.getByJavaId(contents.getPotionId());
+        if (potion == null || settings.stackSize(kind) <= 1) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder();
+        for (org.geysermc.geyser.rupgeyser.PotionEffectTable.Entry entry : org.geysermc.geyser.rupgeyser.PotionEffectTable.of(potion)) {
+            TranslatableComponent line = Component.translatable("effect.minecraft." + entry.effect());
+            if (entry.amplifier() != 0) {
+                line = Component.translatable("potion.withAmplifier", line, Component.translatable("potion.potency." + entry.amplifier()));
+            }
+            int ticks = kind == 2 ? entry.ticks() / 4 : entry.ticks(); // туманное зелье действует в 4 раза короче
+            if (ticks > 20) {
+                int seconds = ticks / 20;
+                int sec = seconds % 60;
+                int min = seconds / 60;
+                String time = (min % 60) + ":" + (sec > 9 ? "" : "0") + sec;
+                line = Component.translatable("potion.withDuration", line, Component.text(time));
+            }
+            Component component = Component.text().resetStyle()
+                    .color(entry.negative() ? NamedTextColor.RED : NamedTextColor.BLUE)
+                    .append(line).build();
+            out.append('\n').append(MessageTranslator.convertMessage(component, language));
+        }
+        return out.toString();
+    }
 
     public static String getPotionEffectInfo(PotionContents contents, String language) {
         StringBuilder finalText = new StringBuilder();
