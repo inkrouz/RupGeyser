@@ -647,9 +647,12 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
     private void startRaknet(GeyserConfig config, GeyserLogger logger) {
         int bedrockThreadCount = Integer.getInteger("Geyser.BedrockNetworkThreads", -1);
         if (bedrockThreadCount == -1) {
-            // Low-memory build: cap network threads (each thread costs stack + netty thread-local caches).
-            // Can be raised with -Dio.netty.eventLoopThreads=N or -DGeyser.BedrockNetworkThreads=N
-            bedrockThreadCount = Math.max(1, SystemPropertyUtil.getInt("io.netty.eventLoopThreads", Math.min(2, NettyRuntime.availableProcessors())));
+            // Scale network threads with the machine (compression and encryption of every player's traffic runs here),
+            // but leave cores for the Java server's own tick thread: 2 on 2-4 cores, up to 4 on 8+ cores.
+            // Can be overridden with -Dio.netty.eventLoopThreads=N or -DGeyser.BedrockNetworkThreads=N
+            int cores = NettyRuntime.availableProcessors();
+            int defaultThreads = Math.max(1, Math.min(cores, Math.min(4, Math.max(2, cores / 2))));
+            bedrockThreadCount = Math.max(1, SystemPropertyUtil.getInt("io.netty.eventLoopThreads", defaultThreads));
         }
 
         this.geyserServer = new RaknetServer(this, bedrockThreadCount);
