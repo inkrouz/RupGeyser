@@ -481,6 +481,15 @@ public final class ItemTranslator {
             String potionName = potion == null ? "empty" : potion.toString().toLowerCase(Locale.ROOT);
             return MessageTranslator.convertMessage(Component.translatable(mapping.getJavaItem().translationKey() + ".effect." + potionName), language);
         }
+        // RupGeyser: у стакающихся зелий нет aux, по которому клиент сам подбирает название, поэтому задаём его здесь
+        if (potion != null && mapping.getJavaItem() instanceof PotionItem) {
+            org.geysermc.geyser.rupgeyser.RupGeyserSettings settings = org.geysermc.geyser.rupgeyser.RupGeyserSettings.get();
+            int kind = org.geysermc.geyser.rupgeyser.PotionVariants.kindOf(mapping.getJavaItem().javaKey().value());
+            if (settings.potionsStacking() && settings.stackSize(kind) > 1) {
+                return MessageTranslator.convertMessage(Component.translatable(mapping.getJavaItem().translationKey()
+                        + ".effect." + potion.name().toLowerCase(Locale.ROOT)), language);
+            }
+        }
         return null;
     }
 
