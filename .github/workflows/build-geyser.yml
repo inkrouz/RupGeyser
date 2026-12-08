@@ -54,6 +54,13 @@ jobs:
           tail -120 /tmp/build.log >> build-error.log
           git config user.name ci && git config user.email ci@example.com
           git add build-error.log && git commit -qm "CI: лог ошибки сборки" && git push -q origin inventoryui-entity
+      - name: Save smoke log
+        if: always()
+        run: |
+          git fetch -q origin inventoryui-entity && git checkout -q inventoryui-entity
+          tail -80 /tmp/smoke.log > smoke-log.txt 2>/dev/null || echo "нет лога" > smoke-log.txt
+          git config user.name ci && git config user.email ci@example.com
+          git add smoke-log.txt && git commit -qm "CI: лог запуска ядра" && git push -q origin inventoryui-entity || true
       - name: Find jar
         run: |
           mkdir -p dist
