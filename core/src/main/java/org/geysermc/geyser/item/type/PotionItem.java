@@ -53,6 +53,14 @@ public class PotionItem extends Item {
             if (customItemDefinition == null) {
                 Potion potion = Potion.getByJavaId(potionContents.getPotionId());
                 if (potion != null) {
+                    ItemDefinition variant = mappings.getPotionVariant(org.geysermc.geyser.rupgeyser.PotionVariants.kindOf(this.javaKey().value()), potion);
+                    if (variant != null) {
+                        // стакающееся зелье (RupGeyser): отдельный предмет, damage не нужен
+                        int stack = org.geysermc.geyser.rupgeyser.RupGeyserSettings.get().stackSize(org.geysermc.geyser.rupgeyser.PotionVariants.kindOf(this.javaKey().value()));
+                        return ItemData.builder()
+                                .definition(variant)
+                                .count(Math.min(count, Math.min(stack, BEDROCK_MAX_STACK_SIZE)));
+                    }
                     return ItemData.builder()
                             .definition(mapping.getBedrockDefinition())
                             .damage(potion.getBedrockId())
@@ -70,7 +78,10 @@ public class PotionItem extends Item {
 
     @Override
     public @NonNull GeyserItemStack translateToJava(GeyserSession session, @NonNull ItemData itemData, @NonNull ItemMapping mapping, @NonNull ItemMappings mappings) {
-        Potion potion = Potion.getByBedrockId(itemData.getDamage());
+        int variantKey = mappings.getPotionVariantKey(itemData.getDefinition());
+        Potion potion = variantKey >= 0
+                ? org.geysermc.geyser.rupgeyser.PotionVariants.potionOfKey(variantKey)
+                : Potion.getByBedrockId(itemData.getDamage());
         GeyserItemStack itemStack = super.translateToJava(session, itemData, mapping, mappings);
         if (potion != null) {
             itemStack.getOrCreateComponents().put(DataComponentTypes.POTION_CONTENTS, potion.toComponent());

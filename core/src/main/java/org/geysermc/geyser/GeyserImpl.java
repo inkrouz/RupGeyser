@@ -250,6 +250,7 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         eventBus.subscribe(this, GeyserDefineCustomBlocksEvent.class, BuiltInMappings::registerBlocks);
         eventBus.subscribe(this, GeyserDefineCustomItemsEvent.class, BuiltInMappings::registerItems);
 
+        org.geysermc.geyser.rupgeyser.RupGeyserSettings.load(this);
         Registries.load();
 
         /* Initialize translators */

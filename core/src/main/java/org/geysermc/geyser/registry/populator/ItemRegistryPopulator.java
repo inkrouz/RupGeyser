@@ -721,6 +721,30 @@ public class ItemRegistryPopulator {
                 }
             }
 
+            // RupGeyser: стакающиеся зелья - отдельный предмет на каждый вид и тип зелья
+            Int2ObjectMap<ItemDefinition> potionVariantDefinitions = null;
+            it.unimi.dsi.fastutil.ints.Int2IntMap potionVariantKeys = null;
+            org.geysermc.geyser.rupgeyser.RupGeyserSettings rupSettings = org.geysermc.geyser.rupgeyser.RupGeyserSettings.get();
+            if (rupSettings.potionsStacking()) {
+                potionVariantDefinitions = new Int2ObjectOpenHashMap<>();
+                potionVariantKeys = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
+                potionVariantKeys.defaultReturnValue(-1);
+                for (int kind = 0; kind < org.geysermc.geyser.rupgeyser.PotionVariants.KINDS.length; kind++) {
+                    int stack = rupSettings.stackSize(kind);
+                    if (stack <= 1) {
+                        continue; // стак 1 - как в ванили, отдельный предмет не нужен
+                    }
+                    for (org.geysermc.geyser.inventory.item.Potion potion : org.geysermc.geyser.inventory.item.Potion.VALUES) {
+                        int variantId = nextFreeBedrockId++;
+                        ItemDefinition variant = org.geysermc.geyser.rupgeyser.PotionVariants.create(variantId, kind, potion, stack);
+                        registry.put(variantId, variant);
+                        int key = org.geysermc.geyser.rupgeyser.PotionVariants.key(kind, potion);
+                        potionVariantDefinitions.put(key, variant);
+                        potionVariantKeys.put(variantId, key);
+                    }
+                }
+            }
+
             Set<CustomBlockData> skullBlocks = new ObjectOpenHashSet<>();
             for (CustomSkull skull : BlockRegistries.CUSTOM_SKULLS.get().values()) {
                 skullBlocks.add(skull.getCustomBlockData());
@@ -815,6 +839,8 @@ public class ItemRegistryPopulator {
                     .creativeItems(creativeItems)
                     .creativeItemGroups(creativeItemGroups)
                     .itemDefinitions(registry)
+                    .potionVariantDefinitions(potionVariantDefinitions)
+                    .potionVariantKeys(potionVariantKeys)
                     .storedItems(new StoredItemMappings(javaItemToMapping))
                     .javaOnlyItems(javaOnlyItems)
                     .buckets(buckets)

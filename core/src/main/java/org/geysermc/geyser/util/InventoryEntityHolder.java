@@ -53,6 +53,19 @@ public final class InventoryEntityHolder {
 
     private InventoryEntityHolder() {}
 
+    /**
+     * Позиция-«пустышка» для окон на сущности. Клиент ищет контейнер по позиции блока, поэтому если отдать ему
+     * позицию игрока, окно может склеиться с настоящим сундуком/шалкером/бочкой рядом. Берём позицию далеко
+     * под миром, где блока с инвентарём быть не может: окно привязано только к сущности.
+     */
+    public static org.cloudburstmc.math.vector.Vector3i isolatedPosition(GeyserSession session) {
+        org.cloudburstmc.math.vector.Vector3i p = session.getPlayerEntity().position().toInt();
+        if (!org.geysermc.geyser.rupgeyser.RupGeyserSettings.get().isolateInventoryEntity()) {
+            return p;
+        }
+        return org.cloudburstmc.math.vector.Vector3i.from(p.getX(), -512, p.getZ());
+    }
+
     public static boolean isMarked(String title) {
         return title != null && title.startsWith(MARKER);
     }

@@ -103,7 +103,7 @@ public class SingleChestInventoryTranslator extends ChestInventoryTranslator<Gen
         // вместо фейк-блока: невидимая сущность, привязанная к игроку
         long eid = InventoryEntityHolder.spawn(session, container.getTitle(), this.size);
         container.setHolderId(eid);
-        container.setHolderPosition(session.getPlayerEntity().position().toInt());
+        container.setHolderPosition(InventoryEntityHolder.isolatedPosition(session));
         return true;
     }
 

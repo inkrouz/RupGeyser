@@ -25,6 +25,7 @@
 
 package org.geysermc.geyser.registry.type;
 
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
@@ -84,6 +85,11 @@ public class ItemMappings implements DefinitionRegistry<ItemDefinition> {
     IntSet nonVanillaCustomItemIds;
 
     Object2ObjectMap<CustomBlockData, ItemDefinition> customBlockItemDefinitions;
+
+    /** RupGeyser: определения стакающихся зелий, ключ - {@link org.geysermc.geyser.rupgeyser.PotionVariants#key}. Может быть null. */
+    Int2ObjectMap<ItemDefinition> potionVariantDefinitions;
+    /** RupGeyser: runtime id определения зелья -> ключ варианта. Может быть null. */
+    Int2IntMap potionVariantKeys;
 
     /**
      * Gets an {@link ItemMapping} from the given {@link GeyserItemStack}.
@@ -155,6 +161,11 @@ public class ItemMappings implements DefinitionRegistry<ItemDefinition> {
             return ItemMapping.AIR;
         } else if (definition.getRuntimeId() == lodestoneCompass.getBedrockDefinition().getRuntimeId()) {
             return lodestoneCompass;
+        }
+
+        if (potionVariantKeys != null && potionVariantKeys.containsKey(definition.getRuntimeId())) {
+            int kind = potionVariantKeys.get(definition.getRuntimeId()) / 1000;
+            return this.getMapping(kind == 1 ? Items.SPLASH_POTION : kind == 2 ? Items.LINGERING_POTION : Items.POTION);
         }
 
         ItemMapping lightBlock = lightBlocks.get(definition.getRuntimeId());
@@ -230,5 +241,16 @@ public class ItemMappings implements DefinitionRegistry<ItemDefinition> {
     @Override
     public boolean isRegistered(ItemDefinition definition) {
         return getDefinition(definition.getRuntimeId()) == definition;
+    }
+
+    /** @return определение стакающегося зелья или null, если стак зелий выключен */
+    @Nullable
+    public ItemDefinition getPotionVariant(int kind, org.geysermc.geyser.inventory.item.Potion potion) {
+        return potionVariantDefinitions == null ? null : potionVariantDefinitions.get(org.geysermc.geyser.rupgeyser.PotionVariants.key(kind, potion));
+    }
+
+    /** @return ключ варианта зелья по определению или -1 */
+    public int getPotionVariantKey(ItemDefinition definition) {
+        return potionVariantKeys == null ? -1 : potionVariantKeys.getOrDefault(definition.getRuntimeId(), -1);
     }
 }
