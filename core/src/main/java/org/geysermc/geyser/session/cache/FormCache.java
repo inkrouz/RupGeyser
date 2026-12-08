@@ -1,0 +1,179 @@
+/*
+ * Copyright (c) 2019-2022 GeyserMC. http://geysermc.org
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ *
+ * @author GeyserMC
+ * @link https://github.com/GeyserMC/Geyser
+ */
+
+package org.geysermc.geyser.session.cache;
+
+import org.geysermc.cumulus.form.CustomForm;
+import org.geysermc.cumulus.component.util.ComponentType;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonArray;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import lombok.RequiredArgsConstructor;
+import org.cloudburstmc.protocol.bedrock.data.AttributeData;
+import org.cloudburstmc.protocol.bedrock.packet.ClientboundCloseFormPacket;
+import org.cloudburstmc.protocol.bedrock.packet.ModalFormRequestPacket;
+import org.cloudburstmc.protocol.bedrock.packet.ModalFormResponsePacket;
+import org.cloudburstmc.protocol.bedrock.packet.UpdateAttributesPacket;
+import org.geysermc.cumulus.form.Form;
+import org.geysermc.cumulus.form.SimpleForm;
+import org.geysermc.cumulus.form.impl.FormDefinitions;
+import org.geysermc.geyser.GeyserImpl;
+import org.geysermc.geyser.entity.attribute.GeyserAttributeType;
+import org.geysermc.geyser.session.GeyserSession;
+
+import java.util.Collections;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@RequiredArgsConstructor
+public class FormCache {
+    /**
+     * The magnitude of this doesn't actually matter, but it must be negative so that
+     * BedrockNetworkStackLatencyTranslator can detect the hack.
+     */
+    private static final long MAGIC_FORM_IMAGE_HACK_TIMESTAMP = -1234567890L;
+
+    private final FormDefinitions formDefinitions = FormDefinitions.instance();
+    private final AtomicInteger formIdCounter = new AtomicInteger(0);
+    private final Int2ObjectMap<Form> forms = new Int2ObjectOpenHashMap<>();
+    private final GeyserSession session;
+
+    public boolean hasFormOpen() {
+        // If forms is empty it implies that there are no forms to show
+        // so technically this returns "has forms to show" or "has open"
+        // Forms are only queued in specific circumstances, such as waiting on
+        // previous inventories to close
+        return !forms.isEmpty();
+    }
+
+    public int addForm(Form form) {
+        int formId = formIdCounter.getAndIncrement();
+        forms.put(formId, form);
+        return formId;
+    }
+
+    public void showForm(Form form) {
+        int formId = addForm(form);
+
+        if (session.getUpstream().isInitialized()) {
+            sendForm(formId, form);
+        }
+    }
+
+    private void sendForm(int formId, Form form) {
+        String jsonData = formDefinitions.codecFor(form).jsonData(form);
+
+        ModalFormRequestPacket formRequestPacket = new ModalFormRequestPacket();
+        formRequestPacket.setFormId(formId);
+        formRequestPacket.setFormData(jsonData);
+        session.sendUpstreamPacket(formRequestPacket);
+
+        // Hack to fix the (url) image loading bug
+        if (form instanceof SimpleForm) {
+            // Two delays:
+            // First, 500ms, before we send the network stack latency packet
+            session.scheduleInEventLoop(() -> session.sendNetworkLatencyStackPacket(MAGIC_FORM_IMAGE_HACK_TIMESTAMP, false, () -> {
+                    // Then, wait 500ms after we receive the response, then update attributes to get the image to show
+                    session.scheduleInEventLoop(() -> {
+                        // Hack to fix the url image loading bug
+                        UpdateAttributesPacket attributesPacket = new UpdateAttributesPacket();
+                        attributesPacket.setRuntimeEntityId(session.getPlayerEntity().geyserId());
+
+                        AttributeData attribute = session.getPlayerEntity().getAttributes().get(GeyserAttributeType.EXPERIENCE_LEVEL);
+                        if (attribute != null) {
+                            attributesPacket.setAttributes(Collections.singletonList(attribute));
+                        } else {
+                            attributesPacket.setAttributes(Collections.singletonList(GeyserAttributeType.EXPERIENCE_LEVEL.getAttribute(0)));
+                        }
+
+                        session.sendUpstreamPacket(attributesPacket);
+                    }, 500, TimeUnit.MILLISECONDS);
+                }), 500, TimeUnit.MILLISECONDS);
+        }
+    }
+
+    public void resendAllForms() {
+        for (Int2ObjectMap.Entry<Form> entry : forms.int2ObjectEntrySet()) {
+            sendForm(entry.getIntKey(), entry.getValue());
+        }
+    }
+
+    public void handleResponse(ModalFormResponsePacket response) {
+        Form form = forms.remove(response.getFormId());
+        if (form == null) {
+            return;
+        }
+
+        String responseData = response.getFormData();
+        // 1.21.70 only: the client leaves labels out of custom form responses
+        if (session.protocolVersion() == 786 && form instanceof CustomForm customForm && response.getCancelReason().isEmpty()) {
+            responseData = restoreLabels(customForm, responseData);
+        }
+
+        try {
+            formDefinitions.definitionFor(form)
+                    .handleFormResponse(form, responseData);
+        } catch (Exception e) {
+            GeyserImpl.getInstance().getLogger().error("Error while processing form response!", e);
+        }
+    }
+
+    private static String restoreLabels(CustomForm form, String data) {
+        JsonArray values = data == null || data.startsWith("null") ? new JsonArray() : JsonParser.parseString(data).getAsJsonArray();
+        JsonArray result = new JsonArray();
+        int next = 0;
+        for (var component : form.content()) {
+            if (component == null) {
+                continue;
+            }
+            if (component.type() == ComponentType.LABEL || next >= values.size()) {
+                result.add(JsonNull.INSTANCE);
+            } else {
+                result.add(values.get(next++));
+            }
+        }
+        return result.toString();
+    }
+
+    public void closeForms() {
+        if (!this.forms.isEmpty()) {
+            // Copy them to ensure any response handler's sent form isn't instantly cleared
+            Int2ObjectMap<Form> copy = new Int2ObjectOpenHashMap<>(this.forms);
+            this.forms.clear();
+            // Now close it
+            session.sendUpstreamPacket(new ClientboundCloseFormPacket());
+
+            for (Form form : copy.values()) {
+                try {
+                    formDefinitions.definitionFor(form).handleFormResponse(form, "");
+                } catch (Exception e) {
+                    GeyserImpl.getInstance().getLogger().error("Error while closing form!", e);
+                }
+            }
+        }
+    }
+}
