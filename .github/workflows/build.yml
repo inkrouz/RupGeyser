@@ -1,0 +1,32 @@
+name: Build Geyser (spigot jar)
+on:
+  push:
+    branches: [ "low-memory", "multiversion" ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Unpack sources and fetch submodule content
+        run: |
+          unzip -q Geyser-master.zip
+          cd Geyser-master
+          rm -rf core/src/main/resources/mappings core/src/main/resources/languages
+          git clone https://github.com/GeyserMC/mappings.git core/src/main/resources/mappings
+          git -C core/src/main/resources/mappings checkout 81700ab543c1f4e9f9041f58dac4154ecb0d0c8b
+          git clone https://github.com/GeyserMC/languages.git core/src/main/resources/languages
+          git -C core/src/main/resources/languages checkout a4ba5aed2596a1b06d5eccf8fe4507eb9a1fddc0
+      - name: Build
+        working-directory: Geyser-master
+        run: |
+          chmod +x gradlew
+          ./gradlew :spigot:shadowJar -x test --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Geyser-Spigot
+          path: Geyser-master/bootstrap/spigot/build/libs/*.jar
