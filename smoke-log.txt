@@ -1,0 +1,28 @@
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[01:14:38 [m[36;1mINFO[m[m] Loading extensions...
+[01:14:38 [m[36;1mINFO[m[m] Loaded 0 extension(s)
+[01:14:39 [m[36;1mINFO[m[m] ******************************************
+[01:14:39 [m[36;1mINFO[m[m] 
+[01:14:39 [m[36;1mINFO[m[m] Loading Geyser version 2.12.0-SNAPSHOT (git-master-792c10e)
+[01:14:39 [m[36;1mINFO[m[m] 
+[01:14:39 [m[36;1mINFO[m[m] You are running a development build of Geyser! Please report any bugs you find on our Discord server: https://discord.gg/geysermc.
+[01:14:39 [m[36;1mINFO[m[m] 
+[01:14:39 [m[36;1mINFO[m[m] ******************************************
+[01:14:40 [m[36;1mINFO[m[m] Registered 199 custom block overrides.
+[01:14:40 [m[36;1mINFO[m[m] Registered 2 custom block item overrides.
+[01:14:40 [m[36;1mINFO[m[m] Registered 7 custom blocks.
+[01:14:42 [m[36;1mINFO[m[m] Registered 1 custom items
+[01:14:43 [m[36;1mINFO[m[m] Downloading Minecraft JAR to extract required files, please wait... (this may take some time depending on the speed of your internet connection)
+[01:14:43 [m[36;1mINFO[m[m] Started Geyser on UDP port 19132
+[01:14:43 [m[31mERROR[m[m]       / \
+[01:14:43 [m[31mERROR[m[m]      /   \      WARNING! NetherNet support is NOT enabled.
+[01:14:43 [m[31mERROR[m[m]     /  |  \     Players will not be able to connect to your server,
+[01:14:43 [m[31mERROR[m[m]    /   |   \    starting October 27th, when NetherNet is scheduled to release.
+[01:14:43 [m[31mERROR[m[m]   /         \   Please see our blog post over at https://geysermc.org/blog/preparing-for-nethernet
+[01:14:43 [m[31mERROR[m[m]  /     o     \  on how to enable NetherNet support.
+[01:14:43 [m[31mERROR[m[m] /_____________\
+[01:14:43 [m[36;1mINFO[m[m] Done (4.078s)! Run /geyser help for help!
+[01:14:43 [m[33;1mWARN[m[m] Geyser doesn't translate Bedrock movements perfectly! Using Geyser in servers that have an anticheat could get you banned.
+[01:14:43 [m[36;1mINFO[m[m] There's a new Geyser update available to support Bedrock version 26.66. Download it here: https://geysermc.org/download
+[01:14:44 [m[36;1mINFO[m[m] Minecraft JAR has been successfully downloaded and loaded!
+exit: 124

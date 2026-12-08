@@ -1,0 +1,40 @@
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+> Task :common:generateEffectiveLombokConfig UP-TO-DATE
+> Task :core:generateEffectiveLombokConfig UP-TO-DATE
+> Task :ap:compileJava UP-TO-DATE
+> Task :ap:processResources UP-TO-DATE
+> Task :ap:classes UP-TO-DATE
+> Task :ap:jar UP-TO-DATE
+> Task :api:generateJavaTemplates UP-TO-DATE
+> Task :core:generateJavaTemplates UP-TO-DATE
+> Task :common:compileJava UP-TO-DATE
+> Task :common:processResources NO-SOURCE
+> Task :common:classes UP-TO-DATE
+> Task :common:jar UP-TO-DATE
+> Task :standalone:generateEffectiveLombokConfig FROM-CACHE
+> Task :api:compileJava UP-TO-DATE
+> Task :api:processResources NO-SOURCE
+> Task :api:classes UP-TO-DATE
+> Task :api:jar UP-TO-DATE
+> Task :standalone:processResources
+> Task :core:generateGitProperties UP-TO-DATE
+> Task :core:compileJava UP-TO-DATE
+> Task :core:processResources UP-TO-DATE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+
+> Task :standalone:compileJava
+/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/standalone/src/main/java/org/geysermc/geyser/platform/standalone/gui/GraphPanel.java:54: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final List<Integer> values = new ArrayList<>(10);
+                                ^
+1 warning
+
+> Task :standalone:classes
+> Task :standalone:shadowJar
+
+[Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/Geyser-master/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 29s
+28 actionable tasks: 3 executed, 1 from cache, 24 up-to-date
