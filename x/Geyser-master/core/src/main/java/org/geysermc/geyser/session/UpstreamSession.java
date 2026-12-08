@@ -45,14 +45,33 @@ public class UpstreamSession {
     private boolean initialized = false;
     private Queue<BedrockPacket> postStartGamePackets = new ArrayDeque<>();
 
+    private final java.util.Set<Class<?>> unsupportedPackets = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * Старые версии клиента (1.21.7x/1.21.8x) не знают часть пакетов Geyser 26.x.
+     * Такие пакеты пропускаем, иначе кодек падает с NPE и игрока выкидывает.
+     */
+    private boolean isSupported(BedrockPacket packet) {
+        var codec = session.getCodec();
+        if (codec == null || codec.getPacketDefinition(packet.getClass()) != null) {
+            return true;
+        }
+        if (unsupportedPackets.add(packet.getClass())) {
+            org.geysermc.geyser.GeyserImpl.getInstance().getLogger().warning(
+                "Пакет " + packet.getClass().getSimpleName() + " не поддерживается версией клиента (протокол "
+                    + codec.getProtocolVersion() + "), пропускаю");
+        }
+        return false;
+    }
+
     public void sendPacket(@NonNull BedrockPacket packet) {
-        if (!isClosed()) {
+        if (!isClosed() && isSupported(packet)) {
             session.sendPacket(packet);
         }
     }
 
     public void sendPacketImmediately(@NonNull BedrockPacket packet) {
-        if (!isClosed()) {
+        if (!isClosed() && isSupported(packet)) {
             session.sendPacketImmediately(packet);
         }
     }
@@ -75,7 +94,9 @@ public class UpstreamSession {
 
         BedrockPacket packet;
         while ((packet = postStartGamePackets.poll()) != null) {
-            session.sendPacket(packet);
+            if (isSupported(packet)) {
+                session.sendPacket(packet);
+            }
         }
         postStartGamePackets = null;
     }
