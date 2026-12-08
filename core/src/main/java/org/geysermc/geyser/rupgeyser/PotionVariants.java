@@ -37,6 +37,15 @@ public final class PotionVariants {
         return ordinal < Potion.VALUES.length ? Potion.VALUES[ordinal] : null;
     }
 
+    /** Ключ зелья в lang Java (item.minecraft.potion.effect.&lt;ключ&gt;): у части зелий он не совпадает с именем enum. */
+    public static String langKey(Potion potion) {
+        return switch (potion) {
+            case WIND_CHARGING -> "wind_charged";
+            case INFESTATION -> "infested";
+            default -> potion.name().toLowerCase(java.util.Locale.ROOT);
+        };
+    }
+
     public static String identifier(int kind, Potion potion) {
         return BEDROCK_PREFIX[kind] + potion.name().toLowerCase(java.util.Locale.ROOT);
     }
@@ -76,6 +85,11 @@ public final class PotionVariants {
             properties.putInt("use_duration", 32);
             properties.putInt("use_animation", 2);
             components.putCompound("minecraft:use_animation", NbtMap.builder().putString("value", "drink").build());
+            // без use_modifiers клиент Bedrock сам прерывает питьё (ITEM_RELEASE), и Java-сервер не применяет эффект
+            components.putCompound("minecraft:use_modifiers", NbtMap.builder()
+                    .putFloat("movement_modifier", 0.2f)
+                    .putFloat("use_duration", 1.6f)
+                    .build());
             components.putCompound("minecraft:food", NbtMap.builder()
                     .putBoolean("can_always_eat", true)
                     .putInt("nutrition", 0)
