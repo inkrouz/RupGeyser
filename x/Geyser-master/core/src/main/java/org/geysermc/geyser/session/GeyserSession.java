@@ -959,7 +959,12 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
      */
     private void sendRegistryDefinitions() {
         BiomeDefinitionListPacket biomeDefinitionListPacket = new BiomeDefinitionListPacket();
-        biomeDefinitionListPacket.setBiomes(Registries.BIOMES.get());
+        if (this.protocolVersion() < org.cloudburstmc.protocol.bedrock.codec.v800.Bedrock_v800.CODEC.getProtocolVersion()) {
+            // 1.21.70-1.21.73: старый формат списка биомов (NBT)
+            biomeDefinitionListPacket.setDefinitions(Registries.BIOMES_NBT.get());
+        } else {
+            biomeDefinitionListPacket.setBiomes(Registries.BIOMES.get());
+        }
         upstream.sendPacket(biomeDefinitionListPacket);
 
         AvailableEntityIdentifiersPacket entityPacket = new AvailableEntityIdentifiersPacket();
@@ -2076,6 +2081,8 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
         startGamePacket.setChatRestrictionLevel(ChatRestrictionLevel.NONE);
 
         startGamePacket.setRewindHistorySize(0);
+        // Старые кодеки (1.21.7x/1.21.8x) обязательно пишут режим движения, иначе NPE при сериализации StartGame
+        startGamePacket.setAuthoritativeMovementMode(org.cloudburstmc.protocol.bedrock.data.AuthoritativeMovementMode.SERVER);
         // Server authorative block breaking results in the client always sending
         // positions for block breaking actions, which is easier to validate
         // It does *not* mean we can dictate the break speed server-sided :(
