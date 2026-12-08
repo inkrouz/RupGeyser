@@ -23,6 +23,11 @@ jobs:
           git -C core/src/main/resources/mappings checkout 81700ab543c1f4e9f9041f58dac4154ecb0d0c8b
           git clone https://github.com/GeyserMC/languages.git core/src/main/resources/languages
           git -C core/src/main/resources/languages checkout a4ba5aed2596a1b06d5eccf8fe4507eb9a1fddc0
+          rm -rf core/src/main/resources/mappings/.git core/src/main/resources/languages/.git
+          git init -q -b master
+          git remote add origin https://github.com/GeyserMC/Geyser.git
+          git add -A >/dev/null 2>&1
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "build" >/dev/null 2>&1
       - name: Build
         working-directory: Geyser-master
         run: |
