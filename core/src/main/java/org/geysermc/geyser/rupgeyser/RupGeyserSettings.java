@@ -32,6 +32,11 @@ public final class RupGeyserSettings {
             splash-potion-stack-size: 64
             lingering-potion-stack-size: 64
 
+            # Стак зелий на самом Java-сервере (только Geyser-Spigot/Paper/Leaf/Purpur). Geyser сам задаёт зельям
+            # на сервере тот же размер стака (см. выше), плагин стака зелий не нужен.
+            # Выключите, если стак уже задаёт другой плагин.
+            server-side-stacking: true
+
             # Автоматически копировать пак с иконками зелий в папку packs при запуске.
             # Без этого пака у стакающихся зелий не будет иконок.
             extract-icon-pack: true
@@ -47,6 +52,7 @@ public final class RupGeyserSettings {
     private final int potionStackSize;
     private final int splashStackSize;
     private final int lingeringStackSize;
+    private final boolean serverSideStacking;
     private final boolean extractIconPack;
     private final boolean isolateInventoryEntity;
 
@@ -55,6 +61,7 @@ public final class RupGeyserSettings {
         this.potionStackSize = size(values, "potion-stack-size");
         this.splashStackSize = size(values, "splash-potion-stack-size");
         this.lingeringStackSize = size(values, "lingering-potion-stack-size");
+        this.serverSideStacking = bool(values, "server-side-stacking", true);
         this.extractIconPack = bool(values, "extract-icon-pack", true);
         this.isolateInventoryEntity = bool(values, "isolate-inventory-entity", true);
     }
@@ -143,6 +150,11 @@ public final class RupGeyserSettings {
     }
 
     /** @param kind 0 - обычное, 1 - взрывное, 2 - туманное */
+    /** Нужно ли задавать размер стака зельям на самом Java-сервере (имеет смысл только вместе со стаком зелий). */
+    public boolean serverSideStacking() {
+        return potionsStacking && serverSideStacking;
+    }
+
     public int stackSize(int kind) {
         return switch (kind) {
             case 1 -> splashStackSize;

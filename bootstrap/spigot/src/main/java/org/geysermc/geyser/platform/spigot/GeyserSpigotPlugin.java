@@ -221,6 +221,8 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
         }, this);
     }
 
+    private boolean potionStackListenerRegistered;
+
     public void onGeyserEnable() {
         // Configs are loaded once early - so we can create the logger, then load extensions and finally register
         // extension commands in #onEnable. To ensure reloading geyser also reloads the geyser config, this exists
@@ -337,6 +339,13 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
         pluginManager.registerEvents(new GeyserPistonListener(geyser, this.geyserWorldManager), this);
 
         pluginManager.registerEvents(new GeyserSpigotUpdateListener(), this);
+
+        // RupGeyser: стак зелий на самом сервере (events нельзя снять, поэтому только один раз)
+        if (!potionStackListenerRegistered && org.geysermc.geyser.rupgeyser.RupGeyserSettings.get().serverSideStacking()) {
+            potionStackListenerRegistered = true;
+            pluginManager.registerEvents(new GeyserSpigotPotionStackListener(), this);
+            geyserLogger.info("RupGeyser: стак зелий на сервере включён (размер из RupGeyser/settings.yml)");
+        }
     }
 
     @Override
