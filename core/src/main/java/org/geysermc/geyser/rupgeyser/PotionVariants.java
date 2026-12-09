@@ -92,10 +92,10 @@ public final class PotionVariants {
             case "weakness" -> "слабости";
             case "luck" -> "удачи";
             case "slow_falling" -> "медленного падения";
-            case "wind_charging" -> "заряда ветра";
+            case "wind_charged" -> "заряда ветра";
             case "weaving" -> "плетения";
             case "oozing" -> "сочения";
-            case "infestation" -> "заражения";
+            case "infested" -> "заражения";
             default -> null;
         };
     }
