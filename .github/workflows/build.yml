@@ -4,7 +4,7 @@ on:
     branches: [all-versions]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,15 +24,31 @@ jobs:
             rm -rf core/src/main/resources/$1/.git
           done
       - name: Build
+        shell: bash
         run: |
           chmod +x gradlew
           # репозиторий зависимостей иногда временно недоступен - повторяем сборку до 3 раз
           for attempt in 1 2 3; do
-            ./gradlew :spigot:shadowJar :standalone:shadowJar --console=plain && exit 0
+            ./gradlew :spigot:shadowJar :standalone:shadowJar --console=plain 2>&1 | tee build.log && exit 0
             echo "Сборка не удалась (попытка $attempt из 3)"
             sleep 20
           done
           exit 1
+      - name: Publish build log on failure
+        if: failure()
+        shell: bash
+        run: |
+          grep -n -E "error:|warning: \[|FAILED|What went wrong|Could not" build.log | tail -n 80 > errors.txt || true
+          tail -n 150 build.log > tail.txt || true
+          git clone -q --branch ci-logs --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/logs
+          cp errors.txt /tmp/logs/build-errors.txt
+          cp tail.txt /tmp/logs/build-log.txt
+          cd /tmp/logs
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -q -m "build log ${{ github.sha }}" || true
+          git push -q origin ci-logs
       - name: Test protocol filter
         run: ./gradlew :core:test --tests '*ProtocolFilterTest' --console=plain
       - name: Smoke test (load registries of every version)
