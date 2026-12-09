@@ -26,7 +26,13 @@ jobs:
       - name: Build
         run: |
           chmod +x gradlew
-          ./gradlew :spigot:shadowJar :standalone:shadowJar --console=plain
+          # репозиторий зависимостей иногда временно недоступен - повторяем сборку до 3 раз
+          for attempt in 1 2 3; do
+            ./gradlew :spigot:shadowJar :standalone:shadowJar --console=plain && exit 0
+            echo "Сборка не удалась (попытка $attempt из 3)"
+            sleep 20
+          done
+          exit 1
       - name: Test protocol filter
         run: ./gradlew :core:test --tests '*ProtocolFilterTest' --console=plain
       - name: Smoke test (load registries of every version)
