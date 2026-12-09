@@ -42,7 +42,8 @@ public final class PotionVariants {
         return switch (potion) {
             case WIND_CHARGING -> "wind_charged";
             case INFESTATION -> "infested";
-            default -> potion.name().toLowerCase(java.util.Locale.ROOT);
+            default -> potion.name().toLowerCase(java.util.Locale.ROOT)
+                    .replaceFirst("^(long|strong)_", ""); // в lang Java один ключ на обычное, длинное и сильное зелье
         };
     }
 
