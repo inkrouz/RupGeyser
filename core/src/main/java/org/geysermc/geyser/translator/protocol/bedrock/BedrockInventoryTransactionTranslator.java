@@ -406,7 +406,7 @@ public class BedrockInventoryTransactionTranslator extends PacketTranslator<Inve
                                 && POTION_USE_LOGS.getAndIncrement() < 12) {
                             session.getGeyser().getLogger().info("RupGeyser: клик зельем " + packet.getItemInHand().getDefinition().getIdentifier()
                                     + ", рассинхрон предмета=" + isIncorrectHeldItem(session, packet)
-                                    + ", флаг USING_ITEM=" + session.getPlayerEntity().getFlag(EntityFlag.USING_ITEM)
+                                    + ", флаг USING_ITEM=" + session.getPlayerEntity().getFlag(EntityFlag.USING_ITEM) + ", время=" + System.currentTimeMillis() % 100000
                                     + ", в руке (Java)=" + session.getPlayerInventory().getItemInHand());
                         }
                         if (isIncorrectHeldItem(session, packet)) {
@@ -501,9 +501,10 @@ public class BedrockInventoryTransactionTranslator extends PacketTranslator<Inve
                 }
                 break;
             case ITEM_RELEASE:
-                if (packet.getItemInHand() != null && session.getItemMappings().getPotionVariantKey(packet.getItemInHand().getDefinition()) >= 0
-                        && POTION_USE_LOGS.getAndIncrement() < 24) {
-                    session.getGeyser().getLogger().info("RupGeyser: отпускание зелья, тип действия=" + packet.getActionType());
+                if (session.getPlayerInventory().getItemInHand().is(org.geysermc.geyser.item.Items.POTION) && POTION_USE_LOGS.getAndIncrement() < 40) {
+                    session.getGeyser().getLogger().info("RupGeyser: отпускание предмета (в руке зелье), тип действия=" + packet.getActionType()
+                            + ", предмет в пакете=" + (packet.getItemInHand() == null ? null : packet.getItemInHand().getDefinition().getIdentifier())
+                            + ", режим игры=" + session.getGameMode() + ", время=" + System.currentTimeMillis() % 100000);
                 }
                 if (packet.getActionType() == 0) {
                     session.getPlayerEntity().setFlag(EntityFlag.USING_ITEM, false);

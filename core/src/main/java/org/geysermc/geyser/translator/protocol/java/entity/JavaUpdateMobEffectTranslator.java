@@ -51,6 +51,9 @@ public class JavaUpdateMobEffectTranslator extends PacketTranslator<ClientboundU
         }
 
         var event = MobEffectPacket.Event.ADD;
+        if (entity == session.getPlayerEntity()) {
+            session.getGeyser().getLogger().info("RupGeyser: Java прислал игроку эффект " + packet.getEffect() + " ур." + packet.getAmplifier() + " на " + packet.getDuration() + " тиков");
+        }
 
         if (entity == session.getPlayerEntity()) {
             EntityEffectCache cache = session.getEffectCache();
