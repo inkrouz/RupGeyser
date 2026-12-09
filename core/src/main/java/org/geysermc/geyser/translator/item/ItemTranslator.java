@@ -598,6 +598,18 @@ public final class ItemTranslator {
         ItemMapping mapping = itemStack.asItem().toBedrockDefinition(itemStack.getAllComponents(), session.getItemMappings());
 
         ItemDefinition itemDefinition = mapping.getBedrockDefinition();
+        // RupGeyser: стакающееся зелье - отдельное определение, иначе проверка предмета в руке видит рассинхрон и не даёт выпить
+        if (itemStack.asItem() instanceof PotionItem) {
+            PotionContents potionContents = itemStack.getComponent(DataComponentTypes.POTION_CONTENTS);
+            Potion potion = potionContents == null ? null : Potion.getByJavaId(potionContents.getPotionId());
+            if (potion != null && CustomItemTranslator.getCustomItem(session, itemStack.getAmount(), itemStack.getAllComponents(), mapping) == null) {
+                ItemDefinition variant = session.getItemMappings().getPotionVariant(
+                        org.geysermc.geyser.rupgeyser.PotionVariants.kindOf(itemStack.asItem().javaKey().value()), potion);
+                if (variant != null) {
+                    return variant;
+                }
+            }
+        }
         CustomBlockData customBlockData = BlockRegistries.CUSTOM_BLOCK_ITEM_OVERRIDES.getOrDefault(
                 mapping.getJavaItem().javaKey().asString(), null);
         if (customBlockData != null) {
