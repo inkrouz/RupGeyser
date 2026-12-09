@@ -401,6 +401,14 @@ public class BedrockInventoryTransactionTranslator extends PacketTranslator<Inve
                         session.setInteracting(true);
                     }
                     case 1 -> {
+                        // RupGeyser: диагностика питья стакающихся зелий (первые несколько раз)
+                        if (packet.getItemInHand() != null && session.getItemMappings().getPotionVariantKey(packet.getItemInHand().getDefinition()) >= 0
+                                && POTION_USE_LOGS.getAndIncrement() < 12) {
+                            session.getGeyser().getLogger().info("RupGeyser: клик зельем " + packet.getItemInHand().getDefinition().getIdentifier()
+                                    + ", рассинхрон предмета=" + isIncorrectHeldItem(session, packet)
+                                    + ", флаг USING_ITEM=" + session.getPlayerEntity().getFlag(EntityFlag.USING_ITEM)
+                                    + ", в руке (Java)=" + session.getPlayerInventory().getItemInHand());
+                        }
                         if (isIncorrectHeldItem(session, packet)) {
                             session.getPlayerInventoryHolder().updateSlot(session.getPlayerInventory().getOffsetForHotbar(packet.getHotbarSlot()));
                             break;
@@ -493,6 +501,10 @@ public class BedrockInventoryTransactionTranslator extends PacketTranslator<Inve
                 }
                 break;
             case ITEM_RELEASE:
+                if (packet.getItemInHand() != null && session.getItemMappings().getPotionVariantKey(packet.getItemInHand().getDefinition()) >= 0
+                        && POTION_USE_LOGS.getAndIncrement() < 24) {
+                    session.getGeyser().getLogger().info("RupGeyser: отпускание зелья, тип действия=" + packet.getActionType());
+                }
                 if (packet.getActionType() == 0) {
                     session.getPlayerEntity().setFlag(EntityFlag.USING_ITEM, false);
                     session.releaseItem();
@@ -601,6 +613,8 @@ public class BedrockInventoryTransactionTranslator extends PacketTranslator<Inve
         float diffZ = Math.max(Math.max(minZ - playerPosition.getZ(), playerPosition.getZ() - maxZ), 0);
         return ((diffX * diffX) + (diffY * diffY) + (diffZ * diffZ)) < (additionalRangeCheck * additionalRangeCheck);
     }
+
+    private static final java.util.concurrent.atomic.AtomicInteger POTION_USE_LOGS = new java.util.concurrent.atomic.AtomicInteger();
 
     private boolean isIncorrectHeldItem(GeyserSession session, InventoryTransactionPacket packet) {
         int javaSlot = session.getPlayerInventory().getOffsetForHotbar(packet.getHotbarSlot());
