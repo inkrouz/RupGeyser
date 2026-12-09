@@ -85,6 +85,12 @@ public class PotionItem extends Item {
         GeyserItemStack itemStack = super.translateToJava(session, itemData, mapping, mappings);
         if (potion != null) {
             itemStack.getOrCreateComponents().put(DataComponentTypes.POTION_CONTENTS, potion.toComponent());
+            if (variantKey >= 0) {
+                // RupGeyser: Java-сервер (и сам Geyser при кликах) считает размер стака по компоненту max_stack_size;
+                // без него стак из креатива отклоняется сервером и пропадает при следующей синхронизации инвентаря
+                int stack = org.geysermc.geyser.rupgeyser.RupGeyserSettings.get().stackSize(org.geysermc.geyser.rupgeyser.PotionVariants.kindOf(this.javaKey().value()));
+                itemStack.getOrCreateComponents().put(DataComponentTypes.MAX_STACK_SIZE, Math.min(stack, 99));
+            }
         }
         return itemStack;
     }
