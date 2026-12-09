@@ -1,400 +1,88 @@
-  missing type arguments for generic class GeyserRecipe<T>
-  where T is a type-variable:
-    T extends RecipeData declared in interface GeyserRecipe
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:952: warning: [deprecation] SURVIVAL_VIEWER in GameType has been deprecated
-            gameTypePacket.setGamemode(GameType.SURVIVAL_VIEWER.ordinal());
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:2017: warning: [deprecation] SURVIVAL_VIEWER in GameType has been deprecated
-        if (gameType == GameType.SURVIVAL_VIEWER && GameProtocol.is26_40orHigher(this.protocolVersion())) {
-                                ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:2631: warning: [deprecation] showEmote(GeyserPlayerEntity,String) in EntityData has been deprecated
-        entities().showEmote(emoter, emoteId);
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:2657: warning: [deprecation] setServerPosition(Vector3f) in UpdateClientInputLocksPacket has been deprecated
-        packet.setServerPosition(this.playerEntity.bedrockPosition());
-              ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:550: warning: [rawtypes] found raw type: GeyserRecipe
-    private final Int2ObjectMap<GeyserRecipe> craftingRecipes = new Int2ObjectOpenHashMap<>();
-                                              ^
-  missing type arguments for generic class GeyserRecipe<T>
-  where T is a type-variable:
-    T extends RecipeData declared in interface GeyserRecipe
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:552: warning: [rawtypes] found raw type: GeyserRecipe
-    private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
-                                                   ^
-  missing type arguments for generic class GeyserRecipe<T>
-  where T is a type-variable:
-    T extends RecipeData declared in interface GeyserRecipe
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:551: warning: [rawtypes] found raw type: GeyserRecipe
-    @Setter
-    ^
-  missing type arguments for generic class GeyserRecipe<T>
-  where T is a type-variable:
-    T extends RecipeData declared in interface GeyserRecipe
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:357: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-    private final DialogManager dialogManager = new DialogManager(this);
-                                                                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:862: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        this.erosionHandler = new GeyserboundHandshakePacketHandler(this);
-                                                                    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/auth/BedrockClientData.java:176: warning: [unchecked] unchecked cast
-            Class<T> rawType = (Class<T>) type.getRawType();
-                                                         ^
-  required: Class<T>
-  found:    Class<CAP#1>
-  where T is a type-variable:
-    T extends Object declared in method <T>create(Gson,TypeToken<T>)
-  where CAP#1 is a fresh type-variable:
-    CAP#1 extends Object super: T from capture of ? super T
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/type/player/PlayerEntity.java:114: warning: [deprecation] setAction(Action) in PlayerListPacket has been deprecated
-            packet.setAction(PlayerListPacket.Action.REMOVE);
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/type/player/SessionPlayerEntity.java:522: warning: [deprecation] EFFECT_AMBIENCE in EntityDataTypes has been deprecated
-        metadata.put(EntityDataTypes.EFFECT_AMBIENCE, (byte) 0);
-                                    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/type/player/SessionPlayerEntity.java:119: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-    private int lastAirSupply = getMaxAir();
-                                         ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/type/Entity.java:200: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        setOffset(javaDefinition.offset());
-                 ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/cache/WorldBorder.java:142: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        update();
-              ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/inventory/Inventory.java:113: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        this.title = getPrefixedTitle(session, title);
-                                     ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/type/ItemFrameEntity.java:83: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        bedrockPosition = position().toInt();
-                                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/item/type/BlockItem.java:38: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        registerBlock(block, this);
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+Type-safe project accessors is an incubating feature.
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :build-logic:compilePluginsBlocks UP-TO-DATE
+> Task :build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :build-logic:generateScriptPluginAdapters UP-TO-DATE
+> Task :build-logic:compileKotlin UP-TO-DATE
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:pluginDescriptors UP-TO-DATE
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+
+> Configure project :spigot
+Excluding com.viaversion:viaversion from spigot
+
+> Task :core:generateEffectiveLombokConfig UP-TO-DATE
+> Task :common:generateEffectiveLombokConfig UP-TO-DATE
+> Task :ap:compileJava UP-TO-DATE
+> Task :ap:processResources UP-TO-DATE
+> Task :ap:classes UP-TO-DATE
+> Task :ap:jar UP-TO-DATE
+> Task :spigot:generateEffectiveLombokConfig UP-TO-DATE
+> Task :common:compileJava UP-TO-DATE
+> Task :api:generateJavaTemplates UP-TO-DATE
+> Task :core:generateJavaTemplates UP-TO-DATE
+> Task :common:processResources NO-SOURCE
+> Task :common:classes UP-TO-DATE
+> Task :spigot:processResources UP-TO-DATE
+> Task :common:jar UP-TO-DATE
+> Task :standalone:generateEffectiveLombokConfig UP-TO-DATE
+> Task :standalone:processResources UP-TO-DATE
+> Task :api:compileJava UP-TO-DATE
+> Task :core:generateGitProperties UP-TO-DATE
+> Task :api:processResources NO-SOURCE
+> Task :api:classes UP-TO-DATE
+> Task :api:jar UP-TO-DATE
+> Task :core:compileJava UP-TO-DATE
+> Task :core:processResources UP-TO-DATE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :standalone:compileJava UP-TO-DATE
+> Task :standalone:classes UP-TO-DATE
+> Task :standalone:shadowJar UP-TO-DATE
+
+> Task :spigot:compileJava FAILED
+/home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:34: error: cannot find symbol
+import org.bukkit.event.block.BrewEvent;
                              ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/item/type/BlockItem.java:49: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        registerBlock(block, this);
-                             ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/type/FishingHookEntity.java:69: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        setBoundingBoxHeight(128);
-                            ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityData.java:102: warning: [deprecation] playerEntity() in EntityData has been deprecated
-    public @NonNull GeyserPlayerEntity playerEntity() {
-                                       ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityData.java:86: warning: [deprecation] showEmote(GeyserPlayerEntity,String) in EntityData has been deprecated
-    public void showEmote(@NonNull GeyserPlayerEntity emoter, @NonNull String emoteId) {
-                ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityData.java:128: warning: [deprecation] switchHands() in EntityData has been deprecated
-    public void switchHands() {
-                ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityData.java:55: warning: [deprecation] entityByJavaId(int) in EntityData has been deprecated
-    public @NonNull CompletableFuture<@Nullable GeyserEntity> entityByJavaId(@NonNegative int javaId) {
-                                                              ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/inventory/recipe/GeyserSmithingRecipe.java:66: warning: [deprecation] getCraftingData() in CraftingDataPacket has been deprecated
-            craftingDataPacket.getCraftingData().addAll(recipeData);
-                              ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:233: warning: [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter enums
-            states.put(property, List.of(enums));
-                                         ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:296: warning: [rawtypes] found raw type: Comparable
-                    BlockState state = new BlockState(block, BlockRegistries.BLOCK_STATES.get().size(), new Comparable[] {value});
-                                                                                                            ^
-  missing type arguments for generic class Comparable<T>
-  where T is a type-variable:
-    T extends Object declared in interface Comparable
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:300: warning: [rawtypes] found raw type: Property
-                this.propertyKeys = new Property[]{property.getKey()};
-                                        ^
-  missing type arguments for generic class Property<T>
-  where T is a type-variable:
-    T extends Comparable<T> declared in class Property
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:86: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        BlockState firstState = builder.build(this).getFirst();
-                                             ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:283: warning: [this-escape] previous possible 'this' escape happens here via invocation
-                    state = new BlockState(block, BlockRegistries.BLOCK_STATES.get().size());
-                                           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/level/block/type/BlockState.java:57: warning: [unchecked] unchecked cast
-        return (T) get(property);
-                      ^
-  required: T
-  found:    @org.checkerframework.checker.nullness.qual.Nullable Comparable<CAP#1>
-  where T is a type-variable:
-    T extends Comparable<T> declared in method <T>getValue(Property<T>)
-  where CAP#1 is a fresh type-variable:
-    CAP#1 extends Object from capture of ?
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/level/block/type/BlockState.java:66: warning: [unchecked] unchecked cast
-        return (T) value;
-                   ^
-  required: T
-  found:    @org.checkerframework.checker.nullness.qual.Nullable Comparable<CAP#1>
-  where T is a type-variable:
-    T extends Comparable<T> declared in method <T>getValueNullable(Property<T>)
-  where CAP#1 is a fresh type-variable:
-    CAP#1 extends Object from capture of ?
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/level/block/type/BlockState.java:75: warning: [unchecked] unchecked cast
-        return (T) value;
-                   ^
-  required: T
-  found:    @org.checkerframework.checker.nullness.qual.Nullable Comparable<CAP#1>
-  where T is a type-variable:
-    T extends Comparable<T> declared in method <T>getValue(Property<T>,T)
-  where CAP#1 is a fresh type-variable:
-    CAP#1 extends Object from capture of ?
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:75: warning: [unchecked] unchecked call to addComponent(Builder,TextTranslator,Optional<T>) as a member of the raw type DialogInput
-            ((DialogInput) entry.getKey()).addComponent(builder, holder, Optional.of(entry.getValue()));
-                                                       ^
-  where T is a type-variable:
-    T extends Object declared in class DialogInput
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:82: warning: [unchecked] unchecked call to asSubstitution(T) as a member of the raw type DialogInput
-                return ((DialogInput) entry.getKey()).asSubstitution(entry.getValue());
-                                                                    ^
-  where T is a type-variable:
-    T extends Object declared in class DialogInput
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:91: warning: [unchecked] unchecked call to addToMap(NbtMapBuilder,T) as a member of the raw type DialogInput
-            ((DialogInput) entry.getKey()).addToMap(builder, entry.getValue());
-                                                   ^
-  where T is a type-variable:
-    T extends Object declared in class DialogInput
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:30: warning: [serial] serializable class DialogInputParseException has no definition of serialVersionUID
-public class DialogInputParseException extends Exception {
-       ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:34: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
-    private final Object partial;
-                         ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:36: warning: [serial] non-transient instance field of a serializable class declared with an array having a non-serializable base component type Object
-    private final Object[] values;
-                           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/scoreboard/Scoreboard.java:274: warning: [deprecation] Action in SetScorePacket has been deprecated
-            packet.setAction(SetScorePacket.Action.REMOVE);
-                                           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/scoreboard/Scoreboard.java:274: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-            packet.setAction(SetScorePacket.Action.REMOVE);
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/scoreboard/Scoreboard.java:281: warning: [deprecation] Action in SetScorePacket has been deprecated
-            packet.setAction(SetScorePacket.Action.SET);
-                                           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/scoreboard/Scoreboard.java:281: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-            packet.setAction(SetScorePacket.Action.SET);
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/cache/waypoint/GeyserWaypoint.java:132: warning: [deprecation] setTextureId(Integer) in LocatorBarWaypoint has been deprecated
-            bedrockWaypoint.setTextureId(getLegacyWaypointTexture(distanceSquared));
-                           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/cache/waypoint/GeyserWaypoint.java:75: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        setPosition(Vector3f.ZERO);
-                   ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/session/cache/BossBar.java:67: warning: [deprecation] setDarkenSky(int) in BossEventPacket has been deprecated
-        bossEventPacket.setDarkenSky(darkenSky);
+  symbol:   class BrewEvent
+  location: package org.bukkit.event.block
+/home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:142: error: cannot find symbol
+    public void onBrew(BrewEvent event) {
                        ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityDataManager.java:66: warning: [unchecked] unchecked cast
-                value = (T) override;
-                            ^
-  required: T
-  found:    Object
-  where T is a type-variable:
-    T extends Object declared in method <T>put(EntityDataType<T>,T)
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityDataManager.java:123: warning: [unchecked] unchecked cast
-        return (T) dirtyMetadata.get(entityData);
-                                    ^
-  required: T
-  found:    Object
-  where T is a type-variable:
-    T extends Object declared in method <T>get(EntityDataType<T>)
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/NewsHandler.java:104: warning: [fallthrough] possible fall-through into case
-            case BROADCAST_TO_CONSOLE:
-            ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/NewsHandler.java:64: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        executorService.scheduleWithFixedDelay(this::checkNews, 0, 30, TimeUnit.MINUTES);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/erosion/UnixSocketClientListener.java:45: warning: [deprecation] EpollEventLoopGroup in io.netty.channel.epoll has been deprecated
-            this.eventLoopGroup = new EpollEventLoopGroup();
-                                      ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/command/CommandRegistry.java:159: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        registerBuiltInCommand(help);
-                              ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/command/CommandRegistry.java:235: warning: [this-escape] previous possible 'this' escape happens here via invocation
-        register(command, this.commands);
-                ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:50: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    private final DefaultEventLoopGroup eventLoopGroup;
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:50: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    private final DefaultEventLoopGroup eventLoopGroup;
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:50: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    private final DefaultEventLoopGroup eventLoopGroup;
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:50: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    private final DefaultEventLoopGroup eventLoopGroup;
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:50: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    private final DefaultEventLoopGroup eventLoopGroup;
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:50: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    private final DefaultEventLoopGroup eventLoopGroup;
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:50: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    private final DefaultEventLoopGroup eventLoopGroup;
-                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:54: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-        this.eventLoopGroup = new DefaultEventLoopGroup(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors())), new DefaultThreadFactory(playerThreadName));
-                                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:49: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    @Getter
-    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:49: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    @Getter
-    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:49: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    @Getter
-    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:49: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    @Getter
-    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:49: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    @Getter
-    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:49: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    @Getter
-    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:49: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-    @Getter
-    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/event/type/GeyserDefineResourcePacksEventImpl.java:51: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        registerGeyserPack(this);
-                          ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/pack/option/OptionHolder.java:40: warning: [serial] serializable class OptionHolder has no definition of serialVersionUID
-public class OptionHolder extends HashMap<ResourcePackOption.Type, ResourcePackOption<?>> {
-       ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/pack/option/OptionHolder.java:51: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        put(option.type(), option);
-           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/CpuUtils.java:83: warning: [deprecation] exec(String) in Runtime has been deprecated
-        Process process = Runtime.getRuntime().exec(cpuNameCmd);
-                                              ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/AssetUtils.java:122: warning: [deprecation] JsonParser() in JsonParser has been deprecated
-                JsonObject assets = ((JsonObject) new JsonParser().parse(WebUtils.getBody(versionInfo.getAssetIndex().getUrl()))).getAsJsonObject("objects");
-                                                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/AssetUtils.java:122: warning: [deprecation] parse(String) in JsonParser has been deprecated
-                JsonObject assets = ((JsonObject) new JsonParser().parse(WebUtils.getBody(versionInfo.getAssetIndex().getUrl()))).getAsJsonObject("objects");
-                                                                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/JsonUtils.java:48: warning: [deprecation] JsonParser() in JsonParser has been deprecated
-        return (JsonObject) new JsonParser().parse(new InputStreamReader(stream));
-                            ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/JsonUtils.java:48: warning: [deprecation] parse(Reader) in JsonParser has been deprecated
-        return (JsonObject) new JsonParser().parse(new InputStreamReader(stream));
-                                            ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/JsonUtils.java:52: warning: [deprecation] JsonParser() in JsonParser has been deprecated
-        var output = new JsonParser().parse(s);
-                     ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/JsonUtils.java:52: warning: [deprecation] parse(String) in JsonParser has been deprecated
-        var output = new JsonParser().parse(s);
-                                     ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/LoginEncryptionUtils.java:137: warning: [deprecation] identity in IdentityData has been deprecated
-            session.setAuthData(new AuthData(extraData.displayName, extraData.identity, xuid, issuedAt, extraData.minecraftId));
-                                                                             ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/InventoryUtils.java:419: warning: [rawtypes] found raw type: @org.checkerframework.checker.nullness.qual.Nullable GeyserRecipe
-    public static GeyserRecipe getValidRecipe(final GeyserSession session, final @Nullable ItemStack output, final IntFunction<GeyserItemStack> inventoryGetter,
-                  ^
-  missing type arguments for generic class GeyserRecipe<T>
-  where T is a type-variable:
-    T extends RecipeData declared in interface GeyserRecipe
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/InventoryUtils.java:431: warning: [rawtypes] found raw type: GeyserRecipe
-        for (GeyserRecipe recipe : session.getCraftingRecipes().values()) {
-             ^
-  missing type arguments for generic class GeyserRecipe<T>
-  where T is a type-variable:
-    T extends RecipeData declared in interface GeyserRecipe
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/CodeOfConductManager.java:60: warning: [deprecation] JsonParser() in JsonParser has been deprecated
-                JsonObject object = new JsonParser().parse(reader).getAsJsonObject();
-                                    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/CodeOfConductManager.java:60: warning: [deprecation] parse(Reader) in JsonParser has been deprecated
-                JsonObject object = new JsonParser().parse(reader).getAsJsonObject();
-                                                    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/WebUtils.java:75: warning: [deprecation] URL(String) in URL has been deprecated
-            URL url = new URL(reqURL);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/WebUtils.java:95: warning: [deprecation] URL(String) in URL has been deprecated
-        HttpURLConnection con = (HttpURLConnection) new URL(reqURL).openConnection();
-                                                    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/WebUtils.java:103: warning: [deprecation] JsonParser() in JsonParser has been deprecated
-            return new JsonParser().parse(reader).getAsJsonObject();
-                   ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/WebUtils.java:103: warning: [deprecation] parse(JsonReader) in JsonParser has been deprecated
-            return new JsonParser().parse(reader).getAsJsonObject();
-                                   ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/WebUtils.java:125: warning: [deprecation] URL(String) in URL has been deprecated
-            HttpURLConnection con = (HttpURLConnection) new URL(reqURL).openConnection();
-                                                        ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/WebUtils.java:147: warning: [deprecation] URL(String) in URL has been deprecated
-            HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
-                                                        ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/core/src/main/java/org/geysermc/geyser/util/WebUtils.java:276: warning: [deprecation] URL(String) in URL has been deprecated
-        URL url = new URL(reqURL);
-                  ^
-Note: Some input files additionally use or override a deprecated API.
-Note: Some input files additionally use unchecked or unsafe operations.
-100 warnings
+  symbol:   class BrewEvent
+  location: class GeyserSpigotPotionStackListener
+2 errors
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796823104619.json
 
-> Task :core:classes
-> Task :core:jar
+[Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/build/reports/problems/problems-report.html
 
-> Task :spigot:compileJava
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/SpigotMetrics.java:54: warning: [deprecation] header(String) in YamlConfigurationOptions has been deprecated
-            config.options().header(
-                            ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/command/SpigotCommandSource.java:49: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-        GeyserLocale.loadGeyserLocale(locale());
-                                            ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPingPassthrough.java:71: warning: [removal] ServerListPingEvent(String,InetAddress,String,int,int) in ServerListPingEvent has been deprecated and marked for removal
-            super("", address, motd, numPlayers, maxPlayers);
-            ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPingPassthrough.java:80: warning: [removal] iterator() in ServerListPingEvent has been deprecated and marked for removal
-        public Iterator<Player> iterator() throws UnsupportedOperationException {
-                                ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPlugin.java:149: warning: [removal] spigot() in Server has been deprecated and marked for removal
-            if (Bukkit.getServer().spigot().getConfig().getBoolean("settings.bungeecord")) {
-                                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPlugin.java:149: warning: [removal] getConfig() in Spigot has been deprecated and marked for removal
-            if (Bukkit.getServer().spigot().getConfig().getBoolean("settings.bungeecord")) {
-                                           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPlugin.java:155: warning: [removal] spigot() in Server has been deprecated and marked for removal
-            if (Bukkit.getServer().spigot().getPaperConfig().getBoolean("proxies.velocity.enabled")) {
-                                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPlugin.java:155: warning: [removal] getPaperConfig() in Spigot has been deprecated and marked for removal
-            if (Bukkit.getServer().spigot().getPaperConfig().getBoolean("proxies.velocity.enabled")) {
-                                           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPlugin.java:277: warning: [deprecation] getUnsafe() in Bukkit has been deprecated
-                    int protocolVersion = Bukkit.getUnsafe().getProtocolVersion();
-                                                ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPlugin.java:433: warning: [deprecation] getProtocolPath(int,int) in ProtocolManager has been deprecated
-        List<ProtocolPathEntry> protocolList = Via.getManager().getProtocolManager().getProtocolPath(GameProtocol.getJavaProtocolVersion(),
-                                                                                    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPlugin.java:85: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-            new GeyserPaperLogger(this, getLogger()) : new GeyserSpigotLogger(getLogger());
-                                  ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotInjector.java:136: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-                .group(new DefaultEventLoopGroup(0, new DefaultThreadFactory("Geyser Spigot connection thread", Thread.MAX_PRIORITY)))
-                           ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/world/manager/GeyserSpigotLegacyNativeWorldManager.java:54: warning: [deprecation] getProtocolPath(int,int) in ProtocolManager has been deprecated
-        List<ProtocolPathEntry> protocolList = Via.getManager().getProtocolManager().getProtocolPath(GameProtocol.getJavaProtocolVersion(),
-                                                                                    ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotVersionChecker.java:98: warning: [deprecation] getSupportedVersions() in ViaAPI has been deprecated
-            if (Via.getAPI().getSupportedVersions().contains(GameProtocol.getJavaProtocolVersion())) {
-                            ^
-/home/runner/work/RupGeyser/RupGeyser/Geyser-master/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotVersionChecker.java:102: warning: [deprecation] getFullSupportedVersions() in ViaAPI has been deprecated
-            if (Via.getAPI().getFullSupportedVersions().contains(GameProtocol.getJavaProtocolVersion())) {
-                            ^
-15 warnings
+FAILURE: Build failed with an exception.
 
-> Task :spigot:classes
-> Task :spigot:shadowJar
+* What went wrong:
+Execution failed for task ':spigot:compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:34: error: cannot find symbol
+  import org.bukkit.event.block.BrewEvent;
+                               ^
+    symbol:   class BrewEvent
+    location: package org.bukkit.event.block
+  /home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:142: error: cannot find symbol
+      public void onBrew(BrewEvent event) {
+                         ^
+    symbol:   class BrewEvent
+    location: class GeyserSpigotPotionStackListener
+  2 errors
 
-[Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/Geyser-master/build/reports/problems/problems-report.html
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 3m 50s
-28 actionable tasks: 28 executed
+BUILD FAILED in 11s
+31 actionable tasks: 1 executed, 30 up-to-date

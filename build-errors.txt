@@ -1,0 +1,7 @@
+50:> Task :spigot:compileJava FAILED
+51:/home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:34: error: cannot find symbol
+56:/home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:142: error: cannot find symbol
+68:* What went wrong:
+71:  /home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:34: error: cannot find symbol
+76:  /home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:142: error: cannot find symbol
+87:BUILD FAILED in 11s
