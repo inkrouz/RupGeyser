@@ -44,6 +44,9 @@ public final class RupGeyserSettings {
             # Окно на невидимой сущности не привязано к позиции игрока, поэтому не склеивается
             # со слотами настоящих сундуков, шалкеров и бочек рядом. false - старое поведение.
             isolate-inventory-entity: true
+
+            # Наковальня и кастомные чары Ruppim на Leaf/Paper (перезапуск сервера).
+            ruppim-anvil: true
             """;
 
     private static volatile RupGeyserSettings instance = new RupGeyserSettings(Map.of());
@@ -55,6 +58,7 @@ public final class RupGeyserSettings {
     private final boolean serverSideStacking;
     private final boolean extractIconPack;
     private final boolean isolateInventoryEntity;
+    private final boolean ruppimAnvil;
 
     private RupGeyserSettings(Map<String, String> values) {
         this.potionsStacking = bool(values, "potions-stacking", true);
@@ -64,6 +68,11 @@ public final class RupGeyserSettings {
         this.serverSideStacking = bool(values, "server-side-stacking", true);
         this.extractIconPack = bool(values, "extract-icon-pack", true);
         this.isolateInventoryEntity = bool(values, "isolate-inventory-entity", true);
+        this.ruppimAnvil = bool(values, "ruppim-anvil", true);
+    }
+
+    public boolean ruppimAnvil() {
+        return ruppimAnvil;
     }
 
     public static RupGeyserSettings get() {
@@ -100,6 +109,19 @@ public final class RupGeyserSettings {
         instance = new RupGeyserSettings(values);
         geyser.getLogger().info("RupGeyser: настройки загружены из " + file + " (стак зелий: " + instance.potionsStacking
                 + ", обычные/взрывные/туманные: " + instance.potionStackSize + "/" + instance.splashStackSize + "/" + instance.lingeringStackSize + ")");
+
+        if (instance.ruppimAnvil) {
+            Path target = geyser.packDirectory().resolve("InventoryUIResourcePack.mcpack");
+            if (Files.notExists(target)) {
+                try (InputStream in = RupGeyserSettings.class.getResourceAsStream("/rupgeyser/InventoryUIResourcePack.mcpack")) {
+                    if (in == null) throw new java.io.IOException("bundled InventoryUI resource pack is missing");
+                    Files.createDirectories(target.getParent());
+                    Files.copy(in, target);
+                } catch (java.io.IOException e) {
+                    geyser.getLogger().error("RupGeyser: не удалось установить InventoryUI", e);
+                }
+            }
+        }
 
         if (instance.potionsStacking && instance.extractIconPack) {
             try {

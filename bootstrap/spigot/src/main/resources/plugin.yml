@@ -6,3 +6,23 @@ version: ${version}
 softdepend: ["ViaVersion", "floodgate"]
 api-version: 1.13
 folia-supported: true
+commands:
+  rup-anvil:
+    description: Open the Ruppim anvil remotely
+    usage: /rup-anvil
+    permission: rupgeyser.anvil.remote
+  rup-charm:
+    description: Give yourself a Ruppim enchantment book
+    usage: /rup-charm <id> <level>
+    permission: rupgeyser.charm.give
+  rup-trash:
+    description: Toggle a material in the held Trash tool's filter
+    usage: /rup-trash [material]
+    permission: rupgeyser.charm.trash
+permissions:
+  rupgeyser.anvil.remote:
+    default: op
+  rupgeyser.charm.give:
+    default: op
+  rupgeyser.charm.trash:
+    default: true

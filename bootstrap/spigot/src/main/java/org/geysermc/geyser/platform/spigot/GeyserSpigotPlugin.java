@@ -77,6 +77,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
+    private org.geysermc.geyser.platform.spigot.ruppim.RuppimAnvil ruppimAnvil;
 
     private CommandRegistry commandRegistry;
     private GeyserPluginConfig geyserConfig;
@@ -340,6 +341,26 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
 
         pluginManager.registerEvents(new GeyserSpigotUpdateListener(), this);
 
+        if (ruppimAnvil == null) {
+            // Leaf is single-threaded. The custom game logic isn't registered on Folia.
+            boolean folia;
+            try {
+                Class.forName("io.papermc.paper.threadedregions.RegionizedServer");
+                folia = true;
+            } catch (ClassNotFoundException ignored) {
+                folia = false;
+            }
+            if (!folia && org.geysermc.geyser.rupgeyser.RupGeyserSettings.get().ruppimAnvil()) {
+                ruppimAnvil = new org.geysermc.geyser.platform.spigot.ruppim.RuppimAnvil(this);
+                var effects = new org.geysermc.geyser.platform.spigot.ruppim.RuppimCharmEffects(this);
+                pluginManager.registerEvents(ruppimAnvil, this);
+                pluginManager.registerEvents(effects, this);
+                getCommand("rup-anvil").setExecutor(ruppimAnvil::command);
+                getCommand("rup-charm").setExecutor(ruppimAnvil::command);
+                getCommand("rup-trash").setExecutor((sender, command, label, args) -> effects.trash(sender, args));
+            }
+        }
+
         // RupGeyser: стак зелий на самом сервере (events нельзя снять, поэтому только один раз)
         if (!potionStackListenerRegistered && org.geysermc.geyser.rupgeyser.RupGeyserSettings.get().serverSideStacking()) {
             potionStackListenerRegistered = true;
@@ -367,6 +388,7 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
 
     @Override
     public void onDisable() {
+        if (ruppimAnvil != null) ruppimAnvil.shutdown();
         this.onGeyserShutdown();
     }
 
