@@ -74,33 +74,106 @@ public final class PotionVariants {
         return amplifier > 0 && amplifier < ROMAN.length ? ROMAN[amplifier] : "";
     }
 
-    /** Английское название зелья, как в Java: "Potion of Night Vision", "Splash Water Bottle" и т.д. */
-    public static String displayName(int kind, Potion potion) {
-        String key = langKey(potion).replace("long_", "").replace("strong_", "");
-        String prefix = kind == 1 ? "Splash " : kind == 2 ? "Lingering " : "";
+    private static String potionOfRu(String key) {
         return switch (key) {
-            case "water" -> prefix + "Water Bottle";
-            case "mundane" -> prefix + "Mundane Potion";
-            case "thick" -> prefix + "Thick Potion";
-            case "awkward" -> prefix + "Awkward Potion";
-            default -> {
-                StringBuilder sb = new StringBuilder(prefix).append("Potion of ");
-                if (key.equals("turtle_master")) {
-                    sb.append("the ");
-                }
-                boolean up = true;
-                for (char c : key.toCharArray()) {
-                    if (c == '_') {
-                        sb.append(' ');
-                        up = true;
-                    } else {
-                        sb.append(up ? Character.toUpperCase(c) : c);
-                        up = false;
-                    }
-                }
-                yield sb.toString();
-            }
+            case "night_vision" -> "ночного зрения";
+            case "invisibility" -> "невидимости";
+            case "leaping" -> "прыгучести";
+            case "fire_resistance" -> "огнестойкости";
+            case "swiftness" -> "скорости";
+            case "slowness" -> "замедления";
+            case "turtle_master" -> "черепашьего мастера";
+            case "water_breathing" -> "подводного дыхания";
+            case "healing" -> "исцеления";
+            case "harming" -> "вреда";
+            case "poison" -> "яда";
+            case "regeneration" -> "регенерации";
+            case "strength" -> "силы";
+            case "weakness" -> "слабости";
+            case "luck" -> "удачи";
+            case "slow_falling" -> "медленного падения";
+            case "wind_charging" -> "заряда ветра";
+            case "weaving" -> "плетения";
+            case "oozing" -> "сочения";
+            case "infestation" -> "заражения";
+            default -> null;
         };
+    }
+
+    private static String effectNameRu(String effect) {
+        return switch (effect) {
+            case "night_vision" -> "Ночное зрение";
+            case "invisibility" -> "Невидимость";
+            case "jump_boost" -> "Прыгучесть";
+            case "fire_resistance" -> "Огнестойкость";
+            case "speed" -> "Скорость";
+            case "slowness" -> "Замедление";
+            case "resistance" -> "Сопротивление";
+            case "water_breathing" -> "Подводное дыхание";
+            case "instant_health" -> "Исцеление";
+            case "instant_damage" -> "Мгновенный урон";
+            case "poison" -> "Отравление";
+            case "regeneration" -> "Регенерация";
+            case "strength" -> "Сила";
+            case "weakness" -> "Слабость";
+            case "luck" -> "Удача";
+            case "slow_falling" -> "Медленное падение";
+            case "wind_charged" -> "Заряд ветра";
+            case "weaving" -> "Плетение";
+            case "oozing" -> "Сочение";
+            case "infested" -> "Заражение";
+            default -> effectNameEn(effect);
+        };
+    }
+
+    /**
+     * Название для креативного меню и запасное название: клиент рисует его сам, без нашего ItemTranslator,
+     * поэтому строим полный текст (название + эффекты, как в ванильной подсказке). По-русски, как в Ruppim.
+     */
+    public static String displayName(int kind, Potion potion) {
+        String key = langKey(potion);
+        String prefix = kind == 1 ? "Взрывное " : kind == 2 ? "Туманное " : "";
+        String title;
+        switch (key) {
+            case "water" -> title = kind == 1 ? "Взрывная бутылка с водой" : kind == 2 ? "Туманная бутылка с водой" : "Бутылка с водой";
+            case "mundane" -> title = (kind == 0 ? "Невзрачное" : prefix + "невзрачное") + " зелье";
+            case "thick" -> title = (kind == 0 ? "Густое" : prefix + "густое") + " зелье";
+            case "awkward" -> title = (kind == 0 ? "Необычное" : prefix + "необычное") + " зелье";
+            default -> {
+                String of = potionOfRu(key);
+                title = (kind == 0 ? "Зелье" : prefix + "зелье") + (of != null ? " " + of : "");
+            }
+        }
+        StringBuilder sb = new StringBuilder("§r").append(title);
+        StringBuilder attr = new StringBuilder();
+        for (PotionEffectTable.Entry entry : PotionEffectTable.of(potion)) {
+            int level = entry.amplifier() + 1;
+            int ticks = kind == 2 ? entry.ticks() / 4 : entry.ticks();
+            sb.append('\n').append(entry.negative() ? "§c" : "§9").append(effectNameRu(entry.effect()));
+            if (level > 1) {
+                sb.append(' ').append(level <= 6 ? ROMAN[level - 1] : String.valueOf(level));
+            }
+            if (ticks > 20) {
+                int sec = ticks / 20;
+                sb.append(" (").append(sec / 60).append(':').append(sec % 60 > 9 ? "" : "0").append(sec % 60).append(')');
+            }
+            switch (entry.effect()) {
+                case "strength" -> attr.append("\n§9+").append(3 * level).append(" к урону атаки");
+                case "weakness" -> attr.append("\n§c-").append(4 * level).append(" к урону атаки");
+                case "speed" -> attr.append("\n§9+").append(20 * level).append("% к скорости");
+                case "slowness" -> attr.append("\n§c-").append(15 * level).append("% к скорости");
+                case "instant_health" -> attr.append("\n§9Лечит на ").append(4 << (level - 1)).append(" здоровья");
+                case "instant_damage" -> attr.append("\n§cУрон ").append(6 << (level - 1)).append(" здоровья");
+                case "regeneration" -> attr.append("\n§9+1 здоровья каждые ").append(level > 1 ? "1,2" : "2,5").append(" сек");
+                case "poison" -> attr.append("\n§c-1 здоровья каждые ").append(level > 1 ? "0,6" : "1,2").append(" сек");
+                default -> {
+                }
+            }
+        }
+        if (attr.length() > 0) {
+            sb.append("\n§5При применении:").append(attr);
+        }
+        return sb.toString();
     }
 
     public static ItemDefinition create(int runtimeId, int kind, Potion potion, int stackSize) {
@@ -125,7 +198,8 @@ public final class PotionVariants {
             components.putCompound("minecraft:use_animation", NbtMap.builder().putString("value", "drink").build());
             // без use_modifiers клиент Bedrock сам прерывает питьё (ITEM_RELEASE), и Java-сервер не применяет эффект
             components.putCompound("minecraft:use_modifiers", NbtMap.builder()
-                    .putFloat("movement_modifier", 0.2f)
+                    .putBoolean("emit_vibrations", true)
+                    .putFloat("movement_modifier", 0.35f)
                     .putFloat("use_duration", 1.6f)
                     .build());
             components.putCompound("minecraft:food", NbtMap.builder()
