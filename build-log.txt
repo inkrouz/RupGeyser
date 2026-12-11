@@ -1,88 +1,150 @@
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-Configuration on demand is an incubating feature.
-Type-safe project accessors is an incubating feature.
-> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
-> Task :build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
-> Task :build-logic:compilePluginsBlocks UP-TO-DATE
-> Task :build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
-> Task :build-logic:generateScriptPluginAdapters UP-TO-DATE
-> Task :build-logic:compileKotlin UP-TO-DATE
-> Task :build-logic:compileJava NO-SOURCE
-> Task :build-logic:pluginDescriptors UP-TO-DATE
-> Task :build-logic:processResources UP-TO-DATE
-> Task :build-logic:classes UP-TO-DATE
-> Task :build-logic:jar UP-TO-DATE
-
-> Configure project :spigot
-Excluding com.viaversion:viaversion from spigot
-
-> Task :core:generateEffectiveLombokConfig UP-TO-DATE
-> Task :common:generateEffectiveLombokConfig UP-TO-DATE
-> Task :ap:compileJava UP-TO-DATE
-> Task :ap:processResources UP-TO-DATE
-> Task :ap:classes UP-TO-DATE
-> Task :ap:jar UP-TO-DATE
-> Task :spigot:generateEffectiveLombokConfig UP-TO-DATE
-> Task :common:compileJava UP-TO-DATE
-> Task :api:generateJavaTemplates UP-TO-DATE
-> Task :core:generateJavaTemplates UP-TO-DATE
-> Task :common:processResources NO-SOURCE
-> Task :common:classes UP-TO-DATE
-> Task :spigot:processResources UP-TO-DATE
-> Task :common:jar UP-TO-DATE
-> Task :standalone:generateEffectiveLombokConfig UP-TO-DATE
-> Task :standalone:processResources UP-TO-DATE
-> Task :api:compileJava UP-TO-DATE
-> Task :core:generateGitProperties UP-TO-DATE
-> Task :api:processResources NO-SOURCE
-> Task :api:classes UP-TO-DATE
-> Task :api:jar UP-TO-DATE
-> Task :core:compileJava UP-TO-DATE
-> Task :core:processResources UP-TO-DATE
-> Task :core:classes UP-TO-DATE
-> Task :core:jar UP-TO-DATE
-> Task :standalone:compileJava UP-TO-DATE
-> Task :standalone:classes UP-TO-DATE
-> Task :standalone:shadowJar UP-TO-DATE
-
-> Task :spigot:compileJava FAILED
-/home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:34: error: cannot find symbol
-import org.bukkit.event.block.BrewEvent;
-                             ^
-  symbol:   class BrewEvent
-  location: package org.bukkit.event.block
-/home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:142: error: cannot find symbol
-    public void onBrew(BrewEvent event) {
-                       ^
-  symbol:   class BrewEvent
-  location: class GeyserSpigotPotionStackListener
-2 errors
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796823104619.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':spigot:compileJava'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:34: error: cannot find symbol
-  import org.bukkit.event.block.BrewEvent;
+      private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
+                                       ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:550: warning: [rawtypes] found raw type: GeyserRecipe
+      private final Int2ObjectMap<GeyserRecipe> craftingRecipes = new Int2ObjectOpenHashMap<>();
+                                                ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:552: warning: [rawtypes] found raw type: GeyserRecipe
+      private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
+                                                     ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:551: warning: [rawtypes] found raw type: GeyserRecipe
+      @Setter
+      ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:296: warning: [rawtypes] found raw type: Comparable
+                      BlockState state = new BlockState(block, BlockRegistries.BLOCK_STATES.get().size(), new Comparable[] {value});
+                                                                                                              ^
+    missing type arguments for generic class Comparable<T>
+    where T is a type-variable:
+      T extends Object declared in interface Comparable
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:300: warning: [rawtypes] found raw type: Property
+                  this.propertyKeys = new Property[]{property.getKey()};
+                                          ^
+    missing type arguments for generic class Property<T>
+    where T is a type-variable:
+      T extends Comparable<T> declared in class Property
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/InventoryUtils.java:435: warning: [rawtypes] found raw type: @org.checkerframework.checker.nullness.qual.Nullable GeyserRecipe
+      public static GeyserRecipe getValidRecipe(final GeyserSession session, final @Nullable ItemStack output, final IntFunction<GeyserItemStack> inventoryGetter,
+                    ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/InventoryUtils.java:447: warning: [rawtypes] found raw type: GeyserRecipe
+          for (GeyserRecipe recipe : session.getCraftingRecipes().values()) {
+               ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:75: warning: [unchecked] unchecked call to addComponent(Builder,TextTranslator,Optional<T>) as a member of the raw type DialogInput
+              ((DialogInput) entry.getKey()).addComponent(builder, holder, Optional.of(entry.getValue()));
+                                                         ^
+    where T is a type-variable:
+      T extends Object declared in class DialogInput
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:82: warning: [unchecked] unchecked call to asSubstitution(T) as a member of the raw type DialogInput
+                  return ((DialogInput) entry.getKey()).asSubstitution(entry.getValue());
+                                                                      ^
+    where T is a type-variable:
+      T extends Object declared in class DialogInput
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:91: warning: [unchecked] unchecked call to addToMap(NbtMapBuilder,T) as a member of the raw type DialogInput
+              ((DialogInput) entry.getKey()).addToMap(builder, entry.getValue());
+                                                     ^
+    where T is a type-variable:
+      T extends Object declared in class DialogInput
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/NewsHandler.java:104: warning: [fallthrough] possible fall-through into case
+              case BROADCAST_TO_CONSOLE:
+              ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:30: warning: [serial] serializable class DialogInputParseException has no definition of serialVersionUID
+  public class DialogInputParseException extends Exception {
+         ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/pack/option/OptionHolder.java:40: warning: [serial] serializable class OptionHolder has no definition of serialVersionUID
+  public class OptionHolder extends HashMap<ResourcePackOption.Type, ResourcePackOption<?>> {
+         ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:357: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+      private final DialogManager dialogManager = new DialogManager(this);
+                                                                    ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:862: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          this.erosionHandler = new GeyserboundHandshakePacketHandler(this);
+                                                                      ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/player/SessionPlayerEntity.java:119: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+      private int lastAirSupply = getMaxAir();
+                                           ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/Entity.java:200: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          setOffset(javaDefinition.offset());
+                   ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/cache/WorldBorder.java:142: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          update();
+                ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/inventory/Inventory.java:113: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          this.title = getPrefixedTitle(session, title);
+                                       ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/ItemFrameEntity.java:83: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          bedrockPosition = position().toInt();
+                                    ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/item/type/BlockItem.java:38: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          registerBlock(block, this);
                                ^
-    symbol:   class BrewEvent
-    location: package org.bukkit.event.block
-  /home/runner/work/RupGeyser/RupGeyser/bootstrap/spigot/src/main/java/org/geysermc/geyser/platform/spigot/GeyserSpigotPotionStackListener.java:142: error: cannot find symbol
-      public void onBrew(BrewEvent event) {
-                         ^
-    symbol:   class BrewEvent
-    location: class GeyserSpigotPotionStackListener
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/item/type/BlockItem.java:49: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          registerBlock(block, this);
+                               ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/FishingHookEntity.java:69: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          setBoundingBoxHeight(128);
+                              ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:86: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          BlockState firstState = builder.build(this).getFirst();
+                                               ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/cache/waypoint/GeyserWaypoint.java:75: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          setPosition(Vector3f.ZERO);
+                     ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/NewsHandler.java:64: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          executorService.scheduleWithFixedDelay(this::checkNews, 0, 30, TimeUnit.MINUTES);
+                                                 ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/command/CommandRegistry.java:159: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          registerBuiltInCommand(help);
+                                ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/event/type/GeyserDefineResourcePacksEventImpl.java:51: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          registerGeyserPack(this);
+                            ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/pack/option/OptionHolder.java:51: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+          put(option.type(), option);
+             ^
+  Note: Initializing processor org.geysermc.geyser.translator.level.block.entity.BlockEntity
+  Note: Initializing processor org.geysermc.geyser.translator.collision.CollisionRemapper
+  Note: Initializing processor org.geysermc.geyser.translator.protocol.Translator
+  Note: Initializing processor org.geysermc.geyser.translator.sound.SoundTranslator
+  Note: Reading existing org.geysermc.geyser.translator.level.block.entity.BlockEntity list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.level.block.entity.BlockEntity
+  Note: Writing org.geysermc.geyser.translator.level.block.entity.BlockEntity to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.level.block.entity.BlockEntity
+  Note: Completed processing for org.geysermc.geyser.translator.level.block.entity.BlockEntity
+  Note: Reading existing org.geysermc.geyser.translator.collision.CollisionRemapper list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.collision.CollisionRemapper
+  Note: Writing org.geysermc.geyser.translator.collision.CollisionRemapper to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.collision.CollisionRemapper
+  Note: Completed processing for org.geysermc.geyser.translator.collision.CollisionRemapper
+  Note: Reading existing org.geysermc.geyser.translator.protocol.Translator list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.protocol.Translator
+  Note: Writing org.geysermc.geyser.translator.protocol.Translator to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.protocol.Translator
+  Note: Completed processing for org.geysermc.geyser.translator.protocol.Translator
+  Note: Reading existing org.geysermc.geyser.translator.sound.SoundTranslator list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.sound.SoundTranslator
+  Note: Writing org.geysermc.geyser.translator.sound.SoundTranslator to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.sound.SoundTranslator
+  Note: Completed processing for org.geysermc.geyser.translator.sound.SoundTranslator
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/GameProtocol.java:195: error: package Bedrock_v944 does not exist
+          return protocolVersion >= Bedrock_v944.CODEC.getProtocolVersion();
+                                                ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:36: warning: [serial] non-transient instance field of a serializable class declared with an array having a non-serializable base component type Object
+      private final Object[] values;
+                             ^
   2 errors
+  100 warnings
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
-BUILD FAILED in 11s
-31 actionable tasks: 1 executed, 30 up-to-date
+BUILD FAILED in 25s
+26 actionable tasks: 1 executed, 25 up-to-date
