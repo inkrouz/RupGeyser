@@ -40,9 +40,11 @@ import org.cloudburstmc.protocol.bedrock.codec.v844.Bedrock_v844;
 import org.cloudburstmc.protocol.bedrock.codec.v827.Bedrock_v827;
 import org.cloudburstmc.protocol.bedrock.codec.v819.Bedrock_v819;
 import org.cloudburstmc.protocol.bedrock.codec.v818.Bedrock_v818;
+import org.cloudburstmc.protocol.bedrock.codec.v766.Bedrock_v766;
+import org.cloudburstmc.protocol.bedrock.codec.v776.Bedrock_v776;
 import org.cloudburstmc.protocol.bedrock.codec.v786.Bedrock_v786;
 import org.cloudburstmc.protocol.bedrock.codec.v800.Bedrock_v800;
-import org.cloudburstmc.protocol.bedrock.codec.v944.Bedrock_v944;
+import org.cloudburstmc.protocol.bedrock.codec.v924.Bedrock_v924;
 import org.cloudburstmc.protocol.bedrock.codec.v975.Bedrock_v975;
 import org.cloudburstmc.protocol.bedrock.codec.v2168.Bedrock_v2168;
 import org.cloudburstmc.protocol.bedrock.codec.v2168.Bedrock_v2168_hotfix4;
@@ -98,6 +100,8 @@ public final class GameProtocol {
 
     static {
         // Strict ordering
+        register(Bedrock_v766.CODEC, "1.21.50", "1.21.51");
+        register(Bedrock_v776.CODEC, "1.21.60", "1.21.61", "1.21.62");
         register(Bedrock_v786.CODEC, "1.21.70", "1.21.71", "1.21.72", "1.21.73");
         register(Bedrock_v800.CODEC, "1.21.80", "1.21.81", "1.21.82", "1.21.83", "1.21.84");
         register(Bedrock_v818.CODEC, "1.21.90", "1.21.91", "1.21.92");
@@ -181,6 +185,7 @@ public final class GameProtocol {
                 return packetCodec;
             }
         }
+
         return null;
     }
 
@@ -196,6 +201,10 @@ public final class GameProtocol {
 
     public static boolean is26_30orHigher(int protocolVersion) {
         return protocolVersion >= Bedrock_v1001.CODEC.getProtocolVersion();
+    }
+
+    public static boolean is1_21_70orHigher(int protocolVersion) {
+        return protocolVersion >= 786;
     }
 
     public static boolean is1_21_80orHigher(int protocolVersion) {
