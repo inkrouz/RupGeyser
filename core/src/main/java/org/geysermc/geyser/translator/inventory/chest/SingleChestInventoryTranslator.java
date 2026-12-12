@@ -95,12 +95,12 @@ public class SingleChestInventoryTranslator extends ChestInventoryTranslator<Gen
 
     @Override
     public boolean prepareInventory(GeyserSession session, Generic9X3Container container) {
-        // настоящий блок (сундук, бочка, эндер-сундук) только для окон без маркера
-        if (!InventoryEntityHolder.isMarked(container.getTitle()) && holder.tryRealBlock(session, container)) {
-            return true;
+        if (!InventoryEntityHolder.isMarked(container.getTitle())) {
+            // обычный путь Geyser: настоящий блок (сундук, бочка, эндер-сундук) или фейк-блок под игроком
+            return holder.prepareInventory(session, container);
         }
 
-        // вместо фейк-блока: невидимая сущность, привязанная к игроку
+        // только окна с маркером: невидимая сущность, привязанная к игроку
         long eid = InventoryEntityHolder.spawn(session, container.getTitle(), this.size);
         container.setHolderId(eid);
         container.setHolderPosition(InventoryEntityHolder.isolatedPosition(session));
