@@ -191,7 +191,8 @@ final class RuppimRecipes {
     }
 
     private static Result mix(ItemStack first, ItemStack second) {
-        if (first.getAmount() != second.getAmount()) return null;
+        // стаки могут быть разного размера: смешивается столько, сколько есть в меньшем, остаток остаётся в слоте
+        int count = Math.min(first.getAmount(), second.getAmount());
         PotionMeta a = (PotionMeta) first.getItemMeta();
         PotionMeta b = (PotionMeta) second.getItemMeta();
         List<PotionEffect> aEffects = effects(a);
@@ -213,14 +214,10 @@ final class RuppimRecipes {
         if (merged.size() > 5) return null;
         ItemStack output = new ItemStack(Material.POTION);
         PotionMeta meta = (PotionMeta) output.getItemMeta();
-        meta.setMaxStackSize(Math.max(first.getAmount(), Math.min(first.getMaxStackSize(), second.getMaxStackSize())));
+        meta.setMaxStackSize(Math.min(99, Math.max(count, Math.min(first.getMaxStackSize(), second.getMaxStackSize()))));
         meta.setDisplayName("Смешанное зелье");
         meta.getPersistentDataContainer().set(MIX, PersistentDataType.STRING, String.join(",", kinds));
         merged.values().forEach(effect -> meta.addCustomEffect(effect, true));
-        meta.setLore(merged.values().stream().map(effect -> {
-            String key = effect.getType().getKey().getKey().replace('_', ' ');
-            return "§9" + key + " " + (effect.getAmplifier() + 1) + (effect.isInfinite() ? " ∞" : " · " + effect.getDuration() / 20 + " с");
-        }).toList());
         // иконка для Bedrock: пара "первое_второе" в custom_model_data, её читает Geyser
         List<String> pair = kinds.stream().map(org.geysermc.geyser.rupgeyser.PotionVariants.MIX_KINDS::indexOf)
                 .filter(i -> i >= 0).map(String::valueOf).limit(2).toList();
@@ -230,8 +227,8 @@ final class RuppimRecipes {
             meta.setCustomModelDataComponent(model);
         }
         output.setItemMeta(meta);
-        output.setAmount(first.getAmount());
-        return new Result(output, 5, first.getAmount(), second.getAmount());
+        output.setAmount(count);
+        return new Result(output, 5, count, count);
     }
 
     private static List<PotionEffect> effects(PotionMeta meta) {

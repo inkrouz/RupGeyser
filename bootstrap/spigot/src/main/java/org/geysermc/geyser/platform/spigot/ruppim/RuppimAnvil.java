@@ -17,6 +17,8 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -45,10 +47,22 @@ public final class RuppimAnvil implements Listener {
         Block block = event.getClickedBlock();
         Player player = event.getPlayer();
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND
-                || event.useInteractedBlock() == Event.Result.DENY || player.isSneaking() || block == null) return;
+                || event.useInteractedBlock() == Event.Result.DENY || block == null) return;
         if (block.getType() != Material.ANVIL && block.getType() != Material.CHIPPED_ANVIL && block.getType() != Material.DAMAGED_ANVIL) return;
+        // Shift + ПКМ с предметом в руке - обычная постановка блока, как в ванили. Ванильное окно наковальни больше не открывается нигде.
+        if (player.isSneaking() && (!player.getInventory().getItemInMainHand().isEmpty() || !player.getInventory().getItemInOffHand().isEmpty())) return;
         event.setCancelled(true);
         open(player);
+    }
+
+    /** Ванильная наковальня полностью заменена: любое её окно (команды, другие плагины) подменяется нашим меню. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onVanillaAnvil(InventoryOpenEvent event) {
+        if (event.getInventory().getType() != InventoryType.ANVIL || !(event.getPlayer() instanceof Player player)) return;
+        event.setCancelled(true);
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && !(player.getOpenInventory().getTopInventory().getHolder() instanceof Menu)) open(player);
+        });
     }
 
     private void open(Player player) {
@@ -93,6 +107,12 @@ public final class RuppimAnvil implements Listener {
     public void onClick(InventoryClickEvent event) {
         if (!(event.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
         int slot = event.getRawSlot();
+        if (event.isShiftClick() && slot >= 0 && !menu.closed && event.getWhoClicked() instanceof Player shifter
+                && menu.owner.equals(shifter.getUniqueId())) {
+            event.setCancelled(true);
+            quickMove(shifter, menu, event, slot);
+            return;
+        }
         if (!(event.getWhoClicked() instanceof Player player) || !menu.owner.equals(player.getUniqueId()) || menu.closed
                 || event.isShiftClick() || event.getClick() == ClickType.DOUBLE_CLICK || event.getAction() == InventoryAction.COLLECT_TO_CURSOR
                 || event.getClick() == ClickType.CREATIVE || slot < 0) {
@@ -100,10 +120,13 @@ public final class RuppimAnvil implements Listener {
             return;
         }
         if (slot >= menu.inventory.getSize()) return;
-        if ((slot == FIRST || slot == SECOND) && (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT)) {
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (!menu.closed) menu.refresh();
-            });
+        if (slot == FIRST || slot == SECOND) {
+            // кладём ровно в тот слот, по которому нажали (не в первый пустой)
+            event.setCancelled(true);
+            if (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT) {
+                place(player, menu, slot, event.getClick() == ClickType.RIGHT);
+                menu.refresh();
+            }
             return;
         }
         event.setCancelled(true);
@@ -120,6 +143,49 @@ public final class RuppimAnvil implements Listener {
         menu.refresh();
         RuppimRecipes.pay(player, result);
         give(player, result.item());
+    }
+
+    /** Клик по слоту совмещения: предмет ложится ровно в этот слот, поведение как у обычного слота инвентаря. */
+    private static void place(Player player, Menu menu, int slot, boolean right) {
+        ItemStack cursor = player.getItemOnCursor();
+        ItemStack current = menu.inventory.getItem(slot);
+        boolean cursorEmpty = cursor == null || cursor.isEmpty();
+        boolean slotEmpty = current == null || current.isEmpty();
+        if (cursorEmpty && slotEmpty) return;
+        if (cursorEmpty) {
+            int take = right ? (current.getAmount() + 1) / 2 : current.getAmount();
+            player.setItemOnCursor(current.asQuantity(take));
+            menu.inventory.setItem(slot, take == current.getAmount() ? null : current.asQuantity(current.getAmount() - take));
+        } else if (slotEmpty) {
+            int put = right ? 1 : cursor.getAmount();
+            menu.inventory.setItem(slot, cursor.asQuantity(put));
+            player.setItemOnCursor(put == cursor.getAmount() ? null : cursor.asQuantity(cursor.getAmount() - put));
+        } else if (cursor.isSimilar(current)) {
+            int move = Math.min(current.getMaxStackSize() - current.getAmount(), right ? 1 : cursor.getAmount());
+            if (move <= 0) return;
+            menu.inventory.setItem(slot, current.asQuantity(current.getAmount() + move));
+            player.setItemOnCursor(move == cursor.getAmount() ? null : cursor.asQuantity(cursor.getAmount() - move));
+        } else {
+            menu.inventory.setItem(slot, cursor);
+            player.setItemOnCursor(current);
+        }
+    }
+
+    /** Шифт-клик: из инвентаря игрока в свободный слот совмещения, из слота совмещения обратно игроку. */
+    private void quickMove(Player player, Menu menu, InventoryClickEvent event, int slot) {
+        ItemStack item = event.getCurrentItem();
+        if (item == null || item.isEmpty()) return;
+        if (slot < menu.inventory.getSize()) {
+            if (slot != FIRST && slot != SECOND) return;
+            menu.inventory.setItem(slot, null);
+            give(player, item);
+        } else {
+            int target = menu.inventory.getItem(FIRST) == null ? FIRST : menu.inventory.getItem(SECOND) == null ? SECOND : -1;
+            if (target < 0) return;
+            menu.inventory.setItem(target, item.clone());
+            event.getClickedInventory().setItem(event.getSlot(), null);
+        }
+        menu.refresh();
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -174,6 +240,10 @@ public final class RuppimAnvil implements Listener {
         player.getInventory().addItem(item.clone()).values().forEach(left -> player.getWorld().dropItemNaturally(player.getLocation(), left));
     }
 
+    private static ItemStack pane() {
+        return icon(Material.GRAY_STAINED_GLASS_PANE, " ");
+    }
+
     private static ItemStack icon(Material material, String name) {
         ItemStack item = new ItemStack(material);
         item.editMeta(meta -> meta.setDisplayName(name));
@@ -189,9 +259,13 @@ public final class RuppimAnvil implements Listener {
             this.owner = owner;
             // /potstack открывается обычным фейк-сундуком за спиной, наковальня - через невидимую сущность
             inventory = Bukkit.createInventory(this, 27, potions ? "Наковальня зелий" : InventoryEntityHolder.MARKER + "Наковальня");
-            inventory.setItem(HELP, icon(Material.NAME_TAG, potions ? "Положите по зелью в обе пустые ячейки, поровну" : "Сменить имя или открыть ванильную наковальню: Shift + ПКМ"));
+            for (int i = 0; i < inventory.getSize(); i++) {
+                if (i != FIRST && i != SECOND) inventory.setItem(i, pane());
+            }
+            inventory.setItem(HELP, icon(Material.NAME_TAG, potions ? "Положите по зелью в обе пустые ячейки" : "Положите предмет и книгу, материал или такой же предмет"));
             inventory.setItem(11, icon(Material.ANVIL, "+"));
             inventory.setItem(13, icon(Material.ARROW, "Результат →"));
+            inventory.setItem(RESULT, icon(Material.BARRIER, "Нет результата"));
         }
 
         @Override
@@ -207,7 +281,7 @@ public final class RuppimAnvil implements Listener {
         void refresh() {
             var result = recipe();
             if (result == null) {
-                inventory.setItem(RESULT, null);
+                inventory.setItem(RESULT, icon(Material.BARRIER, "Нет результата"));
                 return;
             }
             ItemStack preview = result.item().clone();
