@@ -364,7 +364,7 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
         // RupGeyser: стак зелий на самом сервере (events нельзя снять, поэтому только один раз)
         if (!potionStackListenerRegistered && org.geysermc.geyser.rupgeyser.RupGeyserSettings.get().serverSideStacking()) {
             potionStackListenerRegistered = true;
-            pluginManager.registerEvents(new GeyserSpigotPotionStackListener(), this);
+            pluginManager.registerEvents(new GeyserSpigotPotionStackListener(this), this);
             geyserLogger.info("RupGeyser: стак зелий на сервере включён (размер из RupGeyser/settings.yml)");
         }
     }

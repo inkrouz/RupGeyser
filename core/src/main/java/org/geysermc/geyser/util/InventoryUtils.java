@@ -25,6 +25,8 @@
 
 package org.geysermc.geyser.util;
 
+import org.geysermc.geyser.level.block.type.ChestBlock;
+import org.geysermc.geyser.level.block.Blocks;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.cloudburstmc.math.vector.Vector3i;
 import org.cloudburstmc.nbt.NbtMap;
@@ -249,9 +251,33 @@ public class InventoryUtils {
      */
     @Nullable
     public static Vector3i findAvailableWorldSpace(GeyserSession session) {
-        // Check if a fake block can be placed, either above the player or beneath.
         BedrockDimension dimension = session.getBedrockDimension();
         int minY = dimension.minY(), maxY = minY + dimension.height();
+
+        // RupGeyser: фейк-блок всегда ставится за спиной игрока, по возможности под полом, чтобы его не было видно
+        Vector3i feet = session.getPlayerEntity().position().toInt();
+        double yaw = Math.toRadians(session.getPlayerEntity().getYaw());
+        int dx = (int) Math.round(Math.sin(yaw) * 3);
+        int dz = (int) Math.round(-Math.cos(yaw) * 3);
+        Vector3i behind = feet.add(dx, 0, dz);
+
+        // сначала под полом: сверху кандидата должен быть блок
+        for (int y = -2; y >= -3; y--) {
+            Vector3i candidate = behind.add(0, y, 0);
+            if (candidate.getY() >= minY && candidate.getY() < maxY && isCovered(session, candidate)
+                    && canUseHiddenSpace(session, candidate)) {
+                return candidate;
+            }
+        }
+        // пола нет (мост, полёт): за спиной выше головы, затем на уровне головы и ниже ног
+        for (int y : new int[] {3, 2, 1, -2}) {
+            Vector3i candidate = behind.add(0, y, 0);
+            if (candidate.getY() >= minY && candidate.getY() < maxY && canUseHiddenSpace(session, candidate)) {
+                return candidate;
+            }
+        }
+
+        // за спиной всё занято блоками с данными: старое поведение Geyser, чтобы окно всё равно открылось
         Vector3i flatPlayerPosition = session.getPlayerEntity().bedrockPosition().toInt();
         Vector3i position = flatPlayerPosition.add(Vector3i.UP);
         if (position.getY() < minY) {
@@ -264,6 +290,32 @@ public class InventoryUtils {
             }
         }
         return position;
+    }
+
+    private static boolean isCovered(GeyserSession session, Vector3i position) {
+        // большой сундук занимает две клетки по X, поэтому закрыты должны быть обе
+        for (Vector3i p : new Vector3i[] {position, position.add(Vector3i.UNIT_X)}) {
+            BlockState above = session.getGeyser().getWorldManager().blockAt(session, p.add(Vector3i.UP));
+            if (above.is(Blocks.AIR) || above.is(Blocks.CAVE_AIR) || above.is(Blocks.VOID_AIR)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Обе клетки свободны от блоков с данными, и рядом нет сундуков, с которыми клиент мог бы склеить фейк. */
+    private static boolean canUseHiddenSpace(GeyserSession session, Vector3i position) {
+        for (Vector3i p : new Vector3i[] {position, position.add(Vector3i.UNIT_X)}) {
+            if (!canUseWorldSpace(session, p)) {
+                return false;
+            }
+            for (Vector3i side : new Vector3i[] {p.add(Vector3i.UNIT_X), p.add(-1, 0, 0), p.add(0, 0, 1), p.add(0, 0, -1)}) {
+                if (session.getGeyser().getWorldManager().blockAt(session, side).block() instanceof ChestBlock) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")

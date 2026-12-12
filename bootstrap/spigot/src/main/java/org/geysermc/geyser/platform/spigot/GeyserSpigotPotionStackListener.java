@@ -25,6 +25,7 @@
 
 package org.geysermc.geyser.platform.spigot;
 
+import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -34,12 +35,14 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.plugin.Plugin;
 import org.geysermc.geyser.GeyserImpl;
 import org.geysermc.geyser.rupgeyser.RupGeyserSettings;
 
@@ -51,7 +54,12 @@ import java.util.List;
  * Работает только на событиях, без периодических задач, поэтому подходит и для Folia.
  */
 public final class GeyserSpigotPotionStackListener implements Listener {
+    private final Plugin plugin;
     private boolean failed;
+
+    public GeyserSpigotPotionStackListener(Plugin plugin) {
+        this.plugin = plugin;
+    }
 
     private static int kind(Material type) {
         return switch (type) {
@@ -112,7 +120,39 @@ public final class GeyserSpigotPotionStackListener implements Listener {
         fix(event.getInventory());
         if (event.getPlayer() instanceof Player player) {
             fix(player.getInventory());
+            // меню плагинов часто заполняются уже после открытия - проходим ещё раз на следующем тике
+            fixNextTick(player);
         }
+    }
+
+    /** Любое изменение слота игрока: /give, киты, магазины и другие плагины. Только Paper и форки. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onSlotChange(PlayerInventorySlotChangeEvent event) {
+        ItemStack item = event.getNewItemStack();
+        if (kind(item.getType()) >= 0 && item.getMaxStackSize() != RupGeyserSettings.get().stackSize(kind(item.getType()))) {
+            fixNextTick(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onDrag(InventoryDragEvent event) {
+        if (event.getWhoClicked() instanceof Player player) {
+            fixNextTick(player);
+        }
+    }
+
+    private void fixNextTick(Player player) {
+        if (failed) {
+            return;
+        }
+        player.getScheduler().run(plugin, task -> {
+            fix(player.getInventory());
+            fix(player.getOpenInventory().getTopInventory());
+            ItemStack cursor = player.getItemOnCursor();
+            if (fix(cursor)) {
+                player.setItemOnCursor(cursor);
+            }
+        }, null);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
