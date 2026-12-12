@@ -471,8 +471,6 @@ public final class ItemTranslator {
         return finalText.toString();
     }
 
-    private static final java.util.concurrent.atomic.AtomicInteger POTION_NAME_LOGS = new java.util.concurrent.atomic.AtomicInteger();
-
     public static String getPotionName(PotionContents contents, ItemMapping mapping, String language) {
         String customPotionName = contents.getCustomName();
         Potion potion = Potion.getByJavaId(contents.getPotionId());
@@ -498,9 +496,6 @@ public final class ItemTranslator {
                 String name = MinecraftLocale.getLocaleStringIfPresent(nameKey, language) != null
                         ? MessageTranslator.convertMessage(Component.translatable(nameKey), language)
                         : org.geysermc.geyser.rupgeyser.PotionVariants.displayName(kind, potion).split("\n")[0].replace("§r", "");
-                if (POTION_NAME_LOGS.getAndIncrement() < 10) { // диагностика: первые несколько названий в лог
-                    org.geysermc.geyser.GeyserImpl.getInstance().getLogger().info("RupGeyser: название стакающегося зелья " + potion + " -> " + name);
-                }
                 return name;
             }
         }

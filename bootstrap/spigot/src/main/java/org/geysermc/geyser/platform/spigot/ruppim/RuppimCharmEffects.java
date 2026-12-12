@@ -214,9 +214,12 @@ public final class RuppimCharmEffects implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void lava(PlayerMoveEvent event) {
+        // Событие приходит на каждый пакет движения: сначала дешёвые проверки, getItemMeta() копирует предмет
+        if (!event.hasChangedBlock()) return;
         Player player = event.getPlayer();
+        if (player.isSneaking() || !player.isOnGround()) return;
         int level = RuppimRecipes.level(player.getInventory().getBoots(), "lavawalker");
-        if (level <= 0 || player.isSneaking() || !event.hasChangedBlock() || !player.isOnGround()) return;
+        if (level <= 0) return;
         Block center = event.getTo().getBlock();
         int radius = Math.min(2, level);
         for (int x = -radius; x <= radius; x++) for (int z = -radius; z <= radius; z++) {
@@ -294,9 +297,10 @@ public final class RuppimCharmEffects implements Listener {
                 || drop.getType() == Material.ENCHANTED_BOOK || VALUABLES.contains(key)
                 || key.matches("(raw_)?(diamond|emerald|netherite|gold|iron|copper)(_(ingot|block))?"))) return;
         var inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getStorageContents().length; slot++) {
-            ItemStack box = inventory.getItem(slot);
-            if (RuppimRecipes.level(box, "vacuum") == 0 || !(box.getItemMeta() instanceof BlockStateMeta meta)
+        ItemStack[] contents = inventory.getStorageContents(); // каждый вызов копирует весь инвентарь
+        for (int slot = 0; slot < contents.length; slot++) {
+            ItemStack box = contents[slot];
+            if (box == null || !Tag.SHULKER_BOXES.isTagged(box.getType()) || RuppimRecipes.level(box, "vacuum") == 0 || !(box.getItemMeta() instanceof BlockStateMeta meta)
                     || !(meta.getBlockState() instanceof ShulkerBox shulker) || box.getAmount() != 1) continue;
             var left = shulker.getInventory().addItem(drop.clone());
             ItemStack remainder = left.get(0);

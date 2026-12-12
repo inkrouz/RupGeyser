@@ -401,14 +401,6 @@ public class BedrockInventoryTransactionTranslator extends PacketTranslator<Inve
                         session.setInteracting(true);
                     }
                     case 1 -> {
-                        // RupGeyser: диагностика питья стакающихся зелий (первые несколько раз)
-                        if (packet.getItemInHand() != null && session.getItemMappings().getPotionVariantKey(packet.getItemInHand().getDefinition()) >= 0
-                                && POTION_USE_LOGS.getAndIncrement() < 12) {
-                            session.getGeyser().getLogger().info("RupGeyser: клик зельем " + packet.getItemInHand().getDefinition().getIdentifier()
-                                    + ", рассинхрон предмета=" + isIncorrectHeldItem(session, packet)
-                                    + ", флаг USING_ITEM=" + session.getPlayerEntity().getFlag(EntityFlag.USING_ITEM) + ", время=" + System.currentTimeMillis() % 100000
-                                    + ", в руке (Java)=" + session.getPlayerInventory().getItemInHand());
-                        }
                         if (isIncorrectHeldItem(session, packet)) {
                             session.getPlayerInventoryHolder().updateSlot(session.getPlayerInventory().getOffsetForHotbar(packet.getHotbarSlot()));
                             break;
@@ -501,11 +493,6 @@ public class BedrockInventoryTransactionTranslator extends PacketTranslator<Inve
                 }
                 break;
             case ITEM_RELEASE:
-                if (session.getPlayerInventory().getItemInHand().is(org.geysermc.geyser.item.Items.POTION) && POTION_USE_LOGS.getAndIncrement() < 40) {
-                    session.getGeyser().getLogger().info("RupGeyser: отпускание предмета (в руке зелье), тип действия=" + packet.getActionType()
-                            + ", предмет в пакете=" + (packet.getItemInHand() == null ? null : packet.getItemInHand().getDefinition().getIdentifier())
-                            + ", режим игры=" + session.getGameMode() + ", время=" + System.currentTimeMillis() % 100000);
-                }
                 if (packet.getActionType() == 0) {
                     session.getPlayerEntity().setFlag(EntityFlag.USING_ITEM, false);
                     session.releaseItem();
@@ -614,8 +601,6 @@ public class BedrockInventoryTransactionTranslator extends PacketTranslator<Inve
         float diffZ = Math.max(Math.max(minZ - playerPosition.getZ(), playerPosition.getZ() - maxZ), 0);
         return ((diffX * diffX) + (diffY * diffY) + (diffZ * diffZ)) < (additionalRangeCheck * additionalRangeCheck);
     }
-
-    private static final java.util.concurrent.atomic.AtomicInteger POTION_USE_LOGS = new java.util.concurrent.atomic.AtomicInteger();
 
     private boolean isIncorrectHeldItem(GeyserSession session, InventoryTransactionPacket packet) {
         int javaSlot = session.getPlayerInventory().getOffsetForHotbar(packet.getHotbarSlot());

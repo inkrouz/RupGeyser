@@ -77,7 +77,8 @@ public final class LocalSession extends ClientNetworkSession {
     @Override
     protected EventLoopGroup getEventLoopGroup() {
         if (DEFAULT_EVENT_LOOP_GROUP == null) {
-            DEFAULT_EVENT_LOOP_GROUP = new DefaultEventLoopGroup(1, new DefaultThreadFactory(this.getClass(), true));
+            DEFAULT_EVENT_LOOP_GROUP = new DefaultEventLoopGroup(Math.max(2, Math.min(8, Runtime.getRuntime().availableProcessors())),
+                new DefaultThreadFactory(this.getClass(), true));
             Runtime.getRuntime().addShutdownHook(new Thread(
                 () -> DEFAULT_EVENT_LOOP_GROUP.shutdownGracefully(100, 500, TimeUnit.MILLISECONDS)));
         }

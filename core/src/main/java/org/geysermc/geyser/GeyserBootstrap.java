@@ -55,6 +55,15 @@ public interface GeyserBootstrap {
     void onGeyserInitialize();
 
     /**
+     * RupGeyser: даёт платформе доставить сообщение чата через API сервера вместо Java-пакета.
+     *
+     * @return true, если платформа взяла сообщение на себя
+     */
+    default boolean sendChatViaServer(org.geysermc.geyser.session.GeyserSession session, String message) {
+        return false;
+    }
+
+    /**
      * Called when the GeyserBootstrap is enabled/reloaded.
      * This starts Geyser, after which, Geyser is in a player-accepting state.
      */

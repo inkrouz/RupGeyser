@@ -51,7 +51,7 @@ public abstract class GeyserServerInitializer extends BedrockServerInitializer {
 
     protected GeyserServerInitializer(GeyserImpl geyser, String playerThreadName) {
         this.geyser = geyser;
-        this.eventLoopGroup = new DefaultEventLoopGroup(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors())), new DefaultThreadFactory(playerThreadName));
+        this.eventLoopGroup = new DefaultEventLoopGroup(0, new DefaultThreadFactory(playerThreadName));
     }
 
     @Override

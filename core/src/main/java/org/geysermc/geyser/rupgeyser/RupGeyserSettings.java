@@ -45,6 +45,11 @@ public final class RupGeyserSettings {
             # со слотами настоящих сундуков, шалкеров и бочек рядом. false - старое поведение.
             isolate-inventory-entity: true
 
+            # Как доставлять чат Bedrock-игроков на Paper/Leaf/Purpur:
+            # auto - через API сервера, только если включён enforce-secure-profile (иначе сервер отклоняет сообщения);
+            # server - всегда через API сервера; packet - всегда обычными Java-пакетами.
+            bedrock-chat: auto
+
             # Наковальня и кастомные чары Ruppim на Leaf/Paper (перезапуск сервера).
             ruppim-anvil: true
             """;
@@ -59,6 +64,7 @@ public final class RupGeyserSettings {
     private final boolean extractIconPack;
     private final boolean isolateInventoryEntity;
     private final boolean ruppimAnvil;
+    private final String bedrockChat;
 
     private RupGeyserSettings(Map<String, String> values) {
         this.potionsStacking = bool(values, "potions-stacking", true);
@@ -69,6 +75,11 @@ public final class RupGeyserSettings {
         this.extractIconPack = bool(values, "extract-icon-pack", true);
         this.isolateInventoryEntity = bool(values, "isolate-inventory-entity", true);
         this.ruppimAnvil = bool(values, "ruppim-anvil", true);
+        this.bedrockChat = values.getOrDefault("bedrock-chat", "auto").toLowerCase(Locale.ROOT);
+    }
+
+    public String bedrockChat() {
+        return bedrockChat;
     }
 
     public boolean ruppimAnvil() {

@@ -74,6 +74,8 @@ import org.incendo.cloud.paper.LegacyPaperCommandManager;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import java.util.List;
+import org.bukkit.entity.Player;
+import org.geysermc.geyser.session.GeyserSession;
 import java.util.Objects;
 
 public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
@@ -341,6 +343,8 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
 
         pluginManager.registerEvents(new GeyserSpigotUpdateListener(), this);
 
+        selectChatMode();
+
         if (ruppimAnvil == null) {
             // Leaf is single-threaded. The custom game logic isn't registered on Folia.
             boolean folia;
@@ -368,6 +372,71 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
             pluginManager.registerEvents(new GeyserSpigotPotionStackListener(this), this);
             geyserLogger.info("RupGeyser: стак зелий на сервере включён (размер из RupGeyser/settings.yml)");
         }
+    }
+
+    /**
+     * RupGeyser: Bedrock-клиент не подписывает сообщения, и сервер с enforce-secure-profile=true их отклоняет.
+     * В этом случае отдаём сообщение серверу через Player#chat - события чата вызываются как обычно.
+     */
+    @Override
+    public boolean sendChatViaServer(GeyserSession session, String message) {
+        if (chatMode == ChatMode.PACKET) {
+            return false;
+        }
+        Player player = Bukkit.getPlayer(session.javaUuid());
+        if (player == null) {
+            return false;
+        }
+        // Java-сервер кикнул бы за эти символы, а через API они прошли бы в чат
+        String text = message.replaceAll("[\u00a7\\p{Cntrl}]", "");
+        if (!allowChat(player.getUniqueId())) {
+            session.sendMessage("Не отправляйте сообщения так часто.");
+            return true;
+        }
+        if (!text.isBlank() && !text.startsWith("/")) {
+            player.getScheduler().run(this, task -> player.chat(text), null);
+        }
+        return true;
+    }
+
+    /** Защита от флуда (через API ванильной проверки нет): 10 сообщений подряд, дальше одно в секунду. */
+    private boolean allowChat(java.util.UUID uuid) {
+        long now = System.currentTimeMillis();
+        long next = Math.max(now, chatLimits.getOrDefault(uuid, 0L)) + 1000;
+        if (next - now > 10_000) {
+            return false;
+        }
+        chatLimits.put(uuid, next);
+        return true;
+    }
+
+    private final java.util.Map<java.util.UUID, Long> chatLimits = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private enum ChatMode { SERVER, PACKET }
+
+    private volatile ChatMode chatMode = ChatMode.PACKET;
+
+    private void selectChatMode() {
+        String setting = org.geysermc.geyser.rupgeyser.RupGeyserSettings.get().bedrockChat();
+        boolean server = setting.equals("server");
+        if (setting.equals("auto")) {
+            try {
+                server = Bukkit.getServer().isEnforcingSecureProfiles();
+            } catch (NoSuchMethodError ignored) {
+                // старый сервер без этого метода - оставляем обычный путь
+            }
+        }
+        if (server) {
+            try {
+                Player.class.getMethod("getScheduler"); // есть только на Paper и форках
+            } catch (NoSuchMethodException e) {
+                server = false;
+                geyserLogger.warning("RupGeyser: чат через API сервера работает только на Paper/Leaf/Purpur. "
+                        + "Поставьте enforce-secure-profile=false в server.properties.");
+            }
+        }
+        chatMode = server ? ChatMode.SERVER : ChatMode.PACKET;
+        geyserLogger.info("RupGeyser: чат Bedrock-игроков идёт " + (server ? "через API сервера" : "обычными Java-пакетами"));
     }
 
     @Override

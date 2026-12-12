@@ -1273,6 +1273,12 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
 
             // Remove from session manager
             geyser.getSessionManager().removeSession(this);
+
+            // Bedrock geometry is kept per player and would otherwise stay in memory forever
+            UUID playerUuid = getPlayerEntity().uuid();
+            if (playerUuid != null && geyser.getSessionManager().getAllSessions().stream().noneMatch(other -> playerUuid.equals(other.getPlayerEntity().uuid()))) {
+                org.geysermc.geyser.skin.SkinProvider.removeBedrockGeometry(playerUuid);
+            }
             // Don't cancel any pending Microsoft auth here - the whole point of PendingMicrosoftAuthentication
             // is to let mobile users disconnect to finish auth in the browser. Task cleans up on timeout.
         }
@@ -1748,6 +1754,9 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
      * Sends a chat message to the Java server.
      */
     public void sendChat(String message) {
+        if (geyser.getBootstrap().sendChatViaServer(this, message)) {
+            return;
+        }
         sendDownstreamGamePacket(new ServerboundChatPacket(message, Instant.now().toEpochMilli(), 0L, null, 0, new BitSet(), 0));
     }
 
