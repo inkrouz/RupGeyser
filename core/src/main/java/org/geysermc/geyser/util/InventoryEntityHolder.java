@@ -67,11 +67,22 @@ public final class InventoryEntityHolder {
     }
 
     public static boolean isMarked(String title) {
-        return title != null && title.startsWith(MARKER);
+        // перед маркером могут стоять коды цвета (§r и т.п.)
+        return title != null && title.replaceAll("§.", "").startsWith(MARKER);
     }
 
+    /** Убирает невидимые символы: Bedrock рисует их квадратиками «ZWSP»/«ZWNJ». */
     public static String stripMarker(String title) {
-        return isMarked(title) ? title.substring(MARKER.length()) : title;
+        return title == null ? null : title.replaceAll("[\\u200B-\\u200D\\u2060\\uFEFF]", "");
+    }
+
+    /**
+     * Название для клиента. Маркер остаётся только у сундуков, открываемых на сущности
+     * (там он снимается перед отправкой), у всех остальных окон невидимых символов нет.
+     */
+    public static String windowTitle(String title, boolean chest) {
+        String clean = stripMarker(title);
+        return chest && isMarked(title) ? MARKER + clean : clean;
     }
 
     /** Отправляет сущность, привязывает к игроку и возвращает её id. */

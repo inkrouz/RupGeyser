@@ -37,6 +37,9 @@ import org.geysermc.geyser.translator.protocol.Translator;
 import org.geysermc.geyser.translator.text.MessageTranslator;
 import org.geysermc.geyser.util.InventoryUtils;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerType;
+import org.geysermc.geyser.translator.inventory.chest.DoubleChestInventoryTranslator;
+import org.geysermc.geyser.translator.inventory.chest.SingleChestInventoryTranslator;
+import org.geysermc.geyser.util.InventoryEntityHolder;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundOpenScreenPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.inventory.ServerboundContainerClosePacket;
 
@@ -79,6 +82,9 @@ public class JavaOpenScreenTranslator extends PacketTranslator<ClientboundOpenSc
         }
 
         String name = MessageTranslator.convertMessage(packet.getTitle(), session.locale());
+
+        boolean chest = newTranslator instanceof SingleChestInventoryTranslator || newTranslator instanceof DoubleChestInventoryTranslator;
+        name = InventoryEntityHolder.windowTitle(name, chest);
 
         var newInventory = newTranslator.createInventory(session, name, packet.getContainerId(), packet.getType());
         InventoryHolder<? extends Inventory> newInventoryHolder = new InventoryHolder<>(session, newInventory, newTranslator);
