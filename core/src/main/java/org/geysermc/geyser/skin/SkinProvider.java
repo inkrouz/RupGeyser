@@ -174,7 +174,7 @@ public class SkinProvider {
     public static ExecutorService getExecutorService() {
         if (EXECUTOR_SERVICE == null) {
             java.util.concurrent.ThreadPoolExecutor pool = new java.util.concurrent.ThreadPoolExecutor(
-                    0, 4, 30L, TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<>());
+                    4, 4, 30L, TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<>());
             pool.allowCoreThreadTimeOut(true);
             EXECUTOR_SERVICE = pool;
         }
@@ -415,6 +415,10 @@ public class SkinProvider {
     static void storeBedrockCape(String capeId, byte[] capeData) {
         Cape cape = new Cape(capeId, capeId, capeData);
         CACHED_BEDROCK_CAPES.put(capeId, cape);
+    }
+
+    public static void removeBedrockGeometry(UUID playerID) {
+        cachedGeometry.remove(playerID);
     }
 
     static void storeBedrockGeometry(UUID playerID, byte[] geometryName, byte[] geometryData) {

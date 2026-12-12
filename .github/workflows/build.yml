@@ -1,7 +1,7 @@
 name: Build Geyser
 on:
   push:
-    branches: [all-versions]
+    branches: [all-versions, optimize]
   workflow_dispatch:
 permissions:
   contents: write
