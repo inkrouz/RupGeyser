@@ -1,38 +1,150 @@
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-Configuration on demand is an incubating feature.
-
-FAILURE: Build failed with an exception.
-
-* Where:
-Settings file '/home/runner/work/RupGeyser/RupGeyser/settings.gradle.kts' line: 45
-
-* What went wrong:
-Error resolving plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0']
-> A problem occurred configuring project ':build-logic'.
-   > Could not resolve all artifacts for configuration 'classpath'.
-      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.0.
-        Required by:
-            buildscript of project ':build-logic'
-         > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
-            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.3.0.
-               > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'.
-                  > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'. Received status code 429 from server: Too Many Requests
-      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
-        Required by:
-            buildscript of project ':build-logic' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.2 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.2
-         > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
-            > Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.0/kotlin-gradle-plugin-2.3.0.pom
-               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
-                  > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
-                     > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'.
-                        > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'. Received status code 429 from server: Too Many Requests
-> There are 4 more failures with identical causes.
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends Object from capture of ?
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/BlockState.java:75: warning: [unchecked] unchecked cast
+          return (T) value;
+                     ^
+    required: T
+    found:    @org.checkerframework.checker.nullness.qual.Nullable Comparable<CAP#1>
+    where T is a type-variable:
+      T extends Comparable<T> declared in method <T>getValue(Property<T>,T)
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends Object from capture of ?
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityDataManager.java:66: warning: [unchecked] unchecked cast
+                  value = (T) override;
+                              ^
+    required: T
+    found:    Object
+    where T is a type-variable:
+      T extends Object declared in method <T>put(EntityDataType<T>,T)
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityDataManager.java:123: warning: [unchecked] unchecked cast
+          return (T) dirtyMetadata.get(entityData);
+                                      ^
+    required: T
+    found:    Object
+    where T is a type-variable:
+      T extends Object declared in method <T>get(EntityDataType<T>)
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/registry/mappings/BuiltInMappings.java:182: warning: [unchecked] unchecked cast
+                      builder.intProperty(property.name(), (List<Integer>) property.values());
+                                                                                          ^
+    required: List<Integer>
+    found:    List<CAP#1>
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends Object from capture of ?
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/registry/mappings/BuiltInMappings.java:184: warning: [unchecked] unchecked cast
+                      builder.stringProperty(property.name(), (List<String>) property.values());
+                                                                                            ^
+    required: List<String>
+    found:    List<CAP#1>
+    where CAP#1 is a fresh type-variable:
+      CAP#1 extends Object from capture of ?
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/translator/inventory/InventoryTranslator.java:782: warning: [rawtypes] found raw type: GeyserRecipe
+                      GeyserRecipe recipe = session.getCraftingRecipes().get(recipeId);
+                      ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:550: warning: [rawtypes] found raw type: GeyserRecipe
+      private final Int2ObjectMap<GeyserRecipe> craftingRecipes = new Int2ObjectOpenHashMap<>();
+                                  ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:552: warning: [rawtypes] found raw type: GeyserRecipe
+      private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
+                                       ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:550: warning: [rawtypes] found raw type: GeyserRecipe
+      private final Int2ObjectMap<GeyserRecipe> craftingRecipes = new Int2ObjectOpenHashMap<>();
+                                                ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:552: warning: [rawtypes] found raw type: GeyserRecipe
+      private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
+                                                     ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:551: warning: [rawtypes] found raw type: GeyserRecipe
+      @Setter
+      ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:296: warning: [rawtypes] found raw type: Comparable
+                      BlockState state = new BlockState(block, BlockRegistries.BLOCK_STATES.get().size(), new Comparable[] {value});
+                                                                                                              ^
+    missing type arguments for generic class Comparable<T>
+    where T is a type-variable:
+      T extends Object declared in interface Comparable
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:300: warning: [rawtypes] found raw type: Property
+                  this.propertyKeys = new Property[]{property.getKey()};
+                                          ^
+    missing type arguments for generic class Property<T>
+    where T is a type-variable:
+      T extends Comparable<T> declared in class Property
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/InventoryUtils.java:487: warning: [rawtypes] found raw type: @org.checkerframework.checker.nullness.qual.Nullable GeyserRecipe
+      public static GeyserRecipe getValidRecipe(final GeyserSession session, final @Nullable ItemStack output, final IntFunction<GeyserItemStack> inventoryGetter,
+                    ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/InventoryUtils.java:499: warning: [rawtypes] found raw type: GeyserRecipe
+          for (GeyserRecipe recipe : session.getCraftingRecipes().values()) {
+               ^
+    missing type arguments for generic class GeyserRecipe<T>
+    where T is a type-variable:
+      T extends RecipeData declared in interface GeyserRecipe
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:75: warning: [unchecked] unchecked call to addComponent(Builder,TextTranslator,Optional<T>) as a member of the raw type DialogInput
+              ((DialogInput) entry.getKey()).addComponent(builder, holder, Optional.of(entry.getValue()));
+                                                         ^
+    where T is a type-variable:
+      T extends Object declared in class DialogInput
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:82: warning: [unchecked] unchecked call to asSubstitution(T) as a member of the raw type DialogInput
+                  return ((DialogInput) entry.getKey()).asSubstitution(entry.getValue());
+                                                                      ^
+    where T is a type-variable:
+      T extends Object declared in class DialogInput
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:91: warning: [unchecked] unchecked call to addToMap(NbtMapBuilder,T) as a member of the raw type DialogInput
+              ((DialogInput) entry.getKey()).addToMap(builder, entry.getValue());
+                                                     ^
+    where T is a type-variable:
+      T extends Object declared in class DialogInput
+  Note: Initializing processor org.geysermc.geyser.translator.level.block.entity.BlockEntity
+  Note: Initializing processor org.geysermc.geyser.translator.collision.CollisionRemapper
+  Note: Initializing processor org.geysermc.geyser.translator.protocol.Translator
+  Note: Initializing processor org.geysermc.geyser.translator.sound.SoundTranslator
+  Note: Reading existing org.geysermc.geyser.translator.level.block.entity.BlockEntity list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.level.block.entity.BlockEntity
+  Note: Writing org.geysermc.geyser.translator.level.block.entity.BlockEntity to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.level.block.entity.BlockEntity
+  Note: Completed processing for org.geysermc.geyser.translator.level.block.entity.BlockEntity
+  Note: Reading existing org.geysermc.geyser.translator.collision.CollisionRemapper list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.collision.CollisionRemapper
+  Note: Writing org.geysermc.geyser.translator.collision.CollisionRemapper to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.collision.CollisionRemapper
+  Note: Completed processing for org.geysermc.geyser.translator.collision.CollisionRemapper
+  Note: Reading existing org.geysermc.geyser.translator.protocol.Translator list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.protocol.Translator
+  Note: Writing org.geysermc.geyser.translator.protocol.Translator to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.protocol.Translator
+  Note: Completed processing for org.geysermc.geyser.translator.protocol.Translator
+  Note: Reading existing org.geysermc.geyser.translator.sound.SoundTranslator list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.sound.SoundTranslator
+  Note: Writing org.geysermc.geyser.translator.sound.SoundTranslator to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.sound.SoundTranslator
+  Note: Completed processing for org.geysermc.geyser.translator.sound.SoundTranslator
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/PluginMessageUtils.java:68: warning: [lossy-conversions] implicit cast from int to byte in compound assignment is possibly lossy
+                  temp |= 0b10000000;
+                          ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:36: warning: [serial] non-transient instance field of a serializable class declared with an array having a non-serializable base component type Object
+      private final Object[] values;
+                             ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:1280: error: cannot find symbol
+                  org.geysermc.geyser.skin.SkinProvider.removeBedrockGeometry(playerUuid);
+                                                       ^
+    symbol:   method removeBedrockGeometry(UUID)
+    location: class SkinProvider
+  1 error
+  100 warnings
 
 * Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
+> Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
-BUILD FAILED in 10s
+BUILD FAILED in 31s
+26 actionable tasks: 1 executed, 25 up-to-date
