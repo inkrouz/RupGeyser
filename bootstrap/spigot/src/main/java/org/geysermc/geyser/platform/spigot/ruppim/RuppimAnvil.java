@@ -137,12 +137,20 @@ public final class RuppimAnvil implements Listener {
             player.sendMessage(result.levels() > 39 ? "Слишком дорого (больше 39 уровней)." : "Нужно уровней: " + result.levels());
             return;
         }
+        // Результат остаётся на курсоре, как в ванили: игрок сам кладёт его в нужный слот, а не в первый пустой
+        ItemStack cursor = player.getItemOnCursor();
+        ItemStack output = result.item();
+        boolean cursorEmpty = cursor == null || cursor.isEmpty();
+        if (!cursorEmpty && (!cursor.isSimilar(output) || cursor.getAmount() + output.getAmount() > output.getMaxStackSize())) {
+            player.sendMessage("Освободите курсор, чтобы забрать результат.");
+            return;
+        }
         // Resolve from current server slots and debit before handing out any output.
         menu.consume(FIRST, result.firstUsed());
         menu.consume(SECOND, result.secondUsed());
         menu.refresh();
         RuppimRecipes.pay(player, result);
-        give(player, result.item());
+        player.setItemOnCursor(cursorEmpty ? output : output.asQuantity(cursor.getAmount() + output.getAmount()));
     }
 
     /** Клик по слоту совмещения: предмет ложится ровно в этот слот, поведение как у обычного слота инвентаря. */
@@ -175,7 +183,14 @@ public final class RuppimAnvil implements Listener {
     private void quickMove(Player player, Menu menu, InventoryClickEvent event, int slot) {
         ItemStack item = event.getCurrentItem();
         if (item == null || item.isEmpty()) return;
-        if (slot < menu.inventory.getSize()) {
+        if (slot == RESULT) {
+            var result = menu.recipe();
+            if (result == null || !RuppimRecipes.canPay(player, result)) return;
+            menu.consume(FIRST, result.firstUsed());
+            menu.consume(SECOND, result.secondUsed());
+            RuppimRecipes.pay(player, result);
+            give(player, result.item());
+        } else if (slot < menu.inventory.getSize()) {
             if (slot != FIRST && slot != SECOND) return;
             menu.inventory.setItem(slot, null);
             give(player, item);
