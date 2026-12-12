@@ -250,6 +250,10 @@ public class ItemMappings implements DefinitionRegistry<ItemDefinition> {
     }
 
     /** @return ключ варианта зелья по определению или -1 */
+    public ItemDefinition getPotionVariantByKey(int key) {
+        return potionVariantDefinitions == null || key < 0 ? null : potionVariantDefinitions.get(key);
+    }
+
     public int getPotionVariantKey(ItemDefinition definition) {
         return potionVariantKeys == null ? -1 : potionVariantKeys.getOrDefault(definition.getRuntimeId(), -1);
     }

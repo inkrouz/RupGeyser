@@ -221,6 +221,14 @@ final class RuppimRecipes {
             String key = effect.getType().getKey().getKey().replace('_', ' ');
             return "§9" + key + " " + (effect.getAmplifier() + 1) + (effect.isInfinite() ? " ∞" : " · " + effect.getDuration() / 20 + " с");
         }).toList());
+        // иконка для Bedrock: пара "первое_второе" в custom_model_data, её читает Geyser
+        List<String> pair = kinds.stream().map(org.geysermc.geyser.rupgeyser.PotionVariants.MIX_KINDS::indexOf)
+                .filter(i -> i >= 0).map(String::valueOf).limit(2).toList();
+        if (pair.size() == 2) {
+            var model = meta.getCustomModelDataComponent();
+            model.setStrings(List.of("ruppim_mix_" + pair.get(0) + "_" + pair.get(1)));
+            meta.setCustomModelDataComponent(model);
+        }
         output.setItemMeta(meta);
         output.setAmount(first.getAmount());
         return new Result(output, 5, first.getAmount(), second.getAmount());

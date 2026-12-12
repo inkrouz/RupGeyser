@@ -33,6 +33,9 @@ public final class PotionVariants {
     }
 
     public static Potion potionOfKey(int key) {
+        if (key >= MIX_KEY) {
+            return null; // смешанное зелье: его содержимое задаёт только сервер
+        }
         int ordinal = key % 1000;
         return ordinal < Potion.VALUES.length ? Potion.VALUES[ordinal] : null;
     }
@@ -176,16 +179,48 @@ public final class PotionVariants {
         return sb.toString();
     }
 
+    /** Ключи смешанных зелий (/potstack): MIX_KEY + первое * 15 + второе. */
+    public static final int MIX_KEY = 3000;
+    /** Порядок как в Ruppim: по нему названы иконки ruppim_mix_A_B в паке. */
+    public static final java.util.List<String> MIX_KINDS = java.util.List.of("swiftness", "slowness", "strength",
+            "healing", "harming", "leaping", "regeneration", "fire_resistance", "water_breathing", "invisibility",
+            "night_vision", "weakness", "poison", "turtle_master", "slow_falling");
+
+    /** @return ключ смешанного зелья по строке custom_model_data "ruppim_mix_A_B" или -1 */
+    public static int mixKey(org.geysermc.mcprotocollib.protocol.data.game.item.component.CustomModelData data) {
+        if (data == null || data.strings().isEmpty() || !data.strings().get(0).startsWith("ruppim_mix_")) {
+            return -1;
+        }
+        String[] parts = data.strings().get(0).substring("ruppim_mix_".length()).split("_");
+        try {
+            int a = Integer.parseInt(parts[0]);
+            int b = Integer.parseInt(parts[1]);
+            return a >= 0 && a < MIX_KINDS.size() && b >= 0 && b < MIX_KINDS.size() && a != b
+                    ? MIX_KEY + a * MIX_KINDS.size() + b : -1;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    public static ItemDefinition createMix(int runtimeId, int a, int b, int stackSize) {
+        return build(runtimeId, "rupgeyser:mix_" + a + "_" + b, "ruppim_mix_" + a + "_" + b,
+                "§r§dСмешанное зелье", true, stackSize);
+    }
+
     public static ItemDefinition create(int runtimeId, int kind, Potion potion, int stackSize) {
-        String identifier = identifier(kind, potion);
-        boolean drinkable = kind == 0;
+        return build(runtimeId, identifier(kind, potion), ICON_PREFIX[kind] + potion.getBedrockId(),
+                displayName(kind, potion), kind == 0, stackSize);
+    }
+
+    private static ItemDefinition build(int runtimeId, String identifier, String icon, String name,
+                                        boolean drinkable, int stackSize) {
 
         NbtMapBuilder properties = NbtMap.builder()
                 .putInt("max_stack_size", stackSize)
                 .putBoolean("allow_off_hand", true)
                 .putCompound("minecraft:icon", NbtMap.builder()
                         .putCompound("textures", NbtMap.builder()
-                                .putString("default", ICON_PREFIX[kind] + potion.getBedrockId())
+                                .putString("default", icon)
                                 .build())
                         .build());
 
@@ -214,7 +249,7 @@ public final class PotionVariants {
         }
         components.putCompound("item_properties", properties.build());
         // запасное название (в основном для креатива); в инвентаре название ставит ItemTranslator
-        components.putCompound("minecraft:display_name", NbtMap.builder().putString("value", displayName(kind, potion)).build());
+        components.putCompound("minecraft:display_name", NbtMap.builder().putString("value", name).build());
 
         NbtMap data = NbtMap.builder()
                 .putString("name", identifier)

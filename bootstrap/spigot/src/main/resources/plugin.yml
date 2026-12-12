@@ -7,6 +7,10 @@ softdepend: ["ViaVersion", "floodgate"]
 api-version: 1.13
 folia-supported: true
 commands:
+  potstack:
+    description: Mix two potions
+    usage: /potstack
+    permission: rupgeyser.potstack
   rup-anvil:
     description: Open the Ruppim anvil remotely
     usage: /rup-anvil
@@ -20,6 +24,8 @@ commands:
     usage: /rup-trash [material]
     permission: rupgeyser.charm.trash
 permissions:
+  rupgeyser.potstack:
+    default: true
   rupgeyser.anvil.remote:
     default: op
   rupgeyser.charm.give:

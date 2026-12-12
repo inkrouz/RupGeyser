@@ -356,6 +356,7 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
                 pluginManager.registerEvents(ruppimAnvil, this);
                 pluginManager.registerEvents(effects, this);
                 getCommand("rup-anvil").setExecutor(ruppimAnvil::command);
+                getCommand("potstack").setExecutor(ruppimAnvil::command);
                 getCommand("rup-charm").setExecutor(ruppimAnvil::command);
                 getCommand("rup-trash").setExecutor((sender, command, label, args) -> effects.trash(sender, args));
             }

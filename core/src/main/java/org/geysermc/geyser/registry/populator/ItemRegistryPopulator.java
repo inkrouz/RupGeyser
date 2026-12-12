@@ -745,6 +745,24 @@ public class ItemRegistryPopulator {
                 }
             }
 
+            // RupGeyser: смешанные зелья (/potstack) - свой предмет и иконка на каждую пару
+            if (potionVariantDefinitions != null && rupSettings.stackSize(0) > 1) {
+                int kinds = org.geysermc.geyser.rupgeyser.PotionVariants.MIX_KINDS.size();
+                for (int a = 0; a < kinds; a++) {
+                    for (int b = 0; b < kinds; b++) {
+                        if (a == b) {
+                            continue;
+                        }
+                        int variantId = nextFreeBedrockId++;
+                        ItemDefinition variant = org.geysermc.geyser.rupgeyser.PotionVariants.createMix(variantId, a, b, rupSettings.stackSize(0));
+                        registry.put(variantId, variant);
+                        int key = org.geysermc.geyser.rupgeyser.PotionVariants.MIX_KEY + a * kinds + b;
+                        potionVariantDefinitions.put(key, variant);
+                        potionVariantKeys.put(variantId, key);
+                    }
+                }
+            }
+
             // RupGeyser: зелья в креативном меню тоже стакающиеся, иначе из креатива берётся ванильный предмет без стака
             if (potionVariantDefinitions != null) {
                 for (int j = 0; j < creativeItems.size(); j++) {

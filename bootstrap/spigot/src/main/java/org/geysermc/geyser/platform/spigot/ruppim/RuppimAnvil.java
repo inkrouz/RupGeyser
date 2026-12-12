@@ -52,7 +52,11 @@ public final class RuppimAnvil implements Listener {
     }
 
     private void open(Player player) {
-        Menu menu = new Menu(player.getUniqueId());
+        open(player, false);
+    }
+
+    private void open(Player player, boolean potions) {
+        Menu menu = new Menu(player.getUniqueId(), potions);
         menus.add(menu);
         if (player.openInventory(menu.inventory) == null) menus.remove(menu);
     }
@@ -62,7 +66,9 @@ public final class RuppimAnvil implements Listener {
             sender.sendMessage("Команда доступна игроку в игре.");
             return true;
         }
-        if (command.getName().equals("rup-anvil")) {
+        if (command.getName().equals("potstack")) {
+            open(player, true);
+        } else if (command.getName().equals("rup-anvil")) {
             if (args.length != 0) return false;
             open(player);
         } else {
@@ -179,10 +185,11 @@ public final class RuppimAnvil implements Listener {
         final Inventory inventory;
         boolean closed;
 
-        Menu(UUID owner) {
+        Menu(UUID owner, boolean potions) {
             this.owner = owner;
-            inventory = Bukkit.createInventory(this, 27, InventoryEntityHolder.MARKER + "Наковальня");
-            inventory.setItem(HELP, icon(Material.NAME_TAG, "Сменить имя или открыть ванильную наковальню: Shift + ПКМ"));
+            // /potstack открывается обычным фейк-сундуком за спиной, наковальня - через невидимую сущность
+            inventory = Bukkit.createInventory(this, 27, potions ? "Наковальня зелий" : InventoryEntityHolder.MARKER + "Наковальня");
+            inventory.setItem(HELP, icon(Material.NAME_TAG, potions ? "Положите по зелью в обе пустые ячейки, поровну" : "Сменить имя или открыть ванильную наковальню: Shift + ПКМ"));
             inventory.setItem(11, icon(Material.ANVIL, "+"));
             inventory.setItem(13, icon(Material.ARROW, "Результат →"));
         }

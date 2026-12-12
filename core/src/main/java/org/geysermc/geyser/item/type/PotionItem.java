@@ -47,6 +47,11 @@ public class PotionItem extends Item {
     @Override
     public ItemData.Builder translateToBedrock(GeyserSession session, int count, DataComponents components, ItemMapping mapping, ItemMappings mappings) {
         if (components == null) return super.translateToBedrock(session, count, components, mapping, mappings);
+        ItemDefinition mixed = mappings.getPotionVariantByKey(org.geysermc.geyser.rupgeyser.PotionVariants.mixKey(
+                components.get(DataComponentTypes.CUSTOM_MODEL_DATA)));
+        if (mixed != null && this.javaKey().value().equals("potion")) {
+            return ItemData.builder().definition(mixed).count(Math.min(count, BEDROCK_MAX_STACK_SIZE));
+        }
         PotionContents potionContents = components.get(DataComponentTypes.POTION_CONTENTS);
         if (potionContents != null) {
             ItemDefinition customItemDefinition = CustomItemTranslator.getCustomItem(session, count, components, mapping);

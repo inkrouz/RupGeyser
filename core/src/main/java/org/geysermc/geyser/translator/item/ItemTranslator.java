@@ -600,6 +600,11 @@ public final class ItemTranslator {
         ItemDefinition itemDefinition = mapping.getBedrockDefinition();
         // RupGeyser: стакающееся зелье - отдельное определение, иначе проверка предмета в руке видит рассинхрон и не даёт выпить
         if (itemStack.asItem() instanceof PotionItem) {
+            ItemDefinition mixed = session.getItemMappings().getPotionVariantByKey(org.geysermc.geyser.rupgeyser.PotionVariants.mixKey(
+                    itemStack.getComponent(DataComponentTypes.CUSTOM_MODEL_DATA)));
+            if (mixed != null && itemStack.asItem().javaKey().value().equals("potion")) {
+                return mixed;
+            }
             PotionContents potionContents = itemStack.getComponent(DataComponentTypes.POTION_CONTENTS);
             Potion potion = potionContents == null ? null : Potion.getByJavaId(potionContents.getPotionId());
             if (potion != null && CustomItemTranslator.getCustomItem(session, itemStack.getAmount(), itemStack.getAllComponents(), mapping) == null) {
