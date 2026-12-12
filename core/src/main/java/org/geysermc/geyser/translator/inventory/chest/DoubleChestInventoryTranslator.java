@@ -76,15 +76,67 @@ public class DoubleChestInventoryTranslator extends ChestInventoryTranslator<Con
 
     @Override
     public boolean prepareInventory(GeyserSession session, Container container) {
-        // реальный блок используем, только если окно без маркера и игрок открыл настоящий большой сундук
-        if (!InventoryEntityHolder.isMarked(container.getTitle()) && canUseRealBlock(session, container)) {
+        if (InventoryEntityHolder.isMarked(container.getTitle())) {
+            // только окна с маркером: невидимая сущность, привязанная к игроку
+            long eid = InventoryEntityHolder.spawn(session, container.getTitle(), this.size);
+            container.setHolderId(eid);
+            container.setHolderPosition(InventoryEntityHolder.isolatedPosition(session));
+            return true;
+        }
+        if (canUseRealBlock(session, container)) {
             return true;
         }
 
-        // вместо фейк-блоков: невидимая сущность, привязанная к игроку
-        long eid = InventoryEntityHolder.spawn(session, container.getTitle(), this.size);
-        container.setHolderId(eid);
-        container.setHolderPosition(InventoryEntityHolder.isolatedPosition(session));
+        Vector3i position = InventoryUtils.findAvailableWorldSpace(session);
+        if (position == null) {
+            return false;
+        }
+
+        Vector3i pairPosition = position.add(Vector3i.UNIT_X);
+        BlockDefinition definition = session.getBlockMappings().getVanillaBedrockBlock(defaultJavaBlockState);
+
+        UpdateBlockPacket blockPacket = new UpdateBlockPacket();
+        blockPacket.setDataLayer(0);
+        blockPacket.setBlockPosition(position);
+        blockPacket.setDefinition(definition);
+        blockPacket.getFlags().addAll(UpdateBlockPacket.FLAG_ALL_PRIORITY);
+        session.sendUpstreamPacket(blockPacket);
+
+        NbtMapBuilder tag = BlockEntityTranslator.getConstantBedrockTag("Chest", position)
+                .putInt("pairx", pairPosition.getX())
+                .putInt("pairz", pairPosition.getZ())
+                .putString("CustomName", container.getTitle())
+                .putBoolean("pairlead", false);
+
+        BlockEntityDataPacket dataPacket = new BlockEntityDataPacket();
+        dataPacket.setData(tag.build());
+        dataPacket.setBlockPosition(position);
+        session.sendUpstreamPacket(dataPacket);
+
+        blockPacket = new UpdateBlockPacket();
+        blockPacket.setDataLayer(0);
+        blockPacket.setBlockPosition(pairPosition);
+        blockPacket.setDefinition(definition);
+        blockPacket.getFlags().addAll(UpdateBlockPacket.FLAG_ALL_PRIORITY);
+        session.sendUpstreamPacket(blockPacket);
+
+        tag = NbtMap.builder()
+                .putString("id", "Chest")
+                .putInt("x", pairPosition.getX())
+                .putInt("y", pairPosition.getY())
+                .putInt("z", pairPosition.getZ())
+                .putInt("pairx", position.getX())
+                .putInt("pairz", position.getZ())
+                .putString("CustomName", container.getTitle())
+                .putBoolean("pairlead", true);
+
+        dataPacket = new BlockEntityDataPacket();
+        dataPacket.setData(tag.build());
+        dataPacket.setBlockPosition(pairPosition);
+        session.sendUpstreamPacket(dataPacket);
+
+        container.setHolderPosition(position);
+
         return true;
     }
 
@@ -115,8 +167,27 @@ public class DoubleChestInventoryTranslator extends ChestInventoryTranslator<Con
         if (container.getHolderId() != -1) {
             InventoryEntityHolder.remove(session, container.getHolderId());
             container.setHolderId(-1);
+            return;
         }
-        // фейк-блоки больше не ставятся, сбрасывать нечего
+
+        if (!container.isUsingRealBlock()) {
+            // вернуть клиенту настоящие блоки на месте двух фейк-сундуков
+            Vector3i holderPos = container.getHolderPosition();
+            int realBlock = session.getGeyser().getWorldManager().getBlockAt(session, holderPos);
+            UpdateBlockPacket blockPacket = new UpdateBlockPacket();
+            blockPacket.setDataLayer(0);
+            blockPacket.setBlockPosition(holderPos);
+            blockPacket.setDefinition(session.getBlockMappings().getBedrockBlock(realBlock));
+            session.sendUpstreamPacket(blockPacket);
+
+            holderPos = holderPos.add(Vector3i.UNIT_X);
+            realBlock = session.getGeyser().getWorldManager().getBlockAt(session, holderPos);
+            blockPacket = new UpdateBlockPacket();
+            blockPacket.setDataLayer(0);
+            blockPacket.setBlockPosition(holderPos);
+            blockPacket.setDefinition(session.getBlockMappings().getBedrockBlock(realBlock));
+            session.sendUpstreamPacket(blockPacket);
+        }
     }
 
     private boolean canUseRealBlock(GeyserSession session, Container container) {
