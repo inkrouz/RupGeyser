@@ -37,7 +37,7 @@ jobs:
           sed -i -E 's/^( *auth-type:).*/\1 offline/; s/^( *validate-bedrock-login:).*/\1 false/' $CFG
           cp $CFG $OUT/config.txt; ls -R plugins/Geyser-Spigot | head -40 > $OUT/files.txt
           rm server.log; start
-          for v in 1.21.70 1.21.90; do (cd ../bottest && timeout 60 node bot.js $v > $OUT/bot-$v.txt 2>&1) || true; sleep 5; done
+          for v in 1.21.70 1.21.90; do (cd ../bottest && timeout 60 node bot.js $v > $OUT/bot-$v.txt 2>&1) || true; sleep 45; done
           stop
           grep -E 'Geyser|RupGeyser|WARN|ERROR|Exception|^\s+at ' server.log | head -400 > $OUT/server.txt
       - name: Publish logs
