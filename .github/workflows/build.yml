@@ -21,6 +21,10 @@ jobs:
             set -- $m
             git clone -q https://github.com/GeyserMC/$1.git core/src/main/resources/$1
             git -C core/src/main/resources/$1 checkout -q $2
+            # для 26.70 нужен новый blocks.nbt (остальные маппинги оставляем: в новых другой формат звуков)
+            if [ "$1" = mappings ]; then
+              git -C core/src/main/resources/mappings show 03224e6f18805cfccff3bea37770320cb62193d2:blocks.nbt > core/src/main/resources/mappings/blocks.nbt
+            fi
             rm -rf core/src/main/resources/$1/.git
           done
       - name: Build
