@@ -122,15 +122,61 @@ public class UpstreamSession {
         return false;
     }
 
+    // RupGeyser diag: что не отправлять клиентам старше 1.21.90 (файл rupdiag.txt, читается при каждом входе)
+    private final java.util.Set<String> diagOff = readDiagFlags();
+
+    private static java.util.Set<String> readDiagFlags() {
+        try {
+            var file = org.geysermc.geyser.GeyserImpl.getInstance().configDirectory().resolve("rupdiag.txt");
+            if (java.nio.file.Files.exists(file)) {
+                var flags = new java.util.HashSet<String>();
+                for (String line : java.nio.file.Files.readAllLines(file)) {
+                    for (String word : line.toLowerCase(java.util.Locale.ROOT).split("[\\s,]+")) {
+                        if (!word.isEmpty()) {
+                            flags.add(word);
+                        }
+                    }
+                }
+                org.geysermc.geyser.GeyserImpl.getInstance().getLogger().info("[RupGeyser diag] rupdiag.txt: " + flags);
+                return flags;
+            }
+        } catch (Exception e) {
+            org.geysermc.geyser.GeyserImpl.getInstance().getLogger().warning("[RupGeyser diag] не читается rupdiag.txt: " + e);
+        }
+        return java.util.Set.of();
+    }
+
+    private boolean isDisabledByDiag(BedrockPacket packet) {
+        if (diagOff.isEmpty() || session.getCodec() == null || session.getCodec().getProtocolVersion() >= 818) {
+            return false;
+        }
+        String name = packet.getClass().getSimpleName();
+        if (packet instanceof org.cloudburstmc.protocol.bedrock.packet.CreativeContentPacket creative
+            && diagOff.contains("creative")) {
+            creative.getContents().clear();
+            creative.getGroups().clear();
+            return false;
+        }
+        return switch (name) {
+            case "AddEntityPacket", "AddItemEntityPacket", "MoveEntityDeltaPacket",
+                 "MoveEntityAbsolutePacket", "SetEntityMotionPacket" -> diagOff.contains("entities");
+            case "CraftingDataPacket" -> diagOff.contains("recipes");
+            case "SyncEntityPropertyPacket" -> diagOff.contains("properties");
+            case "LevelChunkPacket" -> diagOff.contains("chunks");
+            case "SetScorePacket", "SetDisplayObjectivePacket" -> diagOff.contains("scoreboard");
+            default -> false;
+        };
+    }
+
     public void sendPacket(@NonNull BedrockPacket packet) {
-        if (!isClosed() && isSupported(packet)) {
+        if (!isClosed() && isSupported(packet) && !isDisabledByDiag(packet)) {
             record(packet);
             session.sendPacket(packet);
         }
     }
 
     public void sendPacketImmediately(@NonNull BedrockPacket packet) {
-        if (!isClosed() && isSupported(packet)) {
+        if (!isClosed() && isSupported(packet) && !isDisabledByDiag(packet)) {
             record(packet);
             session.sendPacketImmediately(packet);
         }
@@ -154,7 +200,7 @@ public class UpstreamSession {
 
         BedrockPacket packet;
         while ((packet = postStartGamePackets.poll()) != null) {
-            if (isSupported(packet)) {
+            if (isSupported(packet) && !isDisabledByDiag(packet)) {
                 record(packet);
                 session.sendPacket(packet);
             }
