@@ -1,0 +1,41 @@
+2026-12-14T13:11:55.389720288Z ServerMain WARN Advanced terminal features are not available in this environment
+ - Geyser-Spigot (2.12.0-SNAPSHOT)
+[13:12:03 INFO]: [Geyser-Spigot] Loading server plugin Geyser-Spigot v2.12.0-SNAPSHOT
+[13:12:04 INFO]: [Geyser-Spigot] Loading extensions...
+[13:12:04 INFO]: [Geyser-Spigot] Loaded 0 extension(s)
+[13:12:04 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[13:12:04 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[13:12:04 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[13:12:04 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[13:12:04 INFO]: [Geyser-Spigot] Enabling Geyser-Spigot v2.12.0-SNAPSHOT
+[13:12:06 INFO]: [Geyser-Spigot] ******************************************
+[13:12:06 INFO]: [Geyser-Spigot] 
+[13:12:06 INFO]: [Geyser-Spigot] Loading Geyser version 2.12.0-SNAPSHOT (git-all-versions-e4e864f)
+[13:12:06 INFO]: [Geyser-Spigot] 
+[13:12:06 INFO]: [Geyser-Spigot] You are running a development build of Geyser! Please report any bugs you find on our Discord server: https://discord.gg/geysermc.
+[13:12:06 INFO]: [Geyser-Spigot] 
+[13:12:06 INFO]: [Geyser-Spigot] ******************************************
+[13:12:06 INFO]: [Geyser-Spigot] RupGeyser: настройки загружены из plugins/Geyser-Spigot/RupGeyser/settings.yml (стак зелий: true, обычные/взрывные/туманные: 64/64/64)
+[13:12:06 INFO]: [Geyser-Spigot] RupGeyser: пак с иконками зелий скопирован в plugins/Geyser-Spigot/packs/ruppim_icons.mcpack
+[13:12:07 INFO]: [Geyser-Spigot] Registered 199 custom block overrides.
+[13:12:07 INFO]: [Geyser-Spigot] Registered 2 custom block item overrides.
+[13:12:07 INFO]: [Geyser-Spigot] Registered 7 custom blocks.
+[13:12:13 INFO]: [Geyser-Spigot] Registered 1 custom items
+[13:12:13 INFO]: [Geyser-Spigot] RupGeyser: зарегистрировано вариантов стакающихся зелий: 348 (протокол 766)
+[13:12:14 WARN]: [Geyser-Spigot] XBOX AUTHENTICATION IS DISABLED ON THIS GEYSER INSTANCE!
+[13:12:14 WARN]: [Geyser-Spigot] While this allows using Bedrock edition proxies, it also opens up the ability for hackers to connect with any username they choose.
+[13:12:14 WARN]: [Geyser-Spigot] To change this, set "disable-xbox-auth" to "false" in Geyser's config file.
+[13:12:14 INFO]: [Geyser-Spigot] Started Geyser on UDP port 19132
+[13:12:14 WARN]: [Geyser-Spigot]       / \
+[13:12:14 WARN]: [Geyser-Spigot]      /   \      WARNING! NetherNet support is NOT enabled.
+[13:12:14 WARN]: [Geyser-Spigot]     /  |  \     Players will not be able to connect to your server,
+[13:12:14 WARN]: [Geyser-Spigot]    /   |   \    starting October 27th, when NetherNet is scheduled to release.
+[13:12:14 WARN]: [Geyser-Spigot]   /         \   Please see our blog post over at https://geysermc.org/blog/preparing-for-nethernet
+[13:12:14 WARN]: [Geyser-Spigot]  /     o     \  on how to enable NetherNet support.
+[13:12:14 WARN]: [Geyser-Spigot] /_____________\
+[13:12:14 INFO]: [Geyser-Spigot] Done (8.384s)! Run /geyser help for help!
+[13:12:14 INFO]: [Geyser-Spigot] RupGeyser: чат Bedrock-игроков идёт обычными Java-пакетами
+[13:12:14 INFO]: [Geyser-Spigot] RupGeyser: стак зелий на сервере включён (размер из RupGeyser/settings.yml)
+[13:13:56 INFO]: [Geyser-Spigot] Disabling Geyser-Spigot v2.12.0-SNAPSHOT
+[13:13:56 INFO]: [Geyser-Spigot] Shutting down Geyser.
+[13:13:56 INFO]: [Geyser-Spigot] Geyser shutdown successfully.
