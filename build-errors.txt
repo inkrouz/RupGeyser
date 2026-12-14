@@ -1,14 +1,5 @@
-10:* What went wrong:
-13:   > Could not resolve all artifacts for configuration 'classpath'.
-14:      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.0.
-18:            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.3.0.
-19:               > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'.
-20:                  > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'. Received status code 429 from server: Too Many Requests
-21:      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
-24:         > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
-25:            > Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.0/kotlin-gradle-plugin-2.3.0.pom
-26:               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
-27:                  > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
-28:                     > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'.
-29:                        > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'. Received status code 429 from server: Too Many Requests
-38:BUILD FAILED in 10s
+42:> Task :core:compileJava FAILED
+47:* What went wrong:
+49:> Could not resolve all files for configuration ':core:compileClasspath'.
+50:   > Could not find text-serializer-nbt-0.2.1.jar (org.geysermc.mcprotocollib:text-serializer-nbt:0.2.1).
+60:BUILD FAILED in 10s
