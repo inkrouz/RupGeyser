@@ -123,8 +123,9 @@ public class JavaEntityEventTranslator extends PacketTranslator<ClientboundEntit
                 entityEventPacket.setType(EntityEventType.SHAKE_WETNESS);
                 break;
             case WOLF_SHAKE_WATER_STOP:
-                entityEventPacket.setType(EntityEventType.SHAKE_WETNESS_STOP);
-                break;
+                // У клиентов 1.21.50-1.21.7x у кодека нет id для SHAKE_WETNESS_STOP: кодирование падает
+                // с "No id found for SHAKE_WETNESS_STOP" и игрока кикает. Клиент сам заканчивает анимацию, пакет не нужен.
+                return;
             case PLAYER_FINISH_USING_ITEM:
                 if (entity instanceof SessionPlayerEntity) {
                     entity.setFlag(EntityFlag.USING_ITEM, false);
