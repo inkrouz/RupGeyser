@@ -1,55 +1,33 @@
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 Configuration on demand is an incubating feature.
-Type-safe project accessors is an incubating feature.
-> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
-> Task :build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
-> Task :build-logic:compilePluginsBlocks UP-TO-DATE
-> Task :build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
-> Task :build-logic:generateScriptPluginAdapters UP-TO-DATE
-> Task :build-logic:compileKotlin UP-TO-DATE
-> Task :build-logic:compileJava NO-SOURCE
-> Task :build-logic:pluginDescriptors UP-TO-DATE
-> Task :build-logic:processResources UP-TO-DATE
-> Task :build-logic:classes UP-TO-DATE
-> Task :build-logic:jar UP-TO-DATE
-
-> Configure project :spigot
-Excluding com.viaversion:viaversion from spigot
-
-> Task :common:generateEffectiveLombokConfig UP-TO-DATE
-> Task :core:generateEffectiveLombokConfig UP-TO-DATE
-> Task :ap:compileJava UP-TO-DATE
-> Task :ap:processResources UP-TO-DATE
-> Task :ap:classes UP-TO-DATE
-> Task :ap:jar UP-TO-DATE
-> Task :api:generateJavaTemplates UP-TO-DATE
-> Task :core:generateJavaTemplates UP-TO-DATE
-> Task :spigot:generateEffectiveLombokConfig UP-TO-DATE
-> Task :spigot:processResources UP-TO-DATE
-> Task :common:compileJava UP-TO-DATE
-> Task :common:processResources NO-SOURCE
-> Task :common:classes UP-TO-DATE
-> Task :standalone:generateEffectiveLombokConfig UP-TO-DATE
-> Task :common:jar UP-TO-DATE
-> Task :standalone:processResources UP-TO-DATE
-> Task :api:compileJava UP-TO-DATE
-> Task :api:processResources NO-SOURCE
-> Task :api:classes UP-TO-DATE
-> Task :api:jar UP-TO-DATE
-> Task :core:generateGitProperties UP-TO-DATE
-> Task :core:compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797251986799.json
 
 FAILURE: Build failed with an exception.
 
+* Where:
+Settings file '/home/runner/work/RupGeyser/RupGeyser/settings.gradle.kts' line: 45
+
 * What went wrong:
-Execution failed for task ':core:compileJava'.
-> Could not resolve all files for configuration ':core:compileClasspath'.
-   > Could not find text-serializer-nbt-0.2.1.jar (org.geysermc.mcprotocollib:text-serializer-nbt:0.2.1).
-     Searched in the following locations:
-         https://repo.opencollab.dev/main/org/geysermc/mcprotocollib/text-serializer-nbt/0.2.1/text-serializer-nbt-0.2.1.jar
+Error resolving plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0']
+> A problem occurred configuring project ':build-logic'.
+   > Could not resolve all artifacts for configuration 'classpath'.
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.0.
+        Required by:
+            buildscript of project ':build-logic'
+         > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.3.0.
+               > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'.
+                  > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
+        Required by:
+            buildscript of project ':build-logic' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.2 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.2
+         > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
+            > Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.0/kotlin-gradle-plugin-2.3.0.pom
+               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
+                  > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
+                     > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'.
+                        > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+> There are 4 more failures with identical causes.
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -57,5 +35,4 @@ Execution failed for task ':core:compileJava'.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 12s
-26 actionable tasks: 1 executed, 25 up-to-date
+BUILD FAILED in 10s
