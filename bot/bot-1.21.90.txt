@@ -1,4 +1,6 @@
-[1.21.90 +9000ms] ERROR after  : Connect timed out
-Server closed connection: undefined
-[1.21.90 +45031ms] packets {}
-[1.21.90 +45031ms] errors 1
+Connecting to 127.0.0.1:19132 Geyser (Another Geyser server.), version 26.70  (as 1.21.90)
+Server requested disconnect: You are not whitelisted on this server!
+[1.21.90 +350ms] KICK {"reason":"unknown","hide_disconnect_reason":false,"message":"You are not whitelisted on this server!","filtered_message":""}
+[1.21.90 +350ms] CLOSE
+[1.21.90 +350ms] packets {"network_settings":1,"server_to_client_handshake":1,"play_status":1,"resource_packs_info":1,"disconnect":1}
+[1.21.90 +350ms] errors 0
