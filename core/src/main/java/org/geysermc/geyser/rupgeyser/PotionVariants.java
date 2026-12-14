@@ -202,17 +202,17 @@ public final class PotionVariants {
         }
     }
 
-    public static ItemDefinition createMix(int runtimeId, int a, int b, int stackSize) {
-        return build(runtimeId, "rupgeyser:mix_" + a + "_" + b, "ruppim_mix_" + a + "_" + b,
+    public static ItemDefinition createMix(int runtimeId, int protocolVersion, int a, int b, int stackSize) {
+        return build(runtimeId, protocolVersion, "rupgeyser:mix_" + a + "_" + b, "ruppim_mix_" + a + "_" + b,
                 "§r§dСмешанное зелье", true, stackSize);
     }
 
-    public static ItemDefinition create(int runtimeId, int kind, Potion potion, int stackSize) {
-        return build(runtimeId, identifier(kind, potion), ICON_PREFIX[kind] + potion.getBedrockId(),
+    public static ItemDefinition create(int runtimeId, int protocolVersion, int kind, Potion potion, int stackSize) {
+        return build(runtimeId, protocolVersion, identifier(kind, potion), ICON_PREFIX[kind] + potion.getBedrockId(),
                 displayName(kind, potion), kind == 0, stackSize);
     }
 
-    private static ItemDefinition build(int runtimeId, String identifier, String icon, String name,
+    private static ItemDefinition build(int runtimeId, int protocolVersion, String identifier, String icon, String name,
                                         boolean drinkable, int stackSize) {
 
         NbtMapBuilder properties = NbtMap.builder()
@@ -224,19 +224,26 @@ public final class PotionVariants {
                                 .build())
                         .build());
 
-        NbtMapBuilder components = NbtMap.builder()
-                .putCompound("minecraft:max_stack_size", NbtMap.builder().putByte("value", (byte) stackSize).build());
+        // клиенты 1.21.50-1.21.89: только item_properties.max_stack_size (как у обычных кастомных предметов Geyser);
+        // отдельный компонент minecraft:max_stack_size и новые поля use_modifiers им не нужны
+        boolean modern = protocolVersion >= 818; // 1.21.90+
+        NbtMapBuilder components = NbtMap.builder();
+        if (modern) {
+            components.putCompound("minecraft:max_stack_size", NbtMap.builder().putByte("value", (byte) stackSize).build());
+        }
 
         if (drinkable) {
             properties.putInt("use_duration", 32);
             properties.putInt("use_animation", 2);
             components.putCompound("minecraft:use_animation", NbtMap.builder().putString("value", "drink").build());
             // без use_modifiers клиент Bedrock сам прерывает питьё (ITEM_RELEASE), и Java-сервер не применяет эффект
-            components.putCompound("minecraft:use_modifiers", NbtMap.builder()
-                    .putBoolean("emit_vibrations", true)
+            NbtMapBuilder useModifiers = NbtMap.builder()
                     .putFloat("movement_modifier", 0.35f)
-                    .putFloat("use_duration", 1.6f)
-                    .build());
+                    .putFloat("use_duration", 1.6f);
+            if (modern) {
+                useModifiers.putBoolean("emit_vibrations", true);
+            }
+            components.putCompound("minecraft:use_modifiers", useModifiers.build());
             components.putCompound("minecraft:food", NbtMap.builder()
                     .putBoolean("can_always_eat", true)
                     .putInt("nutrition", 0)

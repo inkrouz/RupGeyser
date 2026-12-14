@@ -742,7 +742,7 @@ public class ItemRegistryPopulator {
                     }
                     for (org.geysermc.geyser.inventory.item.Potion potion : org.geysermc.geyser.inventory.item.Potion.VALUES) {
                         int variantId = nextFreeBedrockId++;
-                        ItemDefinition variant = org.geysermc.geyser.rupgeyser.PotionVariants.create(variantId, kind, potion, stack);
+                        ItemDefinition variant = org.geysermc.geyser.rupgeyser.PotionVariants.create(variantId, palette.protocolVersion(), kind, potion, stack);
                         registry.put(variantId, variant);
                         int key = org.geysermc.geyser.rupgeyser.PotionVariants.key(kind, potion);
                         potionVariantDefinitions.put(key, variant);
@@ -760,7 +760,7 @@ public class ItemRegistryPopulator {
                             continue;
                         }
                         int variantId = nextFreeBedrockId++;
-                        ItemDefinition variant = org.geysermc.geyser.rupgeyser.PotionVariants.createMix(variantId, a, b, rupSettings.stackSize(0));
+                        ItemDefinition variant = org.geysermc.geyser.rupgeyser.PotionVariants.createMix(variantId, palette.protocolVersion(), a, b, rupSettings.stackSize(0));
                         registry.put(variantId, variant);
                         int key = org.geysermc.geyser.rupgeyser.PotionVariants.MIX_KEY + a * kinds + b;
                         potionVariantDefinitions.put(key, variant);
