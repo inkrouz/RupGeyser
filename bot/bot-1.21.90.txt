@@ -1,6 +1,8 @@
 Connecting to 127.0.0.1:19132 Geyser (Another Geyser server.), version 26.70  (as 1.21.90)
-Server requested disconnect: Bot12190 is already logged in!
-[1.21.90 +437ms] KICK {"reason":"unknown","hide_disconnect_reason":false,"message":"Bot12190 is already logged in!","filtered_message":""}
-[1.21.90 +437ms] CLOSE
-[1.21.90 +437ms] packets {"network_settings":1,"server_to_client_handshake":1,"disconnect":1}
-[1.21.90 +437ms] errors 0
+[1.21.90 +990ms] custom blocks geyser_custom:obsidian,geyser_custom:mushroom_stem,geyser_custom:red_mushroom_block,geyser_custom:crying_obsidian,geyser_custom:brown_mushroom_block,geyser_custom:test_instance_block,geyser_custom:test_block hashes false engine 
+[1.21.90 +1029ms] SPAWN
+[1.21.90 +45000ms] packets {"network_settings":1,"server_to_client_handshake":1,"play_status":2,"resource_packs_info":1,"jigsaw_structure_data":1,"start_game":1,"sync_entity_property":12,"item_registry":1,"level_chunk":474,"biome_definition_list":1,"available_entity_identifiers":1,"camera_presets":1,"creative_content":1,"set_commands_enabled":1,"update_attributes":621,"game_rules_changed":5,"set_time":3,"crafting_data":3,"set_entity_data":252,"chunk_radius_update":4,"set_difficulty":1,"update_adventure_settings":2,"update_abilities":2,"player_hotbar":1,"trim_data":1,"respawn":1,"move_player":2,"set_entity_motion":5291,"network_chunk_publisher_update":1,"set_spawn_position":2,"level_event":4,"inventory_slot":10,"inventory_content":8,"text":1,"available_commands":1,"unlocked_recipes":1,"level_sound_event":4,"player_list":2,"add_entity":171,"move_entity":382,"mob_equipment":21,"move_entity_delta":41448,"add_item_entity":12,"remove_entity":32,"update_subchunk_blocks":152,"update_block":538,"entity_event":11,"play_sound":9}
+[1.21.90 +45000ms] maxBlock 15451
+[1.21.90 +45000ms] BAD custom items rupgeyser:mix_7_1 | rupgeyser:mix_7_3 | rupgeyser:mix_6_14 | rupgeyser:mix_6_12 | rupgeyser:mix_7_5 | rupgeyser:mix_7_12 | rupgeyser:mix_7_8 | rupgeyser:mix_6_5 | rupgeyser:mix_6_10 | rupgeyser:lingering_potion_harming | rupgeyser:lingering_potion_water_breathing | rupgeyser:splash_potion_oozing | rupgeyser:lingering_potion_invisibility | rupgeyser:lingering_potion_thick | rupgeyser:lingering_potion_strong_slowness
+[1.21.90 +45000ms] BAD unknown item in recipes 166 | 256 | 279
+[1.21.90 +45000ms] errors 0
