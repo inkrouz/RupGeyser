@@ -1,0 +1,50 @@
+name: Bot test
+on:
+  push:
+    branches: [bot-test]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 25}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with:
+          name: Geyser-Spigot-all-versions
+          run-id: 49291735876
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: jar
+      - name: Run
+        shell: bash
+        run: |
+          OUT=$PWD/out; mkdir -p $OUT run/plugins; cp jar/*.jar run/plugins/
+          (cd bottest && npm i bedrock-protocol@3 > $OUT/npm.txt 2>&1)
+          URL=$(curl -s https://fill.papermc.io/v3/projects/paper/versions/26.3/builds/latest | jq -r '.downloads."server:default".url')
+          cd run; curl -sL "$URL" -o paper.jar
+          echo eula=true > eula.txt
+          printf 'online-mode=false\nenforce-secure-profile=false\ndifficulty=normal\n' > server.properties
+          start() { mkfifo in 2>/dev/null || true; (tail -f in | java -Xmx3G -jar paper.jar nogui > server.log 2>&1) & for i in $(seq 1 120); do grep -q 'Done (' server.log 2>/dev/null && return 0; sleep 3; done; return 1; }
+          stop() { echo stop > in; sleep 25; pkill -f paper.jar || true; }
+          start; stop
+          CFG=plugins/Geyser-Spigot/config.yml
+          sed -i -E 's/^( *auth-type:).*/\1 offline/; s/^( *validate-bedrock-login:).*/\1 false/' $CFG
+          cp $CFG $OUT/config.txt; ls -R plugins/Geyser-Spigot | head -40 > $OUT/files.txt
+          rm server.log; start
+          for v in 1.21.70 1.21.90; do (cd ../bottest && timeout 60 node bot.js $v > $OUT/bot-$v.txt 2>&1) || true; sleep 5; done
+          stop
+          grep -E 'Geyser|RupGeyser|WARN|ERROR|Exception|^\s+at ' server.log | head -400 > $OUT/server.txt
+      - name: Publish logs
+        if: always()
+        shell: bash
+        run: |
+          git clone -q --branch ci-logs --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/l
+          mkdir -p /tmp/l/bot; cp out/* /tmp/l/bot/ || true
+          cd /tmp/l; git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add -A; git commit -qm "bot test ${{ github.sha }}" || true; git push -q origin ci-logs
