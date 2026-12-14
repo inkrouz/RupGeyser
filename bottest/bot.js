@@ -2,7 +2,7 @@ const bp = require('bedrock-protocol')
 const version = process.argv[2]
 const counts = {}, errors = {}
 let last = '', done = false
-const client = bp.createClient({ host: '127.0.0.1', port: 19132, version, offline: true, username: 'Bot' + version.replace(/\./g, ''), raknetBackend: 'jsp-raknet', skipPing: true })
+const client = bp.createClient({ host: '127.0.0.1', port: 19132, version, offline: true, username: 'Bot' + version.replace(/\./g, '') })
 const t0 = Date.now()
 const log = (...a) => console.log(`[${version} +${Date.now() - t0}ms]`, ...a)
 client.on('packet', p => { last = p.data.name; counts[last] = (counts[last] || 0) + 1 })
