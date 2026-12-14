@@ -122,6 +122,35 @@ public class UpstreamSession {
         return false;
     }
 
+    // типы EntityEvent, которые кодек этого клиента не умеет кодировать (например SHAKE_WETNESS_STOP у 1.21.70)
+    private final java.util.Set<Object> unsupportedEntityEvents = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private boolean isEntityEventSupported(BedrockPacket packet) {
+        if (!(packet instanceof org.cloudburstmc.protocol.bedrock.packet.EntityEventPacket event)) {
+            return true;
+        }
+        var codec = session.getCodec();
+        if (codec == null || event.getType() == null) {
+            return true;
+        }
+        if (unsupportedEntityEvents.contains(event.getType())) {
+            return false;
+        }
+        io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
+        try {
+            codec.tryEncode(session.getPeer().getCodecHelper(), buf, event);
+            return true;
+        } catch (Exception e) {
+            unsupportedEntityEvents.add(event.getType());
+            org.geysermc.geyser.GeyserImpl.getInstance().getLogger().warning(
+                "EntityEvent " + event.getType() + " не поддерживается версией клиента (протокол "
+                    + codec.getProtocolVersion() + "), пропускаю");
+            return false;
+        } finally {
+            buf.release();
+        }
+    }
+
     // RupGeyser diag: что не отправлять клиентам старше 1.21.90 (файл rupdiag.txt, читается при каждом входе)
     private final java.util.Set<String> diagOff = readDiagFlags();
 
@@ -169,14 +198,14 @@ public class UpstreamSession {
     }
 
     public void sendPacket(@NonNull BedrockPacket packet) {
-        if (!isClosed() && isSupported(packet) && !isDisabledByDiag(packet)) {
+        if (!isClosed() && isSupported(packet) && isEntityEventSupported(packet) && !isDisabledByDiag(packet)) {
             record(packet);
             session.sendPacket(packet);
         }
     }
 
     public void sendPacketImmediately(@NonNull BedrockPacket packet) {
-        if (!isClosed() && isSupported(packet) && !isDisabledByDiag(packet)) {
+        if (!isClosed() && isSupported(packet) && isEntityEventSupported(packet) && !isDisabledByDiag(packet)) {
             record(packet);
             session.sendPacketImmediately(packet);
         }
@@ -200,7 +229,7 @@ public class UpstreamSession {
 
         BedrockPacket packet;
         while ((packet = postStartGamePackets.poll()) != null) {
-            if (isSupported(packet) && !isDisabledByDiag(packet)) {
+            if (isSupported(packet) && isEntityEventSupported(packet) && !isDisabledByDiag(packet)) {
                 record(packet);
                 session.sendPacket(packet);
             }
@@ -240,6 +269,7 @@ public class UpstreamSession {
     }
 
     public void forciblyClose() {
+        this.session.getPeer().getCodecHelper();
         this.session.getPeer().getChannel().close();
     }
 }
