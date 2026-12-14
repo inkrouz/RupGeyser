@@ -72,6 +72,11 @@ public class CreativeItemRegistryPopulator {
             throw new AssertionError("Unable to load creative item groups", e);
         }
 
+        // До 1.21.60 групп в творческом инвентаре не было
+        if (creativeItemEntries == null) {
+            return;
+        }
+
         for (JsonElement creativeItemEntry : creativeItemEntries) {
             JsonObject creativeItemEntryObject = creativeItemEntry.getAsJsonObject();
             CreativeItemCategory category = CreativeItemCategory.valueOf(creativeItemEntryObject.get("category").getAsString().toUpperCase(Locale.ROOT));

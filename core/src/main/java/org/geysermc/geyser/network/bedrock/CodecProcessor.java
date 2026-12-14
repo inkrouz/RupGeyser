@@ -368,7 +368,9 @@ public class CodecProcessor {
             update(codecBuilder, PlayerSkinPacket.class, PLAYER_SKIN_SERIALIZER_V2168);
         }
 
-        if (codec.getProtocolVersion() < 1001) {
+        if (codec.getProtocolVersion() < 776) {
+            // у 1.21.50 свой формат боссбара - оставляем сериализатор самого кодека
+        } else if (codec.getProtocolVersion() < 1001) {
             update(codecBuilder, BossEventPacket.class, BOSS_EVENT_SERIALIZER_V776);
         } else if (codec.getProtocolVersion() < 2193) {
             update(codecBuilder, BossEventPacket.class, BOSS_EVENT_SERIALIZER_V1001);

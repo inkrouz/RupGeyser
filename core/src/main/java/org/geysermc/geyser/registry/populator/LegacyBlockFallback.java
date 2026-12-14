@@ -14,7 +14,7 @@ import java.util.Set;
  * Палитры Geyser рассчитаны на самые новые версии, поэтому новые блоки заменяются похожими или камнем.
  */
 final class LegacyBlockFallback {
-    private static final Set<String> LEGACY_PALETTES = Set.of("1_21_70", "1_21_80", "1_21_90", "1_21_93", "1_21_100", "1_21_110", "1_21_120", "1_21_130",
+    private static final Set<String> LEGACY_PALETTES = Set.of("1_21_50", "1_21_60", "1_21_70", "1_21_80", "1_21_90", "1_21_93", "1_21_100", "1_21_110", "1_21_120", "1_21_130",
         "26_0", "26_10", "26_20", "26_30", "26_40", "26_50");
 
     private final Set<NbtMap> all;

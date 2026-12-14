@@ -54,6 +54,9 @@ import org.cloudburstmc.protocol.bedrock.codec.v844.Bedrock_v844;
 import org.cloudburstmc.protocol.bedrock.codec.v827.Bedrock_v827;
 import org.cloudburstmc.protocol.bedrock.codec.v819.Bedrock_v819;
 import org.cloudburstmc.protocol.bedrock.codec.v818.Bedrock_v818;
+import org.cloudburstmc.protocol.bedrock.codec.v766.Bedrock_v766;
+import org.cloudburstmc.protocol.bedrock.codec.v776.Bedrock_v776;
+import org.cloudburstmc.protocol.bedrock.codec.v2259.Bedrock_v2259;
 import org.cloudburstmc.protocol.bedrock.codec.v786.Bedrock_v786;
 import org.cloudburstmc.protocol.bedrock.codec.v800.Bedrock_v800;
 import org.cloudburstmc.protocol.bedrock.codec.v2168.Bedrock_v2168;
@@ -181,6 +184,8 @@ public class ItemRegistryPopulator {
         Map<Item, Item> wilderness = WildernessBoundConverter.itemMappings();
         Map<Item, Item> chaos = chainItemMappings(wilderness, ChaosCubedConverter.convertItem());
         Map<Item, Item> dandelion = chainItemMappings(wilderness, GoldenDandelionConverter.convertItem());
+        paletteVersions.add(new PaletteVersion("1_21_50", Bedrock_v766.CODEC.getProtocolVersion(), "1_21_50", dandelion, Conversion844_827::remapItem));
+        paletteVersions.add(new PaletteVersion("1_21_60", Bedrock_v776.CODEC.getProtocolVersion(), "1_21_60", dandelion, Conversion844_827::remapItem));
         paletteVersions.add(new PaletteVersion("1_21_70", Bedrock_v786.CODEC.getProtocolVersion(), "1_21_70", dandelion, Conversion844_827::remapItem));
         paletteVersions.add(new PaletteVersion("1_21_80", Bedrock_v800.CODEC.getProtocolVersion(), "1_21_80", dandelion, Conversion844_827::remapItem));
         paletteVersions.add(new PaletteVersion("1_21_90", Bedrock_v818.CODEC.getProtocolVersion(), "1_21_90", dandelion, Conversion844_827::remapItem));
@@ -197,6 +202,7 @@ public class ItemRegistryPopulator {
         paletteVersions.add(new PaletteVersion("26_40", Bedrock_v2168.CODEC.getProtocolVersion(), WildernessBoundConverter.itemMappings()));
         paletteVersions.add(new PaletteVersion("26_50", Bedrock_v2193.CODEC.getProtocolVersion()));
         paletteVersions.add(new PaletteVersion("26_60", Bedrock_v2225.CODEC.getProtocolVersion()));
+        paletteVersions.add(new PaletteVersion("26_70", Bedrock_v2259.CODEC.getProtocolVersion()));
 
         GeyserBootstrap bootstrap = GeyserImpl.getInstance().getBootstrap();
 

@@ -88,6 +88,7 @@ import org.cloudburstmc.protocol.bedrock.packet.ChunkRadiusUpdatedPacket;
 import org.cloudburstmc.protocol.bedrock.packet.CreativeContentPacket;
 import org.cloudburstmc.protocol.bedrock.packet.DimensionDataPacket;
 import org.cloudburstmc.protocol.bedrock.packet.GameRulesChangedPacket;
+import org.cloudburstmc.protocol.bedrock.data.definitions.ItemDefinition;
 import org.cloudburstmc.protocol.bedrock.packet.ItemComponentPacket;
 import org.cloudburstmc.protocol.bedrock.packet.JigsawStructureDataPacket;
 import org.cloudburstmc.protocol.bedrock.packet.LevelEventPacket;
@@ -936,7 +937,14 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
         syncEntityProperties();
 
         ItemComponentPacket componentPacket = new ItemComponentPacket();
-        componentPacket.getItems().addAll(itemMappings.getItemDefinitions().values());
+        if (protocolVersion() < 776) {
+            // 1.21.50: полный список предметов уходит в StartGame, здесь только компонентные
+            itemMappings.getItemDefinitions().values().stream()
+                .filter(ItemDefinition::isComponentBased)
+                .forEach(componentPacket.getItems()::add);
+        } else {
+            componentPacket.getItems().addAll(itemMappings.getItemDefinitions().values());
+        }
         upstream.sendPacket(componentPacket);
 
         ChunkUtils.sendEmptyChunks(this, playerEntity.position().toInt(), 0, false);
@@ -2028,6 +2036,9 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
      */
     private StartGamePacket buildStartGamePacket() {
         StartGamePacket startGamePacket = new StartGamePacket();
+        if (protocolVersion() < 776) {
+            startGamePacket.getItemDefinitions().addAll(this.itemMappings.getItemDefinitions().values());
+        }
         startGamePacket.setUniqueEntityId(playerEntity.geyserId());
         startGamePacket.setRuntimeEntityId(playerEntity.geyserId());
         GameType gameType = EntityUtils.toBedrockGamemode(gameMode);
@@ -2632,7 +2643,12 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
 
     @Override
     public @NonNull InputMode inputMode() {
-        return InputMode.values()[inputCache.getInputMode().ordinal()]; //todo
+        return switch (inputCache.getInputMode()) {
+            case MOUSE -> InputMode.KEYBOARD_MOUSE;
+            case TOUCH -> InputMode.TOUCH;
+            case GAMEPAD, GAME_PAD_AND_MOUSE -> InputMode.CONTROLLER;
+            default -> InputMode.UNKNOWN;
+        };
     }
 
     @Override
