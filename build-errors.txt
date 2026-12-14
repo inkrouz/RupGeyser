@@ -2,4 +2,4 @@
 47:* What went wrong:
 49:> Could not resolve all files for configuration ':core:compileClasspath'.
 50:   > Could not find text-serializer-nbt-0.2.1.jar (org.geysermc.mcprotocollib:text-serializer-nbt:0.2.1).
-60:BUILD FAILED in 10s
+60:BUILD FAILED in 8s

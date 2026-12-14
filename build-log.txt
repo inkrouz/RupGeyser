@@ -18,12 +18,12 @@ Type-safe project accessors is an incubating feature.
 > Configure project :spigot
 Excluding com.viaversion:viaversion from spigot
 
-> Task :core:generateEffectiveLombokConfig UP-TO-DATE
 > Task :common:generateEffectiveLombokConfig UP-TO-DATE
+> Task :core:generateEffectiveLombokConfig UP-TO-DATE
 > Task :ap:compileJava UP-TO-DATE
+> Task :api:generateJavaTemplates UP-TO-DATE
 > Task :ap:processResources UP-TO-DATE
 > Task :ap:classes UP-TO-DATE
-> Task :api:generateJavaTemplates UP-TO-DATE
 > Task :core:generateJavaTemplates UP-TO-DATE
 > Task :ap:jar UP-TO-DATE
 > Task :common:compileJava UP-TO-DATE
@@ -33,14 +33,14 @@ Excluding com.viaversion:viaversion from spigot
 > Task :common:jar UP-TO-DATE
 > Task :spigot:processResources UP-TO-DATE
 > Task :standalone:generateEffectiveLombokConfig UP-TO-DATE
-> Task :standalone:processResources UP-TO-DATE
 > Task :api:compileJava UP-TO-DATE
+> Task :standalone:processResources UP-TO-DATE
 > Task :api:processResources NO-SOURCE
 > Task :api:classes UP-TO-DATE
 > Task :api:jar UP-TO-DATE
 > Task :core:generateGitProperties UP-TO-DATE
 > Task :core:compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797255786512.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797257816188.json
 
 FAILURE: Build failed with an exception.
 
@@ -57,5 +57,5 @@ Execution failed for task ':core:compileJava'.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 10s
+BUILD FAILED in 8s
 26 actionable tasks: 1 executed, 25 up-to-date
