@@ -233,6 +233,11 @@ public class UpstreamPacketHandler extends LoggingPacketHandler {
             // Can happen if an error occurs in the resource pack event; that'll disconnect the player
             return PacketSignal.HANDLED;
         }
+        // RupGeyser: с паком иконок зелий клиенты 1.21.50-1.21.8x вылетают после входа - им его не отправляем
+        if (!GameProtocol.is1_21_90orHigher(session.protocolVersion())
+                && this.resourcePackLoadEvent.unregister(UUID.fromString("0d23842c-3560-4d2e-9f6a-415e10154308"))) {
+            geyser.getLogger().info("[RupGeyser] " + session.bedrockUsername() + ": старый клиент, пак Ruppim-icons не отправляется");
+        }
         session.integratedPackActive(resourcePackLoadEvent.isIntegratedPackActive());
 
         ResourcePacksInfoPacket resourcePacksInfo = new ResourcePacksInfoPacket();
