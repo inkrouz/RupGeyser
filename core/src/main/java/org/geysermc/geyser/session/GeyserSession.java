@@ -1277,6 +1277,7 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
             if (!spawned || upstream.ageMillis() < 120_000L) {
                 geyser.getLogger().warning("[RupGeyser diag] " + bedrockUsername() + " отключён (протокол " + protocolVersion()
                     + ", через " + upstream.ageMillis() + "мс, spawned=" + spawned + "): " + MessageTranslator.convertMessage(reason)
+                    + "\nСтатистика: " + upstream.statsDump()
                     + "\nПоследние пакеты, отправленные клиенту:\n" + upstream.traceDump());
             }
             loggedIn = false;

@@ -50,8 +50,40 @@ public class UpstreamSession {
     private final long createdAt = System.currentTimeMillis();
     private int sentTraceCount;
 
+    // счётчики по типам пакетов и по типам сущностей, которые двигаются (причина лавины MoveEntityDelta)
+    private final java.util.Map<String, Integer> typeCounts = new java.util.HashMap<>();
+    private final java.util.Map<String, Integer> moveByEntity = new java.util.HashMap<>();
+    private long lastReport = System.currentTimeMillis();
+
+    public void countEntityMove(String entityType) {
+        synchronized (sentTrace) {
+            moveByEntity.merge(entityType, 1, Integer::sum);
+        }
+    }
+
+    private static String top(java.util.Map<String, Integer> map, int n) {
+        return map.entrySet().stream()
+            .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+            .limit(n)
+            .map(e -> e.getKey() + "=" + e.getValue())
+            .collect(java.util.stream.Collectors.joining(", "));
+    }
+
+    public String statsDump() {
+        synchronized (sentTrace) {
+            return "пакетов всего " + sentTraceCount + "; по типам: " + top(typeCounts, 8)
+                + "; движение сущностей по типам: " + top(moveByEntity, 8);
+        }
+    }
+
     private void record(BedrockPacket packet) {
         synchronized (sentTrace) {
+            typeCounts.merge(packet.getClass().getSimpleName(), 1, Integer::sum);
+            long now = System.currentTimeMillis();
+            if (now - lastReport >= 3000 && now - createdAt < 60_000L) {
+                lastReport = now;
+                org.geysermc.geyser.GeyserImpl.getInstance().getLogger().info("[RupGeyser diag] +" + (now - createdAt) + "мс " + statsDump());
+            }
             sentTraceCount++;
             if (sentTrace.size() >= 60) {
                 sentTrace.removeFirst();

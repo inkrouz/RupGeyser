@@ -351,6 +351,7 @@ public class Entity implements GeyserEntity {
         }
 
         if (isValid()) {
+            session.getUpstream().countEntityMove(String.valueOf(definition().identifier()));
             MoveEntityDeltaPacket moveEntityPacket = new MoveEntityDeltaPacket();
             moveEntityPacket.setRuntimeEntityId(geyserId);
             if (relX != 0.0) {
