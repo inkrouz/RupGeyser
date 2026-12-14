@@ -1,150 +1,61 @@
-    where CAP#1 is a fresh type-variable:
-      CAP#1 extends Object from capture of ?
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/BlockState.java:75: warning: [unchecked] unchecked cast
-          return (T) value;
-                     ^
-    required: T
-    found:    @org.checkerframework.checker.nullness.qual.Nullable Comparable<CAP#1>
-    where T is a type-variable:
-      T extends Comparable<T> declared in method <T>getValue(Property<T>,T)
-    where CAP#1 is a fresh type-variable:
-      CAP#1 extends Object from capture of ?
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityDataManager.java:66: warning: [unchecked] unchecked cast
-                  value = (T) override;
-                              ^
-    required: T
-    found:    Object
-    where T is a type-variable:
-      T extends Object declared in method <T>put(EntityDataType<T>,T)
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityDataManager.java:123: warning: [unchecked] unchecked cast
-          return (T) dirtyMetadata.get(entityData);
-                                      ^
-    required: T
-    found:    Object
-    where T is a type-variable:
-      T extends Object declared in method <T>get(EntityDataType<T>)
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/registry/mappings/BuiltInMappings.java:182: warning: [unchecked] unchecked cast
-                      builder.intProperty(property.name(), (List<Integer>) property.values());
-                                                                                          ^
-    required: List<Integer>
-    found:    List<CAP#1>
-    where CAP#1 is a fresh type-variable:
-      CAP#1 extends Object from capture of ?
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/registry/mappings/BuiltInMappings.java:184: warning: [unchecked] unchecked cast
-                      builder.stringProperty(property.name(), (List<String>) property.values());
-                                                                                            ^
-    required: List<String>
-    found:    List<CAP#1>
-    where CAP#1 is a fresh type-variable:
-      CAP#1 extends Object from capture of ?
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/translator/inventory/InventoryTranslator.java:782: warning: [rawtypes] found raw type: GeyserRecipe
-                      GeyserRecipe recipe = session.getCraftingRecipes().get(recipeId);
-                      ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:550: warning: [rawtypes] found raw type: GeyserRecipe
-      private final Int2ObjectMap<GeyserRecipe> craftingRecipes = new Int2ObjectOpenHashMap<>();
-                                  ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:552: warning: [rawtypes] found raw type: GeyserRecipe
-      private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
-                                       ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:550: warning: [rawtypes] found raw type: GeyserRecipe
-      private final Int2ObjectMap<GeyserRecipe> craftingRecipes = new Int2ObjectOpenHashMap<>();
-                                                ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:552: warning: [rawtypes] found raw type: GeyserRecipe
-      private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
-                                                     ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:551: warning: [rawtypes] found raw type: GeyserRecipe
-      @Setter
-      ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:296: warning: [rawtypes] found raw type: Comparable
-                      BlockState state = new BlockState(block, BlockRegistries.BLOCK_STATES.get().size(), new Comparable[] {value});
-                                                                                                              ^
-    missing type arguments for generic class Comparable<T>
-    where T is a type-variable:
-      T extends Object declared in interface Comparable
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:300: warning: [rawtypes] found raw type: Property
-                  this.propertyKeys = new Property[]{property.getKey()};
-                                          ^
-    missing type arguments for generic class Property<T>
-    where T is a type-variable:
-      T extends Comparable<T> declared in class Property
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/InventoryUtils.java:487: warning: [rawtypes] found raw type: @org.checkerframework.checker.nullness.qual.Nullable GeyserRecipe
-      public static GeyserRecipe getValidRecipe(final GeyserSession session, final @Nullable ItemStack output, final IntFunction<GeyserItemStack> inventoryGetter,
-                    ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/InventoryUtils.java:499: warning: [rawtypes] found raw type: GeyserRecipe
-          for (GeyserRecipe recipe : session.getCraftingRecipes().values()) {
-               ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:75: warning: [unchecked] unchecked call to addComponent(Builder,TextTranslator,Optional<T>) as a member of the raw type DialogInput
-              ((DialogInput) entry.getKey()).addComponent(builder, holder, Optional.of(entry.getValue()));
-                                                         ^
-    where T is a type-variable:
-      T extends Object declared in class DialogInput
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:82: warning: [unchecked] unchecked call to asSubstitution(T) as a member of the raw type DialogInput
-                  return ((DialogInput) entry.getKey()).asSubstitution(entry.getValue());
-                                                                      ^
-    where T is a type-variable:
-      T extends Object declared in class DialogInput
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:91: warning: [unchecked] unchecked call to addToMap(NbtMapBuilder,T) as a member of the raw type DialogInput
-              ((DialogInput) entry.getKey()).addToMap(builder, entry.getValue());
-                                                     ^
-    where T is a type-variable:
-      T extends Object declared in class DialogInput
-  Note: Initializing processor org.geysermc.geyser.translator.level.block.entity.BlockEntity
-  Note: Initializing processor org.geysermc.geyser.translator.collision.CollisionRemapper
-  Note: Initializing processor org.geysermc.geyser.translator.protocol.Translator
-  Note: Initializing processor org.geysermc.geyser.translator.sound.SoundTranslator
-  Note: Reading existing org.geysermc.geyser.translator.level.block.entity.BlockEntity list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.level.block.entity.BlockEntity
-  Note: Writing org.geysermc.geyser.translator.level.block.entity.BlockEntity to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.level.block.entity.BlockEntity
-  Note: Completed processing for org.geysermc.geyser.translator.level.block.entity.BlockEntity
-  Note: Reading existing org.geysermc.geyser.translator.collision.CollisionRemapper list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.collision.CollisionRemapper
-  Note: Writing org.geysermc.geyser.translator.collision.CollisionRemapper to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.collision.CollisionRemapper
-  Note: Completed processing for org.geysermc.geyser.translator.collision.CollisionRemapper
-  Note: Reading existing org.geysermc.geyser.translator.protocol.Translator list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.protocol.Translator
-  Note: Writing org.geysermc.geyser.translator.protocol.Translator to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.protocol.Translator
-  Note: Completed processing for org.geysermc.geyser.translator.protocol.Translator
-  Note: Reading existing org.geysermc.geyser.translator.sound.SoundTranslator list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.sound.SoundTranslator
-  Note: Writing org.geysermc.geyser.translator.sound.SoundTranslator to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.sound.SoundTranslator
-  Note: Completed processing for org.geysermc.geyser.translator.sound.SoundTranslator
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/PluginMessageUtils.java:68: warning: [lossy-conversions] implicit cast from int to byte in compound assignment is possibly lossy
-                  temp |= 0b10000000;
-                          ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:36: warning: [serial] non-transient instance field of a serializable class declared with an array having a non-serializable base component type Object
-      private final Object[] values;
-                             ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:1280: error: cannot find symbol
-                  org.geysermc.geyser.skin.SkinProvider.removeBedrockGeometry(playerUuid);
-                                                       ^
-    symbol:   method removeBedrockGeometry(UUID)
-    location: class SkinProvider
-  1 error
-  100 warnings
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
+Type-safe project accessors is an incubating feature.
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :build-logic:compilePluginsBlocks UP-TO-DATE
+> Task :build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :build-logic:generateScriptPluginAdapters UP-TO-DATE
+> Task :build-logic:compileKotlin UP-TO-DATE
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:pluginDescriptors UP-TO-DATE
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+
+> Configure project :spigot
+Excluding com.viaversion:viaversion from spigot
+
+> Task :common:generateEffectiveLombokConfig UP-TO-DATE
+> Task :core:generateEffectiveLombokConfig UP-TO-DATE
+> Task :ap:compileJava UP-TO-DATE
+> Task :ap:processResources UP-TO-DATE
+> Task :ap:classes UP-TO-DATE
+> Task :ap:jar UP-TO-DATE
+> Task :api:generateJavaTemplates UP-TO-DATE
+> Task :core:generateJavaTemplates UP-TO-DATE
+> Task :spigot:generateEffectiveLombokConfig UP-TO-DATE
+> Task :spigot:processResources UP-TO-DATE
+> Task :common:compileJava UP-TO-DATE
+> Task :common:processResources NO-SOURCE
+> Task :common:classes UP-TO-DATE
+> Task :standalone:generateEffectiveLombokConfig UP-TO-DATE
+> Task :common:jar UP-TO-DATE
+> Task :standalone:processResources UP-TO-DATE
+> Task :api:compileJava UP-TO-DATE
+> Task :api:processResources NO-SOURCE
+> Task :api:classes UP-TO-DATE
+> Task :api:jar UP-TO-DATE
+> Task :core:generateGitProperties UP-TO-DATE
+> Task :core:compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797251986799.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':core:compileJava'.
+> Could not resolve all files for configuration ':core:compileClasspath'.
+   > Could not find text-serializer-nbt-0.2.1.jar (org.geysermc.mcprotocollib:text-serializer-nbt:0.2.1).
+     Searched in the following locations:
+         https://repo.opencollab.dev/main/org/geysermc/mcprotocollib/text-serializer-nbt/0.2.1/text-serializer-nbt-0.2.1.jar
 
 * Try:
-> Check your code and dependencies to fix the compilation error(s)
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
-BUILD FAILED in 31s
+BUILD FAILED in 12s
 26 actionable tasks: 1 executed, 25 up-to-date
