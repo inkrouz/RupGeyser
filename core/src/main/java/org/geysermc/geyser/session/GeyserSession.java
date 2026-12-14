@@ -1049,7 +1049,11 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
 
         // On bedrock 26.10 and above, the client only shows the locator bar when there are
         // waypoints on it, so we're fine doing this
-        gamerulePacket.getGameRules().add(new GameRuleData<>("locatorBar", true));
+        // RupGeyser: клиенты старше 1.21.80 (протокол < 800) не знают правило locatorBar - неизвестное правило
+        // в GameRulesChanged может уронить клиент, поэтому шлём его только там, где оно есть
+        if (GameProtocol.is1_21_80orHigher(protocolVersion())) {
+            gamerulePacket.getGameRules().add(new GameRuleData<>("locatorBar", true));
+        }
 
         upstream.sendPacket(gamerulePacket);
     }
