@@ -1,6 +1,4 @@
 Connecting to 127.0.0.1:19132 Geyser (Another Geyser server.), version 26.70  (as 1.21.70)
-Server requested disconnect: You are not whitelisted on this server!
-[1.21.70 +1077ms] KICK {"reason":"unknown","hide_disconnect_reason":false,"message":"You are not whitelisted on this server!","filtered_message":""}
-[1.21.70 +1077ms] CLOSE
-[1.21.70 +1077ms] packets {"network_settings":1,"server_to_client_handshake":1,"play_status":1,"resource_packs_info":1,"disconnect":1}
-[1.21.70 +1078ms] errors 0
+[1.21.70 +6424ms] SPAWN
+[1.21.70 +45000ms] packets {"network_settings":1,"server_to_client_handshake":1,"play_status":2,"resource_packs_info":1,"jigsaw_structure_data":1,"start_game":1,"sync_entity_property":12,"item_registry":1,"level_chunk":474,"biome_definition_list":1,"available_entity_identifiers":1,"camera_presets":1,"creative_content":1,"set_commands_enabled":1,"update_attributes":431,"game_rules_changed":5,"set_time":3,"crafting_data":3,"set_entity_data":446,"chunk_radius_update":2,"set_difficulty":1,"update_adventure_settings":2,"update_abilities":2,"player_hotbar":1,"trim_data":1,"respawn":1,"move_player":2,"set_entity_motion":7040,"network_chunk_publisher_update":1,"set_spawn_position":2,"level_event":4,"inventory_slot":10,"inventory_content":8,"text":1,"unlocked_recipes":1,"available_commands":1,"player_list":2,"update_block":3090,"add_entity":153,"move_entity_delta":41848,"update_subchunk_blocks":2922,"level_sound_event":7,"move_entity":498,"add_item_entity":37,"remove_entity":37,"entity_event":16,"mob_equipment":15}
+[1.21.70 +45001ms] errors 0
