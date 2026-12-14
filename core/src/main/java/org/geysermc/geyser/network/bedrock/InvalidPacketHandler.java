@@ -52,7 +52,7 @@ public class InvalidPacketHandler extends ChannelInboundHandlerAdapter {
         if (!(rootCause instanceof IllegalPacketException)) {
             // Kick users that cause exceptions
             logger.error("Exception caught in session of " + session.bedrockUsername(), cause);
-            session.disconnect("An internal error occurred!");
+            session.disconnect("RupGeyser: внутренняя ошибка: " + rootCause);
             session.forciblyCloseUpstream();
             return;
         }

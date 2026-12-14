@@ -45,6 +45,32 @@ public class UpstreamSession {
     private boolean initialized = false;
     private Queue<BedrockPacket> postStartGamePackets = new ArrayDeque<>();
 
+    // RupGeyser diag: последние отправленные клиенту пакеты, чтобы видеть, на каком шаге он вылетел
+    private final ArrayDeque<String> sentTrace = new ArrayDeque<>();
+    private final long createdAt = System.currentTimeMillis();
+    private int sentTraceCount;
+
+    private void record(BedrockPacket packet) {
+        synchronized (sentTrace) {
+            sentTraceCount++;
+            if (sentTrace.size() >= 60) {
+                sentTrace.removeFirst();
+            }
+            sentTrace.addLast("#" + sentTraceCount + " +" + (System.currentTimeMillis() - createdAt) + "мс "
+                + packet.getClass().getSimpleName());
+        }
+    }
+
+    public String traceDump() {
+        synchronized (sentTrace) {
+            return String.join("\n", sentTrace);
+        }
+    }
+
+    public long ageMillis() {
+        return System.currentTimeMillis() - createdAt;
+    }
+
     private final java.util.Set<Class<?>> unsupportedPackets = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
@@ -66,12 +92,14 @@ public class UpstreamSession {
 
     public void sendPacket(@NonNull BedrockPacket packet) {
         if (!isClosed() && isSupported(packet)) {
+            record(packet);
             session.sendPacket(packet);
         }
     }
 
     public void sendPacketImmediately(@NonNull BedrockPacket packet) {
         if (!isClosed() && isSupported(packet)) {
+            record(packet);
             session.sendPacketImmediately(packet);
         }
     }
@@ -95,6 +123,7 @@ public class UpstreamSession {
         BedrockPacket packet;
         while ((packet = postStartGamePackets.poll()) != null) {
             if (isSupported(packet)) {
+                record(packet);
                 session.sendPacket(packet);
             }
         }

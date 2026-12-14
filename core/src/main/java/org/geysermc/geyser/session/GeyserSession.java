@@ -904,6 +904,23 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
      * Send all necessary packets to load Bedrock into the server
      */
     public void connect() {
+        try {
+            geyser.getLogger().info("[RupGeyser diag] " + bedrockUsername() + ": вход, протокол " + protocolVersion()
+                + " (" + (GameProtocol.getBedrockCodec(protocolVersion()) != null
+                    ? GameProtocol.getBedrockCodec(protocolVersion()).getMinecraftVersion() : "?") + ")");
+            connectInternal();
+        } catch (Throwable t) {
+            geyser.getLogger().error("[RupGeyser diag] ОШИБКА при входе " + bedrockUsername() + " (протокол " + protocolVersion() + "):", t);
+            geyser.getLogger().error("[RupGeyser diag] последние отправленные пакеты:\n" + upstream.traceDump());
+            Throwable root = t;
+            while (root.getCause() != null) {
+                root = root.getCause();
+            }
+            disconnect("RupGeyser: ошибка входа (протокол " + protocolVersion() + "): " + root);
+        }
+    }
+
+    private void connectInternal() {
         int minY = BedrockDimension.OVERWORLD.minY();
         int maxY = BedrockDimension.OVERWORLD.maxY();
 
@@ -971,12 +988,16 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
             // 1.21.70-1.21.73: старый формат списка биомов (NBT)
             biomeDefinitionListPacket.setDefinitions(Registries.BIOMES_NBT.get());
         } else {
-            biomeDefinitionListPacket.setBiomes(Registries.BIOMES.get());
+            // Клиенты старше 26.70 получают прежние данные (до добавления биомов/сущностей 26.70)
+            biomeDefinitionListPacket.setBiomes(this.protocolVersion() < org.cloudburstmc.protocol.bedrock.codec.v2259.Bedrock_v2259.CODEC.getProtocolVersion()
+                ? Registries.BIOMES_LEGACY.get() : Registries.BIOMES.get());
         }
         upstream.sendPacket(biomeDefinitionListPacket);
 
         AvailableEntityIdentifiersPacket entityPacket = new AvailableEntityIdentifiersPacket();
-        entityPacket.setIdentifiers(org.geysermc.geyser.util.InventoryEntityHolder.withIdentifier(Registries.BEDROCK_ENTITY_IDENTIFIERS.get()));
+        entityPacket.setIdentifiers(org.geysermc.geyser.util.InventoryEntityHolder.withIdentifier(
+            this.protocolVersion() < org.cloudburstmc.protocol.bedrock.codec.v2259.Bedrock_v2259.CODEC.getProtocolVersion()
+                ? Registries.BEDROCK_ENTITY_IDENTIFIERS_LEGACY.get() : Registries.BEDROCK_ENTITY_IDENTIFIERS.get()));
         upstream.sendPacket(entityPacket);
 
         CameraPresetsPacket cameraPresetsPacket = new CameraPresetsPacket();
@@ -1253,6 +1274,11 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
 
     public void disconnect(Component reason) {
         if (!closed) {
+            if (!spawned || upstream.ageMillis() < 120_000L) {
+                geyser.getLogger().warning("[RupGeyser diag] " + bedrockUsername() + " отключён (протокол " + protocolVersion()
+                    + ", через " + upstream.ageMillis() + "мс, spawned=" + spawned + "): " + MessageTranslator.convertMessage(reason)
+                    + "\nПоследние пакеты, отправленные клиенту:\n" + upstream.traceDump());
+            }
             loggedIn = false;
 
             SessionDisconnectEvent disconnectEvent = new SessionDisconnectEventImpl(this, reason);

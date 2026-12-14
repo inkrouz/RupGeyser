@@ -116,6 +116,8 @@ public final class Registries {
     /**
      * A registry holding biome data for all known biomes.
      */
+    public static final SimpleDeferredRegistry<BiomeDefinitions> BIOMES_LEGACY = SimpleDeferredRegistry.create("bedrock/stripped_biome_definitions.legacy.json", RegistryLoaders.BIOME_LOADER);
+    public static final SimpleDeferredRegistry<NbtMap> BEDROCK_ENTITY_IDENTIFIERS_LEGACY = SimpleDeferredRegistry.create("bedrock/entity_identifiers.legacy.dat", RegistryLoaders.NBT);
     public static final SimpleDeferredRegistry<BiomeDefinitions> BIOMES = SimpleDeferredRegistry.create("bedrock/stripped_biome_definitions.json", RegistryLoaders.BIOME_LOADER);
 
     /**
@@ -233,6 +235,8 @@ public final class Registries {
         BEDROCK_ENTITY_IDENTIFIERS.load();
         BIOMES_NBT.load();
         BIOMES.load();
+        BIOMES_LEGACY.load();
+        BEDROCK_ENTITY_IDENTIFIERS_LEGACY.load();
         BIOME_IDENTIFIERS.load();
         DECORATED_POT_ASSETS.load();
         BLOCK_ENTITIES.load();
