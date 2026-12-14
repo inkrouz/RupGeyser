@@ -29,7 +29,7 @@ jobs:
           URL=$(curl -s https://fill.papermc.io/v3/projects/paper/versions/26.3/builds/latest | jq -r '.downloads."server:default".url')
           cd run; curl -sL "$URL" -o paper.jar
           echo eula=true > eula.txt
-          printf 'online-mode=false\nenforce-secure-profile=false\ndifficulty=normal\n' > server.properties
+          printf 'online-mode=false\nenforce-secure-profile=false\ndifficulty=normal\nwhite-list=false\nenforce-whitelist=false\n' > server.properties
           start() { mkfifo in 2>/dev/null || true; (tail -f in | java -Xmx3G -jar paper.jar nogui > server.log 2>&1) & for i in $(seq 1 120); do grep -q 'Done (' server.log 2>/dev/null && return 0; sleep 3; done; return 1; }
           stop() { echo stop > in; sleep 25; pkill -f paper.jar || true; }
           start; stop
