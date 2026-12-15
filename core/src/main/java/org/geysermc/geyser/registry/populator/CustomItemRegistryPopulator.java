@@ -87,6 +87,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
 
 public class CustomItemRegistryPopulator {
     // In behaviour packs and Java components this is set to a text value, such as "eat" or "drink"; over Bedrock network it's sent as an int.
@@ -105,6 +107,13 @@ public class CustomItemRegistryPopulator {
     );
     // default to high use duration to slow down the player
     private static final float DEFAULT_ITEM_USE_DURATION = 1000.0F;
+
+    /**
+     * Bedrock identifiers of custom items that get their enchantment glint from the native
+     * minecraft:glint component. These must not get the empty "ench" tag, since Bedrock
+     * reserves an empty line for it in the held item popup.
+     */
+    public static final Set<String> NATIVE_GLINT = ConcurrentHashMap.newKeySet();
 
     private static final AttackRange DEFAULT_ATTACK_RANGE = new AttackRange(0.0F, 3.0F, 0.0F, 5.0F, 0.3F, 1.0F);
     private static final UseEffects DEFAULT_USE_EFFECTS = new UseEffects(false, true, 0.2F);
@@ -302,6 +311,9 @@ public class CustomItemRegistryPopulator {
 
         Boolean glint = context.components().get(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE);
         if (glint != null) {
+            if (glint) {
+                NATIVE_GLINT.add(context.definition().bedrockIdentifier().toString());
+            }
             itemProperties.putBoolean("foil", glint);
             componentBuilder.putCompound("minecraft:glint", NbtMap.builder()
                 .putBoolean("value", glint)

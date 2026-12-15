@@ -52,6 +52,7 @@ import org.geysermc.geyser.level.block.type.Block;
 import org.geysermc.geyser.registry.BlockRegistries;
 import org.geysermc.geyser.registry.java.BuiltInJavaRegistries;
 import org.geysermc.geyser.registry.type.CustomSkull;
+import org.geysermc.geyser.registry.populator.CustomItemRegistryPopulator;
 import org.geysermc.geyser.registry.type.ItemMapping;
 import org.geysermc.geyser.session.GeyserSession;
 import org.geysermc.geyser.skin.SkinManager;
@@ -235,7 +236,8 @@ public final class ItemTranslator {
         }
 
         // Add enchantment override. We can't remove it - enchantments would stop showing - but we can add it.
-        if (components.getOrDefault(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false) && !GLINT_PRESENT.contains(javaItem)) {
+        if (components.getOrDefault(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false) && !GLINT_PRESENT.contains(javaItem)
+                && !hasNativeGlint(session, count, components, bedrockItem)) {
             NbtMapBuilder nbtMapBuilder = nbtBuilder.getOrCreateNbt();
             nbtMapBuilder.putIfAbsent("ench", NbtList.EMPTY);
         }
@@ -691,6 +693,15 @@ public final class ItemTranslator {
     /**
      * Translates the custom model data of an item
      */
+    /**
+     * True if the stack maps to a custom item definition that already has the native Bedrock glint component.
+     * Such items must not get the empty "ench" tag (it adds an empty line to the held item popup).
+     */
+    private static boolean hasNativeGlint(GeyserSession session, int count, DataComponents components, ItemMapping mapping) {
+        ItemDefinition definition = CustomItemTranslator.getCustomItem(session, count, components, mapping);
+        return definition != null && CustomItemRegistryPopulator.NATIVE_GLINT.contains(definition.getIdentifier());
+    }
+
     public static void translateCustomItem(GeyserSession session, int stackSize, DataComponents components, ItemData.Builder builder, ItemMapping mapping) {
         ItemDefinition definition = CustomItemTranslator.getCustomItem(session, stackSize, components, mapping);
         if (definition != null) {
