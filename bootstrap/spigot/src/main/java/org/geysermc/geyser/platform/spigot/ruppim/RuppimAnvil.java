@@ -25,6 +25,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.geysermc.cumulus.form.CustomForm;
+import org.geysermc.geyser.GeyserImpl;
 import org.geysermc.geyser.util.InventoryEntityHolder;
 
 import java.util.ArrayList;
@@ -37,8 +39,8 @@ public final class RuppimAnvil implements Listener {
     private static final int FIRST = 10, SECOND = 12, RESULT = 15, HELP = 4;
     private final JavaPlugin plugin;
     private final Set<Menu> menus = Collections.newSetFromMap(new IdentityHashMap<>());
-    /** Игроки, которым на ближайшее открытие разрешена ванильная наковальня (переименование). */
-    private final Set<UUID> vanilla = new java.util.HashSet<>();
+    /** Предметы игрока, пока открыта форма переименования: {первый слот, второй слот}. */
+    private final java.util.Map<UUID, ItemStack[]> renaming = new java.util.HashMap<>();
 
     public RuppimAnvil(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -51,13 +53,8 @@ public final class RuppimAnvil implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND
                 || event.useInteractedBlock() == Event.Result.DENY || block == null) return;
         if (block.getType() != Material.ANVIL && block.getType() != Material.CHIPPED_ANVIL && block.getType() != Material.DAMAGED_ANVIL) return;
-        if (player.isSneaking()) {
-            // Shift + ПКМ с предметом в руке - обычная постановка блока, как в ванили.
-            if (!player.getInventory().getItemInMainHand().isEmpty() || !player.getInventory().getItemInOffHand().isEmpty()) return;
-            // Shift + ПКМ пустой рукой - ванильная наковальня, чтобы можно было переименовать предмет.
-            allowVanilla(player);
-            return;
-        }
+        // Shift + ПКМ с предметом в руке - обычная постановка блока, как в ванили. Ванильное окно наковальни больше не открывается нигде.
+        if (player.isSneaking() && (!player.getInventory().getItemInMainHand().isEmpty() || !player.getInventory().getItemInOffHand().isEmpty())) return;
         event.setCancelled(true);
         open(player);
     }
@@ -66,38 +63,83 @@ public final class RuppimAnvil implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVanillaAnvil(InventoryOpenEvent event) {
         if (event.getInventory().getType() != InventoryType.ANVIL || !(event.getPlayer() instanceof Player player)) return;
-        if (vanilla.remove(player.getUniqueId())) return; // разрешено явно: переименование
         event.setCancelled(true);
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline() && !(player.getOpenInventory().getTopInventory().getHolder() instanceof Menu)) open(player);
         });
     }
 
-    private void allowVanilla(Player player) {
+    /** Кнопка «Переименовать»: форма с полем ввода и кнопкой «Отправить», после неё предметы возвращаются в наковальню. */
+    private void openRename(Player player, Menu menu) {
+        ItemStack first = menu.inventory.getItem(FIRST);
+        if (first == null || first.isEmpty()) {
+            player.sendMessage("Положите предмет в первую ячейку, чтобы переименовать его.");
+            return;
+        }
         UUID id = player.getUniqueId();
-        vanilla.add(id);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> vanilla.remove(id), 5L); // если окно так и не открылось
+        if (!GeyserImpl.getInstance().isBedrockPlayer(id)) {
+            player.sendMessage("Переименование доступно игрокам Bedrock.");
+            return;
+        }
+        // Предметы временно уходят в память, чтобы закрытие окна не вернуло их в инвентарь
+        renaming.put(id, new ItemStack[]{first, menu.inventory.getItem(SECOND)});
+        menu.inventory.setItem(FIRST, null);
+        menu.inventory.setItem(SECOND, null);
+        String current = first.hasItemMeta() && first.getItemMeta().hasDisplayName() ? first.getItemMeta().getDisplayName() : "";
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) {
+                restore(player, false, null);
+                return;
+            }
+            player.closeInventory();
+            boolean sent = GeyserImpl.getInstance().sendForm(id, CustomForm.builder()
+                    .title("Переименование")
+                    .input("Новое название (пусто - убрать название)", "Название", current)
+                    .validResultHandler(response -> {
+                        String input = response.asInput(0);
+                        String name = input == null ? "" : input.strip();
+                        Bukkit.getScheduler().runTask(plugin, () -> restore(player, true, name));
+                    })
+                    .closedOrInvalidResultHandler(() -> Bukkit.getScheduler().runTask(plugin, () -> restore(player, true, null))));
+            if (!sent) restore(player, true, null);
+        });
     }
 
-    /** Кнопка «Переименовать»: возвращает предметы игроку и открывает ванильную наковальню без блока. */
-    private void openRename(Player player, Menu menu) {
-        close(menu, player);
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!player.isOnline()) return;
-            player.closeInventory();
-            allowVanilla(player);
-            player.openAnvil(player.getLocation(), true);
-        });
+    /** Возвращает предметы из формы переименования обратно в наковальню (с новым названием, если оно задано). */
+    private void restore(Player player, boolean reopen, String name) {
+        ItemStack[] items = renaming.remove(player.getUniqueId());
+        if (items == null) return;
+        if (name != null && items[0] != null) {
+            items[0].editMeta(meta -> meta.setDisplayName(name.isEmpty() ? null : name));
+        }
+        if (!reopen || !player.isOnline()) {
+            give(player, items[0]);
+            give(player, items[1]);
+            return;
+        }
+        Menu menu = open(player, false);
+        if (menu == null) {
+            give(player, items[0]);
+            give(player, items[1]);
+            return;
+        }
+        menu.inventory.setItem(FIRST, items[0]);
+        menu.inventory.setItem(SECOND, items[1]);
+        menu.refresh();
     }
 
     private void open(Player player) {
         open(player, false);
     }
 
-    private void open(Player player, boolean potions) {
+    private Menu open(Player player, boolean potions) {
         Menu menu = new Menu(player.getUniqueId(), potions);
         menus.add(menu);
-        if (player.openInventory(menu.inventory) == null) menus.remove(menu);
+        if (player.openInventory(menu.inventory) == null) {
+            menus.remove(menu);
+            return null;
+        }
+        return menu;
     }
 
     public boolean command(CommandSender sender, Command command, String label, String[] args) {
@@ -149,14 +191,6 @@ public final class RuppimAnvil implements Listener {
             // кладём ровно в тот слот, по которому нажали (не в первый пустой)
             event.setCancelled(true);
             if (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.RIGHT) {
-                // Предмет с курсора, который не складывается с занятым слотом, уходит в первый свободный слот, а не меняется местами
-                ItemStack held = player.getItemOnCursor();
-                ItemStack here = menu.inventory.getItem(slot);
-                int other = slot == FIRST ? SECOND : FIRST;
-                ItemStack there = menu.inventory.getItem(other);
-                if (held != null && !held.isEmpty() && here != null && !here.isEmpty() && !held.isSimilar(here) && (there == null || there.isEmpty())) {
-                    slot = other;
-                }
                 place(player, menu, slot, event.getClick() == ClickType.RIGHT);
                 menu.refresh();
             }
@@ -247,6 +281,11 @@ public final class RuppimAnvil implements Listener {
     }
 
     @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        restore(event.getPlayer(), false, null); // вышел с открытой формой переименования - предметы в инвентарь
+    }
+
+    @EventHandler
     public void onClose(InventoryCloseEvent event) {
         if (event.getPlayer() instanceof Player player && event.getInventory().getHolder() instanceof Menu menu
                 && menu.owner.equals(player.getUniqueId())) close(menu, player);
@@ -266,6 +305,10 @@ public final class RuppimAnvil implements Listener {
     }
 
     public void shutdown() {
+        for (UUID id : new ArrayList<>(renaming.keySet())) {
+            Player player = Bukkit.getPlayer(id);
+            if (player != null) restore(player, false, null);
+        }
         for (Menu menu : new ArrayList<>(menus)) {
             Player player = Bukkit.getPlayer(menu.owner);
             if (player != null) {
@@ -314,7 +357,7 @@ public final class RuppimAnvil implements Listener {
             for (int i = 0; i < inventory.getSize(); i++) {
                 if (i != FIRST && i != SECOND) inventory.setItem(i, pane());
             }
-            inventory.setItem(HELP, icon(Material.NAME_TAG, potions ? "Положите по зелью в обе пустые ячейки" : "Положите предмет и книгу, материал или такой же предмет (нажмите здесь, чтобы переименовать)"));
+            inventory.setItem(HELP, icon(Material.NAME_TAG, potions ? "Положите по зелью в обе пустые ячейки" : "Положите предмет и книгу, материал или такой же предмет (нажмите на бирку, чтобы переименовать)"));
             inventory.setItem(11, icon(Material.ANVIL, "+"));
             inventory.setItem(13, icon(Material.ARROW, "Результат →"));
             inventory.setItem(RESULT, icon(Material.BARRIER, "Нет результата"));
