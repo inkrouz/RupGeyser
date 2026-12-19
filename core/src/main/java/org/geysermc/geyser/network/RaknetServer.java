@@ -174,7 +174,7 @@ public final class RaknetServer {
 
         this.geyser.getLogger().debug("Setting MTU to " + this.geyser.config().advanced().bedrock().mtu());
 
-        int rakPacketLimit = positivePropOrDefault("Geyser.RakPacketLimit", DEFAULT_PACKET_LIMIT * 10) // RupGeyser: no false "rate limited" kicks on bursts/lag spikes;
+        int rakPacketLimit = positivePropOrDefault("Geyser.RakPacketLimit", DEFAULT_PACKET_LIMIT * 10); // RupGeyser: no false "rate limited" kicks on bursts/lag spikes
         this.geyser.getLogger().debug("Setting RakNet packet limit to " + rakPacketLimit);
 
         int rakGlobalPacketLimit = positivePropOrDefault("Geyser.RakGlobalPacketLimit", DEFAULT_GLOBAL_PACKET_LIMIT * 10);
@@ -183,7 +183,7 @@ public final class RaknetServer {
         boolean rakSendCookie = Boolean.parseBoolean(System.getProperty("Geyser.RakSendCookie", "true"));
         this.geyser.getLogger().debug("Setting RakNet send cookie to " + rakSendCookie);
 
-        int maxConnectionsPerAddress =  positivePropOrDefault("Geyser.MaxConnectionsPerAddress", 100) // RupGeyser: many players behind one NAT;
+        int maxConnectionsPerAddress =  positivePropOrDefault("Geyser.MaxConnectionsPerAddress", 100); // RupGeyser: many players behind one NAT
         this.geyser.getLogger().debug("Setting max connections per address to " + maxConnectionsPerAddress);
 
         boolean rakRateLimitingDisabled = Boolean.parseBoolean(System.getProperty(
