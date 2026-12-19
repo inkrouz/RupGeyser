@@ -100,7 +100,7 @@ public class UpstreamPacketHandler extends LoggingPacketHandler {
         super(geyser, session);
 
         ZlibCompression compression = new ZlibCompression(Zlib.RAW);
-        compression.setLevel(this.geyser.config().advanced().bedrock().compressionLevel());
+        compression.setLevel(Math.min(this.geyser.config().advanced().bedrock().compressionLevel(), 1)); // RupGeyser: minimal compression = minimal CPU latency
         this.compressionStrategy = new SimpleCompressionStrategy(compression);
     }
 
