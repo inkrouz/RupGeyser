@@ -4,4 +4,4 @@
 57:* What went wrong:
 60:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/RaknetServer.java:177: error: ';' expected
 63:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/RaknetServer.java:186: error: ';' expected
-72:BUILD FAILED in 10s
+72:BUILD FAILED in 7s

@@ -18,8 +18,8 @@ Type-safe project accessors is an incubating feature.
 > Configure project :spigot
 Excluding com.viaversion:viaversion from spigot
 
-> Task :core:generateEffectiveLombokConfig UP-TO-DATE
 > Task :common:generateEffectiveLombokConfig UP-TO-DATE
+> Task :core:generateEffectiveLombokConfig UP-TO-DATE
 > Task :ap:compileJava UP-TO-DATE
 > Task :ap:processResources UP-TO-DATE
 > Task :ap:classes UP-TO-DATE
@@ -31,14 +31,14 @@ Excluding com.viaversion:viaversion from spigot
 > Task :spigot:processResources UP-TO-DATE
 > Task :common:processResources NO-SOURCE
 > Task :common:classes UP-TO-DATE
-> Task :standalone:generateEffectiveLombokConfig UP-TO-DATE
 > Task :common:jar UP-TO-DATE
+> Task :standalone:generateEffectiveLombokConfig UP-TO-DATE
 > Task :standalone:processResources UP-TO-DATE
 > Task :api:compileJava UP-TO-DATE
 > Task :api:processResources NO-SOURCE
 > Task :api:classes UP-TO-DATE
-> Task :api:jar UP-TO-DATE
 > Task :core:generateGitProperties UP-TO-DATE
+> Task :api:jar UP-TO-DATE
 
 > Task :core:compileJava FAILED
 /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/RaknetServer.java:177: error: ';' expected
@@ -48,7 +48,7 @@ Excluding com.viaversion:viaversion from spigot
         int maxConnectionsPerAddress =  positivePropOrDefault("Geyser.MaxConnectionsPerAddress", 100) // RupGeyser: many players behind one NAT;
                                                                                                      ^
 2 errors
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797651654039.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797651760528.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/build/reports/problems/problems-report.html
 
@@ -69,5 +69,5 @@ Execution failed for task ':core:compileJava'.
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
-BUILD FAILED in 10s
+BUILD FAILED in 7s
 26 actionable tasks: 1 executed, 25 up-to-date
