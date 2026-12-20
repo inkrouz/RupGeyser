@@ -68,7 +68,7 @@ public final class GeyserSpigotTcpShare {
                 }
             }
             if (connection == null) {
-                logger.debug("TCP share: ServerConnection not found");
+                logger.warning("[TcpShare] NetherNet signaling cannot share the Java TCP port: ServerConnection not found on this server build");
                 return false;
             }
 
@@ -82,7 +82,7 @@ public final class GeyserSpigotTcpShare {
                 break;
             }
             if (listening == null) {
-                logger.debug("TCP share: listening channels not found");
+                logger.warning("[TcpShare] NetherNet signaling cannot share the Java TCP port: listening channels not found on this server build");
                 return false;
             }
 
@@ -105,6 +105,7 @@ public final class GeyserSpigotTcpShare {
                 });
             }
             if (javaPort == -1) {
+                logger.warning("[TcpShare] no listening server socket found on this server build, NetherNet signaling cannot share the Java TCP port");
                 uninstall();
                 return false;
             }
@@ -112,7 +113,7 @@ public final class GeyserSpigotTcpShare {
             logger.info("Java TCP port " + javaPort + " can also take NetherNet signaling (internal port " + internal + ")");
             return true;
         } catch (Throwable t) {
-            logger.debug("TCP share could not be installed: " + t);
+            logger.warning("[TcpShare] could not be installed: " + t);
             uninstall();
             return false;
         }
@@ -126,6 +127,7 @@ public final class GeyserSpigotTcpShare {
 
     @ChannelHandler.Sharable
     private static final class Acceptor extends ChannelInboundHandlerAdapter {
+        private static final java.util.concurrent.atomic.AtomicInteger SEEN = new java.util.concurrent.atomic.AtomicInteger();
         private final InetSocketAddress backend;
 
         Acceptor(InetSocketAddress backend) {
@@ -135,6 +137,9 @@ public final class GeyserSpigotTcpShare {
         @Override
         public void channelRead(ChannelHandlerContext ctx, Object msg) {
             if (msg instanceof Channel child) {
+                if (SEEN.incrementAndGet() <= 5) {
+                    org.geysermc.geyser.GeyserImpl.getInstance().getLogger().info("[TcpShare] hooked a new TCP connection from " + child.remoteAddress());
+                }
                 child.pipeline().addLast(new ChannelInitializer<Channel>() {
                     @Override
                     protected void initChannel(Channel ch) {

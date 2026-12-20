@@ -97,6 +97,8 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
     }
 
     private boolean websocket;
+    private boolean logged;
+    private static final java.util.concurrent.atomic.AtomicInteger SEEN = new java.util.concurrent.atomic.AtomicInteger();
 
     private enum State { UNDECIDED, HEADER, PROXY, PASS }
 
@@ -145,6 +147,12 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
     private void decide(ChannelHandlerContext ctx) {
         int ri = cumulation.readerIndex();
         int n = cumulation.readableBytes();
+        if (!logged && SEEN.incrementAndGet() <= 40) {
+            logged = true;
+            StringBuilder hex = new StringBuilder();
+            for (int i = 0; i < Math.min(n, 8); i++) hex.append(String.format("%02x ", cumulation.getUnsignedByte(ri + i)));
+            log("TCP connection #" + SEEN.get() + " from " + ipString(ctx) + ", first bytes: " + hex.toString().trim());
+        }
         int b0 = cumulation.getUnsignedByte(ri);
 
         if (b0 == 0x16) { // TLS handshake record, or a Java packet of length 22 (then the packet id is 0)
