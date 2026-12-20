@@ -181,11 +181,12 @@ public final class UdpPortMux {
     private volatile String lastStats = "";
 
     private void reportStats() {
-        String now = "in rak=" + rakIn + " ice=" + iceIn + ", out rak=" + rakOut + " ice=" + iceOut
-            + ", dropped unknown=" + droppedUnknown + " limit=" + droppedLimit + ", sessions=" + sessions.size();
-        if (!now.equals(lastStats)) {
-            lastStats = now;
-            info(now);
+        // RakNet pings from monitors would change the counters all the time: only ICE and drops are worth a line
+        String key = "ice=" + iceIn + "/" + iceOut + " dropped=" + droppedUnknown + "/" + droppedLimit;
+        if (!key.equals(lastStats)) {
+            lastStats = key;
+            info("in rak=" + rakIn + " ice=" + iceIn + ", out rak=" + rakOut + " ice=" + iceOut
+                + ", dropped unknown=" + droppedUnknown + " limit=" + droppedLimit + ", sessions=" + sessions.size());
         }
     }
 
