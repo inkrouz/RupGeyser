@@ -142,11 +142,12 @@ public interface GeyserConfig {
 
         void mode(Mode mode);
 
-        /**
-         * The TCP port built-in signaling binds on, set by {@code -DgeyserSignalingPort} when a host routes it separately.
-         * Falls back to the Bedrock port on startup when the property is not set
-         */
-        @Field
+        @Comment("""
+            The TCP port built-in signaling binds on. When set to 0, Geyser uses the "port" value of the "bedrock" section.
+            Players of the newest Bedrock versions enter this port, while game traffic stays on the UDP port.
+            -DgeyserSignalingPort (or the GEYSER_SIGNALING_PORT environment variable) takes priority over this value.""")
+        @DefaultNumeric(0)
+        @NumericRange(from = 0, to = 65535)
         int port();
 
         void port(int port);

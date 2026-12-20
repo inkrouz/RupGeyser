@@ -476,7 +476,10 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
             logger.info("Broadcast port set from system property: " + broadcastPort);
         }
         config.bedrock().raknetPort(portProperty("geyserRaknetPort", "RakNet", logger));
-        config.bedrock().signaling().port(portProperty("geyserSignalingPort", "Built-in signaling", logger));
+        int signalingPortOverride = portProperty("geyserSignalingPort", "Built-in signaling", logger);
+        if (signalingPortOverride != 0) {
+            config.bedrock().signaling().port(signalingPortOverride);
+        }
 
         // These are 0 only if no system property or manual config value was set
         if (config.advanced().bedrock().broadcastPort() == 0) {
