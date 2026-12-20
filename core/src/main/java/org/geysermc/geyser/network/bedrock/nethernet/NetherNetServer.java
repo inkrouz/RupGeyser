@@ -304,7 +304,9 @@ public final class NetherNetServer implements EventRegistrar {
             // The channel binds HTTP signaling over TCP to the signaling port, and by default pins ICE to its UDP side.
             // When the WebRTC port is another port, ICE goes there instead.
             boolean shared = geyser.udpMux() != null;
-            boolean separateIcePort = shared || webrtcPort != signalingPort;
+            // With the TCP port shared with Java, signaling listens on a loopback port: ICE must not follow it there,
+            // it needs the real address and the public UDP port
+            boolean separateIcePort = shared || sharedTcp() || webrtcPort != signalingPort;
             this.signaling = signalingBuilder.setIceOnLocalPort(!separateIcePort).build();
 
             this.inbuiltEventLoopGroup = TransportHelper.TRANSPORT_TYPE.eventLoopGroupFactory()
