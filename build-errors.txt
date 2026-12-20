@@ -1,7 +1,5 @@
-43:> Task :core:compileJava FAILED
-44:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/RaknetServer.java:177: error: ';' expected
-47:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/RaknetServer.java:186: error: ';' expected
-57:* What went wrong:
-60:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/RaknetServer.java:177: error: ';' expected
-63:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/RaknetServer.java:186: error: ';' expected
-72:BUILD FAILED in 7s
+42:> Task :core:compileJava FAILED
+47:* What went wrong:
+49:> Could not resolve all files for configuration ':core:compileClasspath'.
+50:   > Could not find text-serializer-nbt-0.2.1.jar (org.geysermc.mcprotocollib:text-serializer-nbt:0.2.1).
+60:BUILD FAILED in 10s
