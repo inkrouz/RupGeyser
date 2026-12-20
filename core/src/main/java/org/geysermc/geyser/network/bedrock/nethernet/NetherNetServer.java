@@ -181,9 +181,10 @@ public final class NetherNetServer implements EventRegistrar {
             inbuilt = false;
             String reason = "Built-in signaling cannot use port " + signalingPort + " because the Java server already uses it. ";
             if (!provider) {
-                provider = true;
-                logger().warning(reason + "Bedrock players can still find this server through the external signaling service at "
-                    + config.nxs().endpoint() + " instead.");
+                // No silent fallback to the external service: only RakNet (UDP) keeps working
+                logger().error(reason + "NetherNet will not start, and no external signaling service is used. "
+                    + "Free a TCP port and set it with -DgeyserSignalingPort, or use \"transport: raknet\". RakNet is not affected.");
+                return;
             } else {
                 logger().warning(reason + "Only the external signaling service will be used.");
             }
