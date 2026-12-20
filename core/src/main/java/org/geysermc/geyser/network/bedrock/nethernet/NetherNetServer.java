@@ -276,6 +276,7 @@ public final class NetherNetServer implements EventRegistrar {
                             ? TokenTrust.MINECRAFT_AUTH : TokenTrust.ANY)
                     .setMotdProvider((host, remoteAddress, client) -> {
                         // host is the HTTP Host header the client sent, which may be absent
+                        logSignalingContact(remoteAddress, host);
                         BedrockPong pong = pingResponder.onQuery(GUID, remoteAddress, host);
 
                         return new PongData.Builder()
@@ -332,10 +333,35 @@ public final class NetherNetServer implements EventRegistrar {
             logger().info("Built-in signaling started on " + scheme + listener.address() + ":" + signalingPort
                 + (sharedTcp() ? " (TCP port shared with the Java server)" : "")
                 + (separateIcePort ? ", with NetherNet on UDP port " + webrtcPort : ""));
+            logger().info("NetherNet needs these ports open on the host and provider firewall: TCP " + signalingPort
+                + " (signaling), UDP " + webrtcPort + " (game traffic). Contacts from clients are logged below as they arrive.");
         } catch (Throwable e) {
             // Throwable: the WebRTC natives are not available on every platform
             closeInbuiltResources();
             logger().error("Built-in signaling could not start", e);
+            logger().warning("Check that TCP " + signalingPort + " and UDP " + webrtcPort + " are free and open in the firewall, e.g. "
+                + "sudo ufw allow " + signalingPort + "/tcp && sudo ufw allow " + webrtcPort + "/udp");
+        }
+    }
+
+    private final java.util.concurrent.ConcurrentHashMap<String, Long> signalingContacts = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Says in the console that a client reached TCP signaling, before anyone has joined: if it never shows,
+     * the TCP port is not reachable. Once a minute per address, so server list pings do not flood the console.
+     */
+    private void logSignalingContact(InetSocketAddress remote, String host) {
+        if (remote == null || remote.getAddress() == null) {
+            return;
+        }
+        String ip = remote.getAddress().getHostAddress();
+        long now = System.currentTimeMillis();
+        if (signalingContacts.size() > 1024) {
+            signalingContacts.values().removeIf(time -> now - time > 60_000L);
+        }
+        Long last = signalingContacts.put(ip, now);
+        if (last == null || now - last > 60_000L) {
+            logger().info("NetherNet signaling: contact from " + ip + (host == null ? "" : " (Host: " + host + ")"));
         }
     }
 
