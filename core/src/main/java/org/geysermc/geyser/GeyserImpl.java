@@ -651,6 +651,11 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
     private static int portProperty(String property, String description, GeyserLogger logger) {
         String value = System.getProperty(property, "");
         if (value.isEmpty()) {
+            // Hosts that cannot set JVM flags can use an environment variable, e.g. GEYSER_SIGNALING_PORT
+            String env = System.getenv(property.replaceAll("([a-z])([A-Z])", "$1_$2").toUpperCase(java.util.Locale.ROOT));
+            value = env == null ? "" : env.trim();
+        }
+        if (value.isEmpty()) {
             return 0;
         }
         try {
