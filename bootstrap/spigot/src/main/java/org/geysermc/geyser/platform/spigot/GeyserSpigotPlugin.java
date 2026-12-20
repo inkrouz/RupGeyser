@@ -84,6 +84,7 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
     private CommandRegistry commandRegistry;
     private GeyserPluginConfig geyserConfig;
     private GeyserSpigotInjector geyserInjector;
+    private GeyserSpigotTcpShare tcpShare;
     private final GeyserSpigotLogger geyserLogger = GeyserPaperLogger.supported() ?
             new GeyserPaperLogger(this, getLogger()) : new GeyserSpigotLogger(getLogger());
     private IGeyserPingPassthrough geyserSpigotPingPassthrough;
@@ -234,6 +235,15 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
             if (geyserConfig == null) {
                 Bukkit.getPluginManager().disablePlugin(this);
                 return;
+            }
+        }
+
+        // NetherNet signaling on the Java server's own TCP port: needs to be in place before Geyser starts
+        if (tcpShare == null && !"false".equalsIgnoreCase(System.getProperty("geyserSharedTcp"))
+            && (geyserConfig.bedrock().transport().nethernet() || !System.getProperty("geyserTransport", "").isEmpty())) {
+            GeyserSpigotTcpShare share = new GeyserSpigotTcpShare();
+            if (share.install(geyserLogger)) {
+                tcpShare = share;
             }
         }
 
@@ -453,6 +463,10 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
         }
         if (geyserInjector != null) {
             geyserInjector.shutdown();
+        }
+        if (tcpShare != null) {
+            tcpShare.uninstall();
+            tcpShare = null;
         }
     }
 

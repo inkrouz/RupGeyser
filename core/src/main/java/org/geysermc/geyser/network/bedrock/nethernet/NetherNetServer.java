@@ -57,6 +57,7 @@ import org.geysermc.geyser.api.network.BedrockListener;
 import org.geysermc.geyser.configuration.GeyserConfig;
 import org.geysermc.geyser.event.type.SessionDisconnectEventImpl;
 import org.geysermc.geyser.network.BedrockPingHandler;
+import org.geysermc.geyser.network.bedrock.SharedTcpPort;
 import org.geysermc.geyser.network.bedrock.UdpPortMux;
 import org.geysermc.geyser.network.bedrock.nethernet.signaling.provider.GameOutcomeReporter;
 import org.geysermc.geyser.network.bedrock.nethernet.signaling.provider.GeyserStatusCollector;
@@ -73,6 +74,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -146,6 +148,15 @@ public final class NetherNetServer implements EventRegistrar {
         this.pingResponder = new BedrockPingHandler(geyser);
     }
 
+    /**
+     * Whether the signaling TCP port is the Java server's, shared through the platform's demultiplexer: the built-in
+     * signaling then only listens on loopback and gets HTTP(S) connections relayed to it.
+     */
+    private boolean sharedTcp() {
+        return SharedTcpPort.active() && signalingPort == SharedTcpPort.javaPort()
+            && !geyser.config().advanced().bedrock().useHaproxyProtocol();
+    }
+
     public void start() {
         GeyserConfig.SignalingConfig.Mode mode = config.mode();
         boolean inbuilt = mode.builtin();
@@ -165,7 +176,7 @@ public final class NetherNetServer implements EventRegistrar {
             return;
         }
 
-        if (inbuilt && signalingPort == geyser.config().java().port()) {
+        if (inbuilt && !sharedTcp() && signalingPort == geyser.config().java().port()) {
             // e.g. clone-remote-port: the Java server owns that TCP port
             inbuilt = false;
             String reason = "Built-in signaling cannot use port " + signalingPort + " because the Java server already uses it. ";
@@ -254,7 +265,7 @@ public final class NetherNetServer implements EventRegistrar {
         try {
             signalingBuilder
                     .setIdentity(identity)
-                    .setForwardedForProxies(TrustedProxies.parse(geyser.config().advanced().bedrock().signalingTrustedProxies()))
+                    .setForwardedForProxies(TrustedProxies.parse(trustedSignalingProxies()))
                     // The same HAProxy settings RakNet uses, applied to the TCP listener
                     .setProxyProtocol(geyser.config().advanced().bedrock().useHaproxyProtocol())
                     .setProxyProtocolProxies(TrustedProxies.parse(geyser.config().advanced().bedrock().haproxyProtocolWhitelistedIps()))
@@ -308,11 +319,15 @@ public final class NetherNetServer implements EventRegistrar {
                 b.option(NetherChannelOption.NETHER_SERVER_ICE_ADDRESS, new InetSocketAddress(shared ? UdpPortMux.ICE_HOST : listener.address(), webrtcPort));
             }
 
-            this.inbuiltChannel = b.bind(new InetSocketAddress(listener.address(), signalingPort)).sync().channel();
+            InetSocketAddress signalingBind = sharedTcp()
+                    ? new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), SharedTcpPort.internalPort())
+                    : new InetSocketAddress(listener.address(), signalingPort);
+            this.inbuiltChannel = b.bind(signalingBind).sync().channel();
 
             // With a certificate configured, plain HTTP is rejected
             String scheme = https.certificate().isBlank() ? "http://" : "https://";
             logger().info("Built-in signaling started on " + scheme + listener.address() + ":" + signalingPort
+                + (sharedTcp() ? " (TCP port shared with the Java server)" : "")
                 + (separateIcePort ? ", with NetherNet on UDP port " + webrtcPort : ""));
         } catch (Throwable e) {
             // Throwable: the WebRTC natives are not available on every platform
@@ -393,6 +408,15 @@ public final class NetherNetServer implements EventRegistrar {
             return List.of();
         }
         return List.of(bedrock.address());
+    }
+
+    /** The configured trusted proxies, plus the loopback relay when the TCP port is shared with the Java server. */
+    private List<String> trustedSignalingProxies() {
+        List<String> proxies = new ArrayList<>(geyser.config().advanced().bedrock().signalingTrustedProxies());
+        if (sharedTcp()) {
+            proxies.add("127.0.0.1");
+        }
+        return proxies;
     }
 
     private static List<String> addresses(Stream<String> entries) {

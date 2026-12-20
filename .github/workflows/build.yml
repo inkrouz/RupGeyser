@@ -53,6 +53,27 @@ jobs:
           git add -A
           git commit -q -m "build log ${{ github.sha }}" || true
           git push -q origin ci-logs
+      - name: Tests of the shared port (UDP relay, TCP demux)
+        continue-on-error: true
+        shell: bash
+        run: |
+          ./gradlew :core:test --tests '*UdpPortMuxTest' --tests '*TcpDemuxHandlerTest' --console=plain --info 2>&1 | tee mux-test.log
+          exit ${PIPESTATUS[0]}
+      - name: Publish shared port test log
+        if: always()
+        shell: bash
+        run: |
+          [ -f mux-test.log ] || exit 0
+          grep -n -E "PASSED|FAILED|SKIPPED|AssertionError|Exception|error:|BUILD" mux-test.log | tail -n 120 > /tmp/mux-summary.txt || true
+          git clone -q --branch ci-logs --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/muxlogs
+          cp /tmp/mux-summary.txt /tmp/muxlogs/mux-test-summary.txt
+          tail -n 200 mux-test.log > /tmp/muxlogs/mux-test-log.txt
+          cd /tmp/muxlogs
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -q -m "mux test log ${{ github.sha }}" || true
+          git push -q origin ci-logs
       - name: Test protocol filter
         run: ./gradlew :core:test --tests '*ProtocolFilterTest' --console=plain
       - name: Smoke test (load registries of every version)

@@ -85,12 +85,96 @@ public final class UdpPortMux {
             && icePort == b.raknetPort();
     }
 
+    // Flood protection. A session (relay socket) is only created for a packet that opens a handshake, so spoofed
+    // random packets cost nothing; per address, packets and new sessions are rate limited, and sessions are capped.
+    static final double PACKET_RATE = 6000;
+    static final double PACKET_BURST = 12000;
+    static final double SESSION_RATE = 2;
+    static final int SESSION_BURST = 20;
+    static final int MAX_SESSIONS_PER_IP = 64;
+    static final int MAX_SESSIONS = 8192;
+
+    private static final byte[] RAK_MAGIC = {0x00, (byte) 0xff, (byte) 0xff, 0x00, (byte) 0xfe, (byte) 0xfe, (byte) 0xfe,
+        (byte) 0xfe, (byte) 0xfd, (byte) 0xfd, (byte) 0xfd, (byte) 0xfd, 0x12, 0x34, 0x56, 0x78};
+
     private record Key(InetSocketAddress client, boolean ice) {}
+
+    private static final class IpState {
+        double packets = PACKET_BURST;
+        double newSessions = SESSION_BURST;
+        long last = System.nanoTime();
+        int sessions;
+
+        private void refill(long now) {
+            double dt = (now - last) / 1e9;
+            packets = Math.min(PACKET_BURST, packets + dt * PACKET_RATE);
+            newSessions = Math.min(SESSION_BURST, newSessions + dt * SESSION_RATE);
+            last = now;
+        }
+
+        synchronized boolean packet(long now) {
+            refill(now);
+            if (packets < 1) return false;
+            packets -= 1;
+            return true;
+        }
+
+        synchronized boolean openSession(long now) {
+            refill(now);
+            if (newSessions < 1 || sessions >= MAX_SESSIONS_PER_IP) return false;
+            newSessions -= 1;
+            sessions++;
+            return true;
+        }
+
+        synchronized void sessionClosed() {
+            if (sessions > 0) sessions--;
+        }
+
+        synchronized boolean idle(long now) {
+            return sessions == 0 && now - last > 120_000_000_000L;
+        }
+    }
 
     private static final class Session {
         volatile Channel channel;
         volatile Channel pub;
+        final IpState ip;
         volatile long lastUsed = System.nanoTime();
+
+        Session(IpState ip) {
+            this.ip = ip;
+        }
+    }
+
+    private static void debug(String message) {
+        try {
+            GeyserImpl geyser = GeyserImpl.getInstance();
+            if (geyser != null) geyser.getLogger().debug(message);
+        } catch (Throwable ignored) {
+            // no Geyser around (tests)
+        }
+    }
+
+    /** A handshake-opening RakNet packet: unconnected ping (0x01/0x02) or open connection request (0x05/0x07). */
+    static boolean opensRakNet(ByteBuf b) {
+        int ri = b.readerIndex();
+        int first = b.getUnsignedByte(ri);
+        int off;
+        if (first == 0x01 || first == 0x02) off = 9;
+        else if (first == 0x05 || first == 0x07) off = 1;
+        else return false;
+        if (b.readableBytes() < off + RAK_MAGIC.length) return false;
+        for (int i = 0; i < RAK_MAGIC.length; i++) {
+            if (b.getByte(ri + off + i) != RAK_MAGIC[i]) return false;
+        }
+        return true;
+    }
+
+    /** An ICE connectivity check that starts a WebRTC connection: a STUN binding request. */
+    static boolean opensIce(ByteBuf b) {
+        return b.readableBytes() >= 20 && b.getUnsignedShort(b.readerIndex()) == 0x0001
+            && b.getInt(b.readerIndex() + 4) == STUN_COOKIE;
     }
 
     private final int port;
@@ -99,6 +183,7 @@ public final class UdpPortMux {
     private final EventLoopGroup publicGroup = new NioEventLoopGroup(2, new DefaultThreadFactory("UdpMux-public", true));
     private final EventLoopGroup sessionGroup = new NioEventLoopGroup(2, new DefaultThreadFactory("UdpMux-session", true));
     private final Map<Key, Session> sessions = new ConcurrentHashMap<>();
+    private final Map<InetAddress, IpState> ipStates = new ConcurrentHashMap<>();
     private final List<Channel> publicChannels = new ArrayList<>();
     private final List<InetAddress> localAddresses = new ArrayList<>();
     private final Map<String, CompletableFuture<InetSocketAddress>> pendingStun = new ConcurrentHashMap<>();
@@ -239,21 +324,32 @@ public final class UdpPortMux {
         if (!buf.isReadable()) return;
         if (!pendingStun.isEmpty() && handleStunResponse(buf)) return;
 
+        InetAddress ipAddress = p.sender().getAddress();
+        long now = System.nanoTime();
+        IpState ip = ipStates.computeIfAbsent(ipAddress, k -> new IpState());
+        if (!ip.packet(now)) return; // flood from this address
+
         boolean ice = isIce(buf);
         Key key = new Key(p.sender(), ice);
         Session s = sessions.get(key);
         if (s == null) {
-            s = newSession(key, pub);
-            if (s == null) return;
+            // Only a packet that opens a handshake may create a relay socket
+            if (!(ice ? opensIce(buf) : opensRakNet(buf))) return;
+            if (sessions.size() >= MAX_SESSIONS || !ip.openSession(now)) return;
+            s = newSession(key, pub, ip);
+            if (s == null) {
+                ip.sessionClosed();
+                return;
+            }
             sessions.put(key, s);
         }
         s.pub = pub;
-        s.lastUsed = System.nanoTime();
+        s.lastUsed = now;
         s.channel.writeAndFlush(new DatagramPacket(buf.retain(), ice ? iceTarget : rakTarget));
     }
 
-    private Session newSession(Key key, Channel pub) {
-        Session s = new Session();
+    private Session newSession(Key key, Channel pub, IpState ip) {
+        Session s = new Session(ip);
         s.pub = pub;
         Bootstrap bootstrap = new Bootstrap()
             .group(sessionGroup)
@@ -272,7 +368,7 @@ public final class UdpPortMux {
                     s.channel = bootstrap.bind(new InetSocketAddress(uniqueLoopback(), 0)).sync().channel();
                 } catch (Exception e) {
                     uniqueLoopbackBroken = true;
-                    GeyserImpl.getInstance().getLogger().debug("UdpMux: unique loopback sources unavailable, using 127.0.0.1: " + e);
+                    debug("UdpMux: unique loopback sources unavailable, using 127.0.0.1: " + e);
                 }
             }
             if (s.channel == null) {
@@ -280,7 +376,7 @@ public final class UdpPortMux {
             }
             return s;
         } catch (Exception e) {
-            GeyserImpl.getInstance().getLogger().debug("UdpMux: could not create relay socket: " + e);
+            debug("UdpMux: could not create relay socket: " + e);
             return null;
         }
     }
@@ -296,12 +392,15 @@ public final class UdpPortMux {
     private void sweep() {
         long now = System.nanoTime();
         sessions.entrySet().removeIf(e -> {
-            if (now - e.getValue().lastUsed > IDLE_NANOS) {
-                e.getValue().channel.close();
+            Session session = e.getValue();
+            if (now - session.lastUsed > IDLE_NANOS) {
+                session.channel.close();
+                session.ip.sessionClosed();
                 return true;
             }
             return false;
         });
+        ipStates.values().removeIf(state -> state.idle(now));
     }
 
     public void close() {
