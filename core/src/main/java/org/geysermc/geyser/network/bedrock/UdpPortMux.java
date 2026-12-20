@@ -147,6 +147,32 @@ public final class UdpPortMux {
         }
     }
 
+    private static void info(String message) {
+        try {
+            GeyserImpl geyser = GeyserImpl.getInstance();
+            if (geyser != null) geyser.getLogger().info("[UdpMux] " + message);
+        } catch (Throwable ignored) {
+            // no Geyser around (tests)
+        }
+    }
+
+    private final java.util.concurrent.atomic.AtomicLong rakIn = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong iceIn = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong rakOut = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong iceOut = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong droppedUnknown = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong droppedLimit = new java.util.concurrent.atomic.AtomicLong();
+    private volatile String lastStats = "";
+
+    private void reportStats() {
+        String now = "in rak=" + rakIn + " ice=" + iceIn + ", out rak=" + rakOut + " ice=" + iceOut
+            + ", dropped unknown=" + droppedUnknown + " limit=" + droppedLimit + ", sessions=" + sessions.size();
+        if (!now.equals(lastStats)) {
+            lastStats = now;
+            info(now);
+        }
+    }
+
     private static void debug(String message) {
         try {
             GeyserImpl geyser = GeyserImpl.getInstance();
@@ -225,8 +251,11 @@ public final class UdpPortMux {
                 })
                 .bind(new InetSocketAddress(address, port)).sync().channel();
             publicChannels.add(channel);
+            info("public UDP socket bound on " + address.getHostAddress() + ":" + port
+                + " (RakNet -> " + RAK_HOST + ", NetherNet ICE -> " + ICE_HOST + ")");
         }
         publicGroup.scheduleAtFixedRate(this::sweep, 15, 15, TimeUnit.SECONDS);
+        publicGroup.scheduleAtFixedRate(this::reportStats, 10, 10, TimeUnit.SECONDS);
     }
 
     /** Local addresses plus (optionally) the public address STUN sees for this very port, as "ip:port" entries. */
@@ -327,22 +356,40 @@ public final class UdpPortMux {
         InetAddress ipAddress = p.sender().getAddress();
         long now = System.nanoTime();
         IpState ip = ipStates.computeIfAbsent(ipAddress, k -> new IpState());
-        if (!ip.packet(now)) return; // flood from this address
+        if (!ip.packet(now)) {
+            droppedLimit.incrementAndGet();
+            return; // flood from this address
+        }
 
         boolean ice = isIce(buf);
         Key key = new Key(p.sender(), ice);
         Session s = sessions.get(key);
         if (s == null) {
             // Only a packet that opens a handshake may create a relay socket
-            if (!(ice ? opensIce(buf) : opensRakNet(buf))) return;
-            if (sessions.size() >= MAX_SESSIONS || !ip.openSession(now)) return;
+            if (!(ice ? opensIce(buf) : opensRakNet(buf))) {
+                if (droppedUnknown.incrementAndGet() <= 20) {
+                    info("dropped " + buf.readableBytes() + " bytes from " + p.sender() + ": first byte 0x"
+                        + Integer.toHexString(buf.getUnsignedByte(buf.readerIndex())) + " opens no RakNet/ICE handshake (classified as "
+                        + (ice ? "ICE" : "RakNet") + ")");
+                }
+                return;
+            }
+            if (sessions.size() >= MAX_SESSIONS || !ip.openSession(now)) {
+                droppedLimit.incrementAndGet();
+                info("session limit reached for " + p.sender());
+                return;
+            }
             s = newSession(key, pub, ip);
             if (s == null) {
                 ip.sessionClosed();
+                info("could not create a relay socket for " + p.sender());
                 return;
             }
             sessions.put(key, s);
+            info("new " + (ice ? "NetherNet(ICE)" : "RakNet") + " session from " + p.sender()
+                + " via relay " + s.channel.localAddress());
         }
+        (ice ? iceIn : rakIn).incrementAndGet();
         s.pub = pub;
         s.lastUsed = now;
         s.channel.writeAndFlush(new DatagramPacket(buf.retain(), ice ? iceTarget : rakTarget));
@@ -358,6 +405,9 @@ public final class UdpPortMux {
                 @Override
                 protected void channelRead0(ChannelHandlerContext ctx, DatagramPacket r) {
                     s.lastUsed = System.nanoTime();
+                    if ((key.ice() ? iceOut : rakOut).incrementAndGet() == 1) {
+                        info("first " + (key.ice() ? "NetherNet(ICE)" : "RakNet") + " reply from backend to " + key.client());
+                    }
                     s.pub.writeAndFlush(new DatagramPacket(r.content().retain(), key.client()));
                 }
             });
