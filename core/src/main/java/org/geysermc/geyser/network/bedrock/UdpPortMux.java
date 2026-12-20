@@ -74,6 +74,8 @@ public final class UdpPortMux {
 
     private static final int STUN_COOKIE = 0x2112A442;
     private static final long IDLE_NANOS = TimeUnit.SECONDS.toNanos(60);
+    /** A session that only ever carried server-list pings is not worth keeping. */
+    private static final long PING_IDLE_NANOS = TimeUnit.SECONDS.toNanos(5);
     private static final List<String> STUN_SERVERS = List.of("stun.l.google.com:19302", "stun.cloudflare.com:3478");
 
     /** Shared mode is automatic when "both" is configured with one port for both; -DgeyserSharedPort=false turns it off. */
@@ -104,6 +106,12 @@ public final class UdpPortMux {
         double newSessions = SESSION_BURST;
         long last = System.nanoTime();
         int sessions;
+        /** Private/loopback senders: behind Docker or a NAT all players share one such address, so no per-address limits. */
+        final boolean trusted;
+
+        IpState(boolean trusted) {
+            this.trusted = trusted;
+        }
 
         private void refill(long now) {
             double dt = (now - last) / 1e9;
@@ -113,6 +121,7 @@ public final class UdpPortMux {
         }
 
         synchronized boolean packet(long now) {
+            if (trusted) return true;
             refill(now);
             if (packets < 1) return false;
             packets -= 1;
@@ -120,6 +129,10 @@ public final class UdpPortMux {
         }
 
         synchronized boolean openSession(long now) {
+            if (trusted) {
+                sessions++;
+                return true;
+            }
             refill(now);
             if (newSessions < 1 || sessions >= MAX_SESSIONS_PER_IP) return false;
             newSessions -= 1;
@@ -141,6 +154,7 @@ public final class UdpPortMux {
         volatile Channel pub;
         final IpState ip;
         volatile long lastUsed = System.nanoTime();
+        volatile boolean pingOnly;
         final AtomicInteger in = new AtomicInteger();
         final AtomicInteger out = new AtomicInteger();
 
@@ -197,6 +211,12 @@ public final class UdpPortMux {
             if (b.getByte(ri + off + i) != RAK_MAGIC[i]) return false;
         }
         return true;
+    }
+
+    /** RakNet unconnected ping (server list). */
+    static boolean isPing(ByteBuf b) {
+        int first = b.getUnsignedByte(b.readerIndex());
+        return first == 0x01 || first == 0x02;
     }
 
     /** An ICE connectivity check that starts a WebRTC connection: a STUN binding request. */
@@ -256,7 +276,7 @@ public final class UdpPortMux {
             info("public UDP socket bound on " + address.getHostAddress() + ":" + port
                 + " (RakNet -> " + RAK_HOST + ", NetherNet ICE -> " + ICE_HOST + ")");
         }
-        publicGroup.scheduleAtFixedRate(this::sweep, 15, 15, TimeUnit.SECONDS);
+        publicGroup.scheduleAtFixedRate(this::sweep, 5, 5, TimeUnit.SECONDS);
         publicGroup.scheduleAtFixedRate(this::reportStats, 10, 10, TimeUnit.SECONDS);
     }
 
@@ -357,7 +377,8 @@ public final class UdpPortMux {
 
         InetAddress ipAddress = p.sender().getAddress();
         long now = System.nanoTime();
-        IpState ip = ipStates.computeIfAbsent(ipAddress, k -> new IpState());
+        IpState ip = ipStates.computeIfAbsent(ipAddress, k -> new IpState(
+            k.isAnyLocalAddress() || k.isLoopbackAddress() || k.isSiteLocalAddress() || k.isLinkLocalAddress()));
         if (!ip.packet(now)) {
             droppedLimit.incrementAndGet();
             return; // flood from this address
@@ -387,15 +408,17 @@ public final class UdpPortMux {
                 info("could not create a relay socket for " + p.sender());
                 return;
             }
+            s.pingOnly = !ice && isPing(buf);
             sessions.put(key, s);
-            info("new " + (ice ? "NetherNet(ICE)" : "RakNet") + " session from " + p.sender()
+            if (!s.pingOnly) info("new " + (ice ? "NetherNet(ICE)" : "RakNet") + " session from " + p.sender()
                 + " via relay " + s.channel.localAddress());
         }
         (ice ? iceIn : rakIn).incrementAndGet();
         s.pub = pub;
         s.lastUsed = now;
+        if (s.pingOnly && !(isPing(buf))) s.pingOnly = false;
         int inN = s.in.incrementAndGet();
-        if (inN <= 10) {
+        if (inN <= 10 && !s.pingOnly) {
             info((ice ? "ICE" : "Rak") + " " + p.sender() + " -> server #" + inN + ": 0x"
                 + Integer.toHexString(buf.getUnsignedByte(buf.readerIndex())) + ", " + buf.readableBytes() + " bytes");
         }
@@ -414,7 +437,7 @@ public final class UdpPortMux {
                     s.lastUsed = System.nanoTime();
                     (key.ice() ? iceOut : rakOut).incrementAndGet();
                     int outN = s.out.incrementAndGet();
-                    if (outN <= 10) {
+                    if (outN <= 10 && !s.pingOnly) {
                         info((key.ice() ? "ICE" : "Rak") + " server -> " + key.client() + " #" + outN + ": 0x"
                             + Integer.toHexString(r.content().getUnsignedByte(r.content().readerIndex())) + ", "
                             + r.content().readableBytes() + " bytes");
@@ -454,8 +477,8 @@ public final class UdpPortMux {
         long now = System.nanoTime();
         sessions.entrySet().removeIf(e -> {
             Session session = e.getValue();
-            if (now - session.lastUsed > IDLE_NANOS) {
-                info("session " + e.getKey().client() + (e.getKey().ice() ? " (ICE)" : " (RakNet)")
+            if (now - session.lastUsed > (session.pingOnly ? PING_IDLE_NANOS : IDLE_NANOS)) {
+                if (!session.pingOnly) info("session " + e.getKey().client() + (e.getKey().ice() ? " (ICE)" : " (RakNet)")
                     + " closed by idle: packets from client=" + session.in + ", from server=" + session.out);
                 session.channel.close();
                 session.ip.sessionClosed();
