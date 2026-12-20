@@ -1,9 +1,4 @@
-45:> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
-379:/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/network/bedrock/TcpDemuxHandlerTest.java:79: warning: [try] auto-closeable resource Env has a member method close() that could throw InterruptedException
-385:/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/network/bedrock/TcpDemuxHandlerTest.java:170: warning: [try] auto-closeable resource Env has a member method close() that could throw InterruptedException
-388:/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/network/bedrock/TcpDemuxHandlerTest.java:192: warning: [try] auto-closeable resource Env has a member method close() that could throw InterruptedException
-391:/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/network/bedrock/TcpDemuxHandlerTest.java:209: warning: [try] auto-closeable resource Env has a member method close() that could throw InterruptedException
-394:/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/network/bedrock/TcpDemuxHandlerTest.java:226: warning: [try] auto-closeable resource Env has a member method close() that could throw InterruptedException
-397:/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/network/bedrock/TcpDemuxHandlerTest.java:241: warning: [try] auto-closeable resource Env has a member method close() that could throw InterruptedException
-400:/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/network/bedrock/TcpDemuxHandlerTest.java:270: warning: [try] auto-closeable resource Env has a member method close() that could throw InterruptedException
-746:BUILD SUCCESSFUL in 24s
+39:> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+735:UdpPortMuxTest > limitsHowFastOneAddressMayOpenConnections() FAILED
+746:> Task :core:test FAILED
+765:BUILD FAILED in 31s
