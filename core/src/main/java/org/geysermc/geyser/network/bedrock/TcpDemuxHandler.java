@@ -87,6 +87,17 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
         return group;
     }
 
+    private static void log(String message) {
+        try {
+            org.geysermc.geyser.GeyserImpl g = org.geysermc.geyser.GeyserImpl.getInstance();
+            if (g != null) g.getLogger().info("[TcpDemux] " + message);
+        } catch (Throwable ignored) {
+            // no Geyser around (tests)
+        }
+    }
+
+    private boolean websocket;
+
     private enum State { UNDECIDED, HEADER, PROXY, PASS }
 
     private final InetSocketAddress backend;
@@ -186,6 +197,13 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
             return;
         }
         acquired = ip;
+        {
+            int ri = cumulation.readerIndex();
+            int eol = ByteBufUtil.indexOf(Unpooled.copiedBuffer("\r\n", StandardCharsets.US_ASCII), cumulation);
+            int len = Math.min(eol < 0 ? cumulation.readableBytes() : eol, 100);
+            log((http ? "HTTP" : "TLS") + " from " + ip.getHostAddress() + " goes to NetherNet signaling: "
+                + cumulation.toString(ri, len, StandardCharsets.ISO_8859_1).replaceAll("[^\\x20-\\x7e]", "?"));
+        }
         armTimeout(ctx);
         // Everything of the Java server is bypassed from here on
         for (String name : new ArrayList<>(ctx.pipeline().names())) {
@@ -220,6 +238,7 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
             return;
         }
         String head = cumulation.toString(0, end, StandardCharsets.ISO_8859_1);
+        websocket = head.toLowerCase(Locale.ROOT).contains("upgrade: websocket");
         byte[] rewritten = rewriteHeader(head, ipString(ctx));
         ByteBuf first = ctx.alloc().buffer(rewritten.length + cumulation.readableBytes() - end - 4);
         first.writeBytes(rewritten);
@@ -236,7 +255,7 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
         pending = new ArrayList<>();
         pending.add(first);
         state = State.PROXY;
-        lifetime = ctx.executor().schedule(() -> ctx.close(), LIFETIME_SECONDS, TimeUnit.SECONDS);
+        lifetime = ctx.executor().schedule(() -> ctx.close(), websocket ? 600 : LIFETIME_SECONDS, TimeUnit.SECONDS);
 
         new Bootstrap()
             .group(backendGroup())
@@ -251,6 +270,7 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
             .connect(backend)
             .addListener((ChannelFutureListener) f -> client.eventLoop().execute(() -> {
                 if (!f.isSuccess() || !client.isActive()) {
+                    log("could not reach built-in signaling at " + backend + ": " + (f.isSuccess() ? "client already gone" : f.cause()));
                     f.channel().close();
                     releasePending();
                     ctx.close();
@@ -268,7 +288,7 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
 
     private void upstream(ChannelHandlerContext ctx, ByteBuf in) {
         upstreamBytes += in.readableBytes();
-        if (upstreamBytes > MAX_UPSTREAM) {
+        if (upstreamBytes > (websocket ? MAX_UPSTREAM * 16 : MAX_UPSTREAM)) {
             in.release();
             ctx.close();
             return;
@@ -360,6 +380,7 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
      */
     static byte[] rewriteHeader(String head, String ip) {
         String[] lines = head.split("\r\n", -1);
+        boolean ws = head.toLowerCase(Locale.ROOT).contains("upgrade: websocket");
         StringBuilder sb = new StringBuilder(head.length() + 64);
         sb.append(lines[0]).append("\r\n");
         for (int i = 1; i < lines.length; i++) {
@@ -372,12 +393,12 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
                 continue;
             }
             String name = line.substring(0, colon).trim().toLowerCase(Locale.ROOT);
-            if (STRIPPED.contains(name)) {
+            if (STRIPPED.contains(name) && !(ws && (name.equals("connection") || name.equals("upgrade")))) {
                 continue;
             }
             sb.append(line).append("\r\n");
         }
-        sb.append("X-Forwarded-For: ").append(ip).append("\r\nConnection: close\r\n\r\n");
+        sb.append("X-Forwarded-For: ").append(ip).append(ws ? "\r\n\r\n" : "\r\nConnection: close\r\n\r\n");
         return sb.toString().getBytes(StandardCharsets.ISO_8859_1);
     }
 
