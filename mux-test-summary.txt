@@ -1,4 +1,4 @@
-39:> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+42:> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
 735:UdpPortMuxTest > limitsHowFastOneAddressMayOpenConnections() FAILED
 746:> Task :core:test FAILED
-765:BUILD FAILED in 31s
+765:BUILD FAILED in 27s
