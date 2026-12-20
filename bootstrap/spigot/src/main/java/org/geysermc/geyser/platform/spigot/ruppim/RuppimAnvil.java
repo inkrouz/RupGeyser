@@ -71,12 +71,13 @@ public final class RuppimAnvil implements Listener {
 
     /** Кнопка «Переименовать»: форма с полем ввода и кнопкой «Отправить», после неё предметы возвращаются в наковальню. */
     private void openRename(Player player, Menu menu) {
+        UUID id = player.getUniqueId();
+        if (renaming.containsKey(id)) return; // Bedrock на одно нажатие шлёт несколько событий: второй раз не обрабатываем
         ItemStack first = menu.inventory.getItem(FIRST);
         if (first == null || first.isEmpty()) {
-            player.sendMessage("Положите предмет в первую ячейку, чтобы переименовать его.");
+            player.sendMessage("Положите предмет в первую ячейку (слева), затем нажмите на бирку.");
             return;
         }
-        UUID id = player.getUniqueId();
         if (!GeyserImpl.getInstance().isBedrockPlayer(id)) {
             player.sendMessage("Переименование доступно игрокам Bedrock.");
             return;
@@ -86,23 +87,54 @@ public final class RuppimAnvil implements Listener {
         menu.inventory.setItem(FIRST, null);
         menu.inventory.setItem(SECOND, null);
         String current = first.hasItemMeta() && first.getItemMeta().hasDisplayName() ? first.getItemMeta().getDisplayName() : "";
+        plugin.getLogger().info("[Anvil] " + player.getName() + ": переименование, закрываю меню");
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) {
                 restore(player, false, null);
                 return;
             }
             player.closeInventory();
-            boolean sent = GeyserImpl.getInstance().sendForm(id, CustomForm.builder()
-                    .title("Переименование")
-                    .input("Новое название (пусто - убрать название)", "Название", current)
-                    .validResultHandler(response -> {
-                        String input = response.asInput(0);
-                        String name = input == null ? "" : input.strip();
-                        Bukkit.getScheduler().runTask(plugin, () -> restore(player, true, name));
-                    })
-                    .closedOrInvalidResultHandler(() -> Bukkit.getScheduler().runTask(plugin, () -> restore(player, true, null))));
-            if (!sent) restore(player, true, null);
+            // Клиент Bedrock ещё закрывает окно на невидимой сущности и отклоняет форму, присланную сразу: ждём 6 тиков
+            Bukkit.getScheduler().runTaskLater(plugin, () -> showRenameForm(player, current, 0), 6L);
         });
+    }
+
+    /**
+     * Отправляет форму. Если клиент отклонил её мгновенно (он был занят, игрок не успел бы нажать «закрыть»),
+     * повторяем до 6 раз с паузой, и только потом возвращаем предметы без переименования.
+     */
+    private void showRenameForm(Player player, String current, int attempt) {
+        UUID id = player.getUniqueId();
+        if (!renaming.containsKey(id)) return; // предметы уже вернули (вышел, перезагрузка)
+        if (!player.isOnline()) {
+            restore(player, false, null);
+            return;
+        }
+        final long sentAt = System.currentTimeMillis();
+        boolean sent = GeyserImpl.getInstance().sendForm(id, CustomForm.builder()
+                .title("Переименование")
+                .input("Новое название (пусто - убрать название)", "Название", current)
+                .validResultHandler(response -> {
+                    String input = response.asInput(0);
+                    String name = input == null ? "" : input.strip();
+                    plugin.getLogger().info("[Anvil] " + player.getName() + ": новое название «" + name + "»");
+                    Bukkit.getScheduler().runTask(plugin, () -> restore(player, true, name));
+                })
+                .closedOrInvalidResultHandler(() -> {
+                    boolean tooFast = System.currentTimeMillis() - sentAt < 700;
+                    Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (tooFast && attempt < 6 && renaming.containsKey(id)) {
+                            plugin.getLogger().info("[Anvil] " + player.getName() + ": клиент отклонил форму, повтор " + (attempt + 1));
+                            Bukkit.getScheduler().runTaskLater(plugin, () -> showRenameForm(player, current, attempt + 1), 8L);
+                        } else {
+                            restore(player, true, null);
+                        }
+                    });
+                }));
+        if (!sent) {
+            plugin.getLogger().warning("[Anvil] " + player.getName() + ": форму отправить не удалось");
+            restore(player, true, null);
+        }
     }
 
     /** Возвращает предметы из формы переименования обратно в наковальню (с новым названием, если оно задано). */
@@ -174,6 +206,13 @@ public final class RuppimAnvil implements Listener {
     public void onClick(InventoryClickEvent event) {
         if (!(event.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
         int slot = event.getRawSlot();
+        // Бирка переименования: срабатывает от любого нажатия (в креативе и у Bedrock тип клика бывает не LEFT)
+        if (slot == HELP && !menu.closed && event.getWhoClicked() instanceof Player tagClicker
+                && menu.owner.equals(tagClicker.getUniqueId())) {
+            event.setCancelled(true);
+            openRename(tagClicker, menu);
+            return;
+        }
         if (event.isShiftClick() && slot >= 0 && !menu.closed && event.getWhoClicked() instanceof Player shifter
                 && menu.owner.equals(shifter.getUniqueId())) {
             event.setCancelled(true);
