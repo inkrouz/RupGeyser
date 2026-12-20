@@ -83,6 +83,7 @@ import org.geysermc.geyser.impl.MinecraftVersionImpl;
 import org.geysermc.geyser.level.BedrockDimension;
 import org.geysermc.geyser.level.WorldManager;
 import org.geysermc.geyser.network.RaknetServer;
+import org.geysermc.geyser.network.bedrock.UdpPortMux;
 import org.geysermc.geyser.network.bedrock.GameProtocol;
 import org.geysermc.geyser.network.bedrock.nethernet.NetherNetServer;
 import org.geysermc.geyser.ping.GeyserLegacyPingPassthrough;
@@ -173,6 +174,7 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
     private ScoreboardUpdater scoreboardUpdater;
 
     private RaknetServer geyserServer;
+    private UdpPortMux udpMux;
     private NetherNetServer netherNetServer;
     private final GeyserBootstrap bootstrap;
 
@@ -516,6 +518,20 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         GeyserConfig.BedrockConfig.Transport transport = config.bedrock().transport();
         this.geyserServer = null;
         this.netherNetServer = null;
+        if (UdpPortMux.enabled(config)) {
+            // RakNet and NetherNet share one public UDP port: a relay owns it and hands packets to the right backend
+            try {
+                UdpPortMux mux = new UdpPortMux(config.bedrock().raknetPort());
+                mux.bind(config.bedrock().address());
+                mux.discoverAdvertised(config.bedrock().signaling().stunDiscovery());
+                this.udpMux = mux;
+                logger.info("Shared UDP port " + config.bedrock().raknetPort() + " for RakNet + NetherNet. Advertised: "
+                    + String.join(", ", mux.advertisedAddresses()));
+            } catch (Exception e) {
+                this.udpMux = null;
+                logger.severe("Could not start the shared UDP port, RakNet and NetherNet need separate ports", e);
+            }
+        }
         if (transport.raknet()) {
             startRaknet(config, logger);
         }
@@ -563,6 +579,11 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         if (config.notifyOnNewBedrockUpdate()) {
             VersionCheckUtils.checkForGeyserUpdate(this::getLogger);
         }
+    }
+
+    /** The shared UDP port relay, or null when RakNet and NetherNet use separate ports. */
+    public UdpPortMux udpMux() {
+        return udpMux;
     }
 
     @Override
@@ -657,7 +678,7 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         }
 
         this.geyserServer = new RaknetServer(this, bedrockThreadCount);
-        this.geyserServer.bind(new InetSocketAddress(config.bedrock().address(), config.bedrock().raknetPort()))
+        this.geyserServer.bind(new InetSocketAddress(this.udpMux != null ? UdpPortMux.RAK_HOST : config.bedrock().address(), config.bedrock().raknetPort()))
             .whenComplete((avoid, throwable) -> {
                 String address = config.bedrock().address();
                 String port = String.valueOf(config.bedrock().raknetPort()); // otherwise we get commas
@@ -693,6 +714,7 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         runIfNonNull(scoreboardUpdater, ScoreboardUpdater::shutdown);
         runIfNonNull(netherNetServer, NetherNetServer::shutdown);
         runIfNonNull(geyserServer, RaknetServer::shutdown);
+        runIfNonNull(udpMux, UdpPortMux::close);
         SkinProvider.shutdown();
         runIfNonNull(skinUploader, FloodgateSkinUploader::close);
         runIfNonNull(newsHandler, NewsHandler::shutdown);

@@ -57,6 +57,7 @@ import org.geysermc.geyser.api.network.BedrockListener;
 import org.geysermc.geyser.configuration.GeyserConfig;
 import org.geysermc.geyser.event.type.SessionDisconnectEventImpl;
 import org.geysermc.geyser.network.BedrockPingHandler;
+import org.geysermc.geyser.network.bedrock.UdpPortMux;
 import org.geysermc.geyser.network.bedrock.nethernet.signaling.provider.GameOutcomeReporter;
 import org.geysermc.geyser.network.bedrock.nethernet.signaling.provider.GeyserStatusCollector;
 import org.geysermc.geyser.session.GeyserSession;
@@ -158,7 +159,7 @@ public final class NetherNetServer implements EventRegistrar {
                 "cannot work that way: every player will time out, including ones on this machine. " +
                 "Set \"address\" in the \"bedrock\" section to 0.0.0.0, or to this machine's local network address.");
         }
-        if (listener.transport().raknet() && webrtcPort == listener.raknetPort()) {
+        if (geyser.udpMux() == null && listener.transport().raknet() && webrtcPort == listener.raknetPort()) {
             logger().error("NetherNet will not start! With the \"both\" transport, RakNet and NetherNet each need their own UDP port, " +
                 "but both are set to " + webrtcPort + ". Set \"webrtc-port\" in the \"bedrock\" section to a different available port.");
             return;
@@ -203,6 +204,10 @@ public final class NetherNetServer implements EventRegistrar {
         //  where the provider's listener takes unknown requests and inbuilt connections attach as agents; this relies on both
         //  binding the same address (inbuilt ICE leaves a wildcard address unset, the provider passes it explicitly).
         List<String> advertised = advertisedAddresses();
+        if (advertised.isEmpty() && geyser.udpMux() != null) {
+            // ICE listens on loopback behind the shared port: the relay knows the addresses clients can reach
+            advertised = geyser.udpMux().advertisedAddresses();
+        }
         if (inbuilt) startInbuilt(advertised);
         if (provider) startProvider(advertised);
     }
@@ -287,7 +292,8 @@ public final class NetherNetServer implements EventRegistrar {
             BedrockListener listener = geyser.config().bedrock();
             // The channel binds HTTP signaling over TCP to the signaling port, and by default pins ICE to its UDP side.
             // When the WebRTC port is another port, ICE goes there instead.
-            boolean separateIcePort = webrtcPort != signalingPort;
+            boolean shared = geyser.udpMux() != null;
+            boolean separateIcePort = shared || webrtcPort != signalingPort;
             this.signaling = signalingBuilder.setIceOnLocalPort(!separateIcePort).build();
 
             this.inbuiltEventLoopGroup = TransportHelper.TRANSPORT_TYPE.eventLoopGroupFactory()
@@ -299,7 +305,7 @@ public final class NetherNetServer implements EventRegistrar {
                     .channelFactory(NetherNetChannelFactory.server(signaling))
                     .childHandler(inbuiltInitialiser);
             if (separateIcePort) {
-                b.option(NetherChannelOption.NETHER_SERVER_ICE_ADDRESS, new InetSocketAddress(listener.address(), webrtcPort));
+                b.option(NetherChannelOption.NETHER_SERVER_ICE_ADDRESS, new InetSocketAddress(shared ? UdpPortMux.ICE_HOST : listener.address(), webrtcPort));
             }
 
             this.inbuiltChannel = b.bind(new InetSocketAddress(listener.address(), signalingPort)).sync().channel();
@@ -400,7 +406,7 @@ public final class NetherNetServer implements EventRegistrar {
             try {
                 BedrockListener listener = geyser.config().bedrock();
                 ProviderRuntimeConfiguration runtime = ProviderRuntimeConfiguration.resolve(providerSettings(config, advertised, geyser.config().advanced().nxs()),
-                    dataFolder, listener.address(), webrtcPort, collectServerStatus().maxPlayerCount());
+                    dataFolder, geyser.udpMux() != null ? UdpPortMux.ICE_HOST : listener.address(), webrtcPort, collectServerStatus().maxPlayerCount());
                 URI origin = runtime.origin();
                 var statePath = runtime.stateDirectory();
                 ProviderTransport transport;
