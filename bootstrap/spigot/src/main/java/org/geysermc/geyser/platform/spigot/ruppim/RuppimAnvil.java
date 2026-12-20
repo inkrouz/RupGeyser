@@ -65,6 +65,7 @@ public final class RuppimAnvil implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVanillaAnvil(InventoryOpenEvent event) {
         if (event.getInventory().getType() != InventoryType.ANVIL || !(event.getPlayer() instanceof Player player)) return;
+        if (event.getInventory().getHolder() instanceof NativeHolder) return;
         event.setCancelled(true);
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline() && !(player.getOpenInventory().getTopInventory().getHolder() instanceof Menu)) open(player);
@@ -89,56 +90,88 @@ public final class RuppimAnvil implements Listener {
         menu.inventory.setItem(FIRST, null);
         menu.inventory.setItem(SECOND, null);
         String current = first.hasItemMeta() && first.getItemMeta().hasDisplayName() ? first.getItemMeta().getDisplayName() : "";
-        plugin.getLogger().info("[Anvil] " + player.getName() + ": переименование, закрываю меню");
+        plugin.getLogger().info("[Anvil] " + player.getName() + ": переименование, открываю окно ввода");
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) {
                 restore(player, false, null);
                 return;
             }
             player.closeInventory();
-            // Клиент Bedrock ещё закрывает окно на невидимой сущности и отклоняет форму, присланную сразу: ждём 6 тиков
-            Bukkit.getScheduler().runTaskLater(plugin, () -> showRenameForm(player, current, 0), 6L);
+            // пауза, чтобы клиент успел закрыть окно на невидимой сущности перед открытием настоящей наковальни
+            Bukkit.getScheduler().runTaskLater(plugin, () -> openNative(player, first), 4L);
         });
     }
 
-    /**
-     * Отправляет форму. Если клиент отклонил её мгновенно (он был занят, игрок не успел бы нажать «закрыть»),
-     * повторяем до 6 раз с паузой, и только потом возвращаем предметы без переименования.
-     */
-    private void showRenameForm(Player player, String current, int attempt) {
+    /** Настоящее окно наковальни Bedrock с полем ввода названия. Результат забирается без опыта, предметы возвращаются в наше меню. */
+    private void openNative(Player player, ItemStack first) {
         UUID id = player.getUniqueId();
-        if (!renaming.containsKey(id)) return; // предметы уже вернули (вышел, перезагрузка)
+        if (!renaming.containsKey(id)) return;
         if (!player.isOnline()) {
             restore(player, false, null);
             return;
         }
-        final long sentAt = System.currentTimeMillis();
-        boolean sent = GeyserImpl.getInstance().sendForm(id, CustomForm.builder()
-                .title("Переименование")
-                .input("Новое название (пусто - убрать название)", "Название", current)
-                .validResultHandler(response -> {
-                    String input = response.asInput(0);
-                    String name = input == null ? "" : input.strip();
-                    plugin.getLogger().info("[Anvil] " + player.getName() + ": новое название «" + name + "»");
-                    Bukkit.getScheduler().runTask(plugin, () -> restore(player, true, name));
-                })
-                .closedOrInvalidResultHandler(() -> {
-                    boolean tooFast = System.currentTimeMillis() - sentAt < 700;
-                    Bukkit.getScheduler().runTask(plugin, () -> {
-                        if (tooFast && attempt < 6 && renaming.containsKey(id)) {
-                            plugin.getLogger().info("[Anvil] " + player.getName() + ": клиент отклонил форму, повтор " + (attempt + 1));
-                            Bukkit.getScheduler().runTaskLater(plugin, () -> showRenameForm(player, current, attempt + 1), 8L);
-                        } else if (tooFast && renaming.containsKey(id)) {
-                            chatPrompt(player);
-                        } else {
-                            restore(player, true, null);
-                        }
-                    });
-                }));
-        if (!sent) {
-            plugin.getLogger().warning("[Anvil] " + player.getName() + ": форму отправить не удалось");
-            restore(player, true, null);
+        Inventory inv = Bukkit.createInventory(new NativeHolder(), InventoryType.ANVIL);
+        inv.setItem(0, first.clone());
+        if (player.openInventory(inv) == null) {
+            plugin.getLogger().warning("[Anvil] " + player.getName() + ": окно ввода не открылось, ввод через чат");
+            chatPrompt(player);
         }
+    }
+
+    private static String renameText(Inventory inv) {
+        if (!(inv instanceof org.bukkit.inventory.AnvilInventory anvil)) return null;
+        String text = anvil.getRenameText();
+        return text == null ? null : text.strip();
+    }
+
+    private static String colored(String text) {
+        return org.bukkit.ChatColor.translateAlternateColorCodes('&', text);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPrepareNative(org.bukkit.event.inventory.PrepareAnvilEvent event) {
+        if (!(event.getInventory().getHolder() instanceof NativeHolder)) return;
+        ItemStack base = event.getInventory().getItem(0);
+        String text = renameText(event.getInventory());
+        if (base == null || base.isEmpty() || text == null || text.isEmpty()) {
+            event.setResult(null);
+            return;
+        }
+        ItemStack result = base.clone();
+        result.editMeta(meta -> meta.setDisplayName(colored(text)));
+        event.setResult(result);
+        event.getInventory().setRepairCost(1);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onNativeClick(InventoryClickEvent event) {
+        if (!(event.getView().getTopInventory().getHolder() instanceof NativeHolder)) return;
+        event.setCancelled(true);
+        if (event.getRawSlot() != 2 || !(event.getWhoClicked() instanceof Player player)) return;
+        String text = renameText(event.getView().getTopInventory());
+        if (text == null || text.isEmpty()) return;
+        String name = colored(text);
+        plugin.getLogger().info("[Anvil] " + player.getName() + ": новое название «" + name + "»");
+        Bukkit.getScheduler().runTask(plugin, () -> restore(player, true, name));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onNativeDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder() instanceof NativeHolder) event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onNativeClose(InventoryCloseEvent event) {
+        if (!(event.getInventory().getHolder() instanceof NativeHolder) || !(event.getPlayer() instanceof Player player)) return;
+        // закрыли окно без результата: предметы обратно в наше меню без изменений
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (renaming.containsKey(player.getUniqueId()) && !chatRename.contains(player.getUniqueId())) restore(player, true, null);
+        });
+    }
+
+    private static final class NativeHolder implements InventoryHolder {
+        @Override
+        public Inventory getInventory() { return null; }
     }
 
     /** Запасной способ, если клиент не принимает форму: название вводится одним сообщением в чат. */
