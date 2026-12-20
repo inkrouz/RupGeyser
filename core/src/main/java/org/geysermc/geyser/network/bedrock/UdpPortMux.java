@@ -23,8 +23,6 @@
  * @link https://github.com/GeyserMC/Geyser
  */
 
-package org.geysermc.geyser.network;
-
 package org.geysermc.geyser.network.bedrock;
 
 import io.netty.bootstrap.Bootstrap;
