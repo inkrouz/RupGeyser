@@ -41,6 +41,8 @@ public final class RuppimAnvil implements Listener {
     private final Set<Menu> menus = Collections.newSetFromMap(new IdentityHashMap<>());
     /** Предметы игрока, пока открыта форма переименования: {первый слот, второй слот}. */
     private final java.util.Map<UUID, ItemStack[]> renaming = new java.util.HashMap<>();
+    /** Игроки, у которых название ждём из чата. */
+    private final Set<UUID> chatRename = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public RuppimAnvil(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -126,6 +128,8 @@ public final class RuppimAnvil implements Listener {
                         if (tooFast && attempt < 6 && renaming.containsKey(id)) {
                             plugin.getLogger().info("[Anvil] " + player.getName() + ": клиент отклонил форму, повтор " + (attempt + 1));
                             Bukkit.getScheduler().runTaskLater(plugin, () -> showRenameForm(player, current, attempt + 1), 8L);
+                        } else if (tooFast && renaming.containsKey(id)) {
+                            chatPrompt(player);
                         } else {
                             restore(player, true, null);
                         }
@@ -137,8 +141,43 @@ public final class RuppimAnvil implements Listener {
         }
     }
 
+    /** Запасной способ, если клиент не принимает форму: название вводится одним сообщением в чат. */
+    private void chatPrompt(Player player) {
+        UUID id = player.getUniqueId();
+        if (!renaming.containsKey(id) || !player.isOnline()) {
+            restore(player, false, null);
+            return;
+        }
+        chatRename.add(id);
+        plugin.getLogger().info("[Anvil] " + player.getName() + ": форма не открылась, ввод названия через чат");
+        player.sendMessage("Введите новое название предмета в чат. «-» убрать название, «отмена» оставить как есть (60 сек). Цвета: &c, &l ...");
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (chatRename.remove(id)) restore(player, true, null);
+        }, 1200L);
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onChatRename(org.bukkit.event.player.AsyncPlayerChatEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        if (!chatRename.contains(id)) return;
+        event.setCancelled(true);
+        String text = event.getMessage().strip();
+        Player player = event.getPlayer();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!chatRename.remove(id)) return;
+            if (text.equalsIgnoreCase("отмена") || text.equalsIgnoreCase("cancel")) {
+                restore(player, true, null);
+            } else {
+                String name = text.equals("-") ? "" : org.bukkit.ChatColor.translateAlternateColorCodes('&', text);
+                plugin.getLogger().info("[Anvil] " + player.getName() + ": новое название (чат) «" + name + "»");
+                restore(player, true, name);
+            }
+        });
+    }
+
     /** Возвращает предметы из формы переименования обратно в наковальню (с новым названием, если оно задано). */
     private void restore(Player player, boolean reopen, String name) {
+        chatRename.remove(player.getUniqueId());
         ItemStack[] items = renaming.remove(player.getUniqueId());
         if (items == null) return;
         if (name != null && items[0] != null) {
