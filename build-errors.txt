@@ -1,80 +1,65 @@
-474:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:2071: warning: [deprecation] getItemDefinitions() in StartGamePacket has been deprecated
-477:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:2076: warning: [deprecation] SURVIVAL_VIEWER in GameType has been deprecated
-480:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:2141: warning: [deprecation] setAuthoritativeMovementMode(AuthoritativeMovementMode) in StartGamePacket has been deprecated
-483:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:2707: warning: [deprecation] showEmote(GeyserPlayerEntity,String) in EntityData has been deprecated
-486:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:2733: warning: [deprecation] setServerPosition(Vector3f) in UpdateClientInputLocksPacket has been deprecated
-489:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/player/PlayerEntity.java:114: warning: [deprecation] setAction(Action) in PlayerListPacket has been deprecated
-492:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/player/SessionPlayerEntity.java:522: warning: [deprecation] EFFECT_AMBIENCE in EntityDataTypes has been deprecated
-495:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityData.java:102: warning: [deprecation] playerEntity() in EntityData has been deprecated
-498:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityData.java:86: warning: [deprecation] showEmote(GeyserPlayerEntity,String) in EntityData has been deprecated
-501:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityData.java:128: warning: [deprecation] switchHands() in EntityData has been deprecated
-504:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityData.java:55: warning: [deprecation] entityByJavaId(int) in EntityData has been deprecated
-507:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/inventory/recipe/GeyserSmithingRecipe.java:66: warning: [deprecation] getCraftingData() in CraftingDataPacket has been deprecated
-510:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/scoreboard/Scoreboard.java:274: warning: [deprecation] Action in SetScorePacket has been deprecated
-513:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/scoreboard/Scoreboard.java:274: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-516:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/scoreboard/Scoreboard.java:281: warning: [deprecation] Action in SetScorePacket has been deprecated
-519:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/scoreboard/Scoreboard.java:281: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-522:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/cache/waypoint/GeyserWaypoint.java:132: warning: [deprecation] setTextureId(Integer) in LocatorBarWaypoint has been deprecated
-525:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/cache/BossBar.java:67: warning: [deprecation] setDarkenSky(int) in BossEventPacket has been deprecated
-528:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/erosion/UnixSocketClientListener.java:45: warning: [deprecation] EpollEventLoopGroup in io.netty.channel.epoll has been deprecated
-531:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:50: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-534:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:54: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-537:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/GeyserServerInitializer.java:49: warning: [deprecation] DefaultEventLoopGroup in io.netty.channel has been deprecated
-540:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/GeyserMaterialInstance.java:71: warning: [deprecation] ambientOcclusion() in MaterialInstance has been deprecated
-543:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/GeyserMaterialInstance.java:118: warning: [deprecation] ambientOcclusion(boolean) in Builder has been deprecated
-546:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/GeyserCustomBlockComponents.java:156: warning: [deprecation] unitCube() in CustomBlockComponents has been deprecated
-549:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/GeyserCustomBlockComponents.java:91: warning: [deprecation] collisionBox() in CustomBlockComponents has been deprecated
-552:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/GeyserCustomBlockComponents.java:349: warning: [deprecation] unitCube(boolean) in Builder has been deprecated
-555:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/GeyserCustomBlockComponents.java:219: warning: [deprecation] collisionBox(BoxComponent) in Builder has been deprecated
-558:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/GeyserJavaBlockState.java:66: warning: [deprecation] pickItem() in JavaBlockState has been deprecated
-561:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/CodeOfConductManager.java:60: warning: [deprecation] JsonParser() in JsonParser has been deprecated
-564:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/CodeOfConductManager.java:60: warning: [deprecation] parse(Reader) in JsonParser has been deprecated
-567:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/PlayerListUtils.java:60: warning: [deprecation] setAction(Action) in PlayerListPacket has been deprecated
-570:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/PlayerListUtils.java:66: warning: [deprecation] setAction(Action) in PlayerListPacket has been deprecated
-573:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/PlayerListUtils.java:80: warning: [deprecation] setTrustedSkin(boolean) in Entry has been deprecated
-576:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/PlayerListUtils.java:113: warning: [deprecation] setTrustedSkin(boolean) in Entry has been deprecated
-579:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/PlayerListUtils.java:122: warning: [deprecation] setAction(Action) in PlayerListPacket has been deprecated
-582:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/PlayerListUtils.java:129: warning: [deprecation] setAction(Action) in PlayerListPacket has been deprecated
-585:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:283: warning: [this-escape] previous possible 'this' escape happens here via invocation
-588:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/command/CommandRegistry.java:235: warning: [this-escape] previous possible 'this' escape happens here via invocation
-591:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:233: warning: [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter enums
-594:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/property/EnumProperty.java:69: warning: [varargs] Varargs method could cause heap pollution from non-reifiable varargs parameter values
-597:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/auth/BedrockClientData.java:176: warning: [unchecked] unchecked cast
-606:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/BlockState.java:57: warning: [unchecked] unchecked cast
-615:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/BlockState.java:66: warning: [unchecked] unchecked cast
-624:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/BlockState.java:75: warning: [unchecked] unchecked cast
-633:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityDataManager.java:66: warning: [unchecked] unchecked cast
-640:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/GeyserEntityDataManager.java:123: warning: [unchecked] unchecked cast
-647:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/translator/inventory/InventoryTranslator.java:782: warning: [rawtypes] found raw type: GeyserRecipe
-653:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:551: warning: [rawtypes] found raw type: GeyserRecipe
-659:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:553: warning: [rawtypes] found raw type: GeyserRecipe
-665:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:551: warning: [rawtypes] found raw type: GeyserRecipe
-671:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:553: warning: [rawtypes] found raw type: GeyserRecipe
-677:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:552: warning: [rawtypes] found raw type: GeyserRecipe
-683:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:296: warning: [rawtypes] found raw type: Comparable
-689:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:300: warning: [rawtypes] found raw type: Property
-695:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:75: warning: [unchecked] unchecked call to addComponent(Builder,TextTranslator,Optional<T>) as a member of the raw type DialogInput
-700:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:82: warning: [unchecked] unchecked call to asSubstitution(T) as a member of the raw type DialogInput
-705:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:91: warning: [unchecked] unchecked call to addToMap(NbtMapBuilder,T) as a member of the raw type DialogInput
-710:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/registry/populator/CustomBlockRegistryPopulator.java:548: error: cannot find symbol
-715:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/NewsHandler.java:104: warning: [fallthrough] possible fall-through into case
-718:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:30: warning: [serial] serializable class DialogInputParseException has no definition of serialVersionUID
-721:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/pack/option/OptionHolder.java:40: warning: [serial] serializable class OptionHolder has no definition of serialVersionUID
-724:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:358: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-727:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:863: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-730:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/player/SessionPlayerEntity.java:119: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-733:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/Entity.java:200: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-736:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/cache/WorldBorder.java:142: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-739:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/inventory/Inventory.java:113: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-742:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/ItemFrameEntity.java:83: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-745:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/item/type/BlockItem.java:38: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-748:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/item/type/BlockItem.java:49: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-751:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/FishingHookEntity.java:69: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-754:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:86: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-757:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/cache/waypoint/GeyserWaypoint.java:75: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-760:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/NewsHandler.java:64: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-763:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/command/CommandRegistry.java:159: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-766:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/event/type/GeyserDefineResourcePacksEventImpl.java:51: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-769:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/pack/option/OptionHolder.java:51: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-788:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:36: warning: [serial] non-transient instance field of a serializable class declared with an array having a non-serializable base component type Object
-798:BUILD FAILED in 20s
+43:> Task :core:compileJava FAILED
+44:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:28: error: class, interface, enum, or record expected
+47:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:30: error: class, interface, enum, or record expected
+50:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:31: error: class, interface, enum, or record expected
+53:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:32: error: class, interface, enum, or record expected
+56:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:33: error: class, interface, enum, or record expected
+59:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:34: error: class, interface, enum, or record expected
+62:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:35: error: class, interface, enum, or record expected
+65:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:36: error: class, interface, enum, or record expected
+68:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:37: error: class, interface, enum, or record expected
+71:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:38: error: class, interface, enum, or record expected
+74:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:39: error: class, interface, enum, or record expected
+77:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:40: error: class, interface, enum, or record expected
+80:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:41: error: class, interface, enum, or record expected
+83:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:42: error: class, interface, enum, or record expected
+86:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:43: error: class, interface, enum, or record expected
+89:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:45: error: class, interface, enum, or record expected
+92:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:46: error: class, interface, enum, or record expected
+95:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:47: error: class, interface, enum, or record expected
+98:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:48: error: class, interface, enum, or record expected
+101:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:49: error: class, interface, enum, or record expected
+104:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:50: error: class, interface, enum, or record expected
+107:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:51: error: class, interface, enum, or record expected
+110:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:52: error: class, interface, enum, or record expected
+113:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:53: error: class, interface, enum, or record expected
+116:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:54: error: class, interface, enum, or record expected
+119:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:55: error: class, interface, enum, or record expected
+122:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:56: error: class, interface, enum, or record expected
+125:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:57: error: class, interface, enum, or record expected
+128:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:58: error: class, interface, enum, or record expected
+131:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:59: error: class, interface, enum, or record expected
+134:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:60: error: class, interface, enum, or record expected
+144:* What went wrong:
+147:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:28: error: class, interface, enum, or record expected
+150:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:30: error: class, interface, enum, or record expected
+153:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:31: error: class, interface, enum, or record expected
+156:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:32: error: class, interface, enum, or record expected
+159:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:33: error: class, interface, enum, or record expected
+162:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:34: error: class, interface, enum, or record expected
+165:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:35: error: class, interface, enum, or record expected
+168:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:36: error: class, interface, enum, or record expected
+171:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:37: error: class, interface, enum, or record expected
+174:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:38: error: class, interface, enum, or record expected
+177:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:39: error: class, interface, enum, or record expected
+180:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:40: error: class, interface, enum, or record expected
+183:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:41: error: class, interface, enum, or record expected
+186:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:42: error: class, interface, enum, or record expected
+189:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:43: error: class, interface, enum, or record expected
+192:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:45: error: class, interface, enum, or record expected
+195:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:46: error: class, interface, enum, or record expected
+198:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:47: error: class, interface, enum, or record expected
+201:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:48: error: class, interface, enum, or record expected
+204:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:49: error: class, interface, enum, or record expected
+207:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:50: error: class, interface, enum, or record expected
+210:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:51: error: class, interface, enum, or record expected
+213:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:52: error: class, interface, enum, or record expected
+216:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:53: error: class, interface, enum, or record expected
+219:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:54: error: class, interface, enum, or record expected
+222:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:55: error: class, interface, enum, or record expected
+225:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:56: error: class, interface, enum, or record expected
+228:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:57: error: class, interface, enum, or record expected
+231:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:58: error: class, interface, enum, or record expected
+234:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:59: error: class, interface, enum, or record expected
+237:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:60: error: class, interface, enum, or record expected
+246:BUILD FAILED in 9s

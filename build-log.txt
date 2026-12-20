@@ -1,150 +1,150 @@
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:551: warning: [rawtypes] found raw type: GeyserRecipe
-      private final Int2ObjectMap<GeyserRecipe> craftingRecipes = new Int2ObjectOpenHashMap<>();
-                                  ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:553: warning: [rawtypes] found raw type: GeyserRecipe
-      private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
-                                       ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:551: warning: [rawtypes] found raw type: GeyserRecipe
-      private final Int2ObjectMap<GeyserRecipe> craftingRecipes = new Int2ObjectOpenHashMap<>();
-                                                ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:553: warning: [rawtypes] found raw type: GeyserRecipe
-      private Pair<CraftingRecipeData, GeyserRecipe> lastCreatedRecipe = null; // TODO try to prevent sending duplicate recipes
-                                                     ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:552: warning: [rawtypes] found raw type: GeyserRecipe
-      @Setter
-      ^
-    missing type arguments for generic class GeyserRecipe<T>
-    where T is a type-variable:
-      T extends RecipeData declared in interface GeyserRecipe
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:296: warning: [rawtypes] found raw type: Comparable
-                      BlockState state = new BlockState(block, BlockRegistries.BLOCK_STATES.get().size(), new Comparable[] {value});
-                                                                                                              ^
-    missing type arguments for generic class Comparable<T>
-    where T is a type-variable:
-      T extends Object declared in interface Comparable
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:300: warning: [rawtypes] found raw type: Property
-                  this.propertyKeys = new Property[]{property.getKey()};
-                                          ^
-    missing type arguments for generic class Property<T>
-    where T is a type-variable:
-      T extends Comparable<T> declared in class Property
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:75: warning: [unchecked] unchecked call to addComponent(Builder,TextTranslator,Optional<T>) as a member of the raw type DialogInput
-              ((DialogInput) entry.getKey()).addComponent(builder, holder, Optional.of(entry.getValue()));
-                                                         ^
-    where T is a type-variable:
-      T extends Object declared in class DialogInput
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:82: warning: [unchecked] unchecked call to asSubstitution(T) as a member of the raw type DialogInput
-                  return ((DialogInput) entry.getKey()).asSubstitution(entry.getValue());
-                                                                      ^
-    where T is a type-variable:
-      T extends Object declared in class DialogInput
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/ParsedInputs.java:91: warning: [unchecked] unchecked call to addToMap(NbtMapBuilder,T) as a member of the raw type DialogInput
-              ((DialogInput) entry.getKey()).addToMap(builder, entry.getValue());
-                                                     ^
-    where T is a type-variable:
-      T extends Object declared in class DialogInput
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/registry/populator/CustomBlockRegistryPopulator.java:548: error: cannot find symbol
-          boolean mirrorX = GameProtocol.is26_60orHigher(protocolVersion);
-                                        ^
-    symbol:   method is26_60orHigher(int)
-    location: class GameProtocol
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/NewsHandler.java:104: warning: [fallthrough] possible fall-through into case
-              case BROADCAST_TO_CONSOLE:
-              ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:30: warning: [serial] serializable class DialogInputParseException has no definition of serialVersionUID
-  public class DialogInputParseException extends Exception {
-         ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/pack/option/OptionHolder.java:40: warning: [serial] serializable class OptionHolder has no definition of serialVersionUID
-  public class OptionHolder extends HashMap<ResourcePackOption.Type, ResourcePackOption<?>> {
-         ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:358: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-      private final DialogManager dialogManager = new DialogManager(this);
-                                                                    ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java:863: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          this.erosionHandler = new GeyserboundHandshakePacketHandler(this);
-                                                                      ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/player/SessionPlayerEntity.java:119: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-      private int lastAirSupply = getMaxAir();
-                                           ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/Entity.java:200: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          setOffset(javaDefinition.offset());
-                   ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/cache/WorldBorder.java:142: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          update();
-                ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/inventory/Inventory.java:113: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          this.title = getPrefixedTitle(session, title);
-                                       ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/ItemFrameEntity.java:83: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          bedrockPosition = position().toInt();
-                                    ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/item/type/BlockItem.java:38: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          registerBlock(block, this);
-                               ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/item/type/BlockItem.java:49: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          registerBlock(block, this);
-                               ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/entity/type/FishingHookEntity.java:69: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          setBoundingBoxHeight(128);
-                              ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/level/block/type/Block.java:86: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          BlockState firstState = builder.build(this).getFirst();
-                                               ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/cache/waypoint/GeyserWaypoint.java:75: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          setPosition(Vector3f.ZERO);
-                     ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/util/NewsHandler.java:64: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          executorService.scheduleWithFixedDelay(this::checkNews, 0, 30, TimeUnit.MINUTES);
-                                                 ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/command/CommandRegistry.java:159: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          registerBuiltInCommand(help);
-                                ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/event/type/GeyserDefineResourcePacksEventImpl.java:51: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          registerGeyserPack(this);
-                            ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/pack/option/OptionHolder.java:51: warning: [this-escape] possible 'this' escape before subclass is fully initialized
-          put(option.type(), option);
-             ^
-  Note: Initializing processor org.geysermc.geyser.translator.level.block.entity.BlockEntity
-  Note: Initializing processor org.geysermc.geyser.translator.collision.CollisionRemapper
-  Note: Initializing processor org.geysermc.geyser.translator.protocol.Translator
-  Note: Initializing processor org.geysermc.geyser.translator.sound.SoundTranslator
-  Note: Reading existing org.geysermc.geyser.translator.level.block.entity.BlockEntity list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.level.block.entity.BlockEntity
-  Note: Writing org.geysermc.geyser.translator.level.block.entity.BlockEntity to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.level.block.entity.BlockEntity
-  Note: Completed processing for org.geysermc.geyser.translator.level.block.entity.BlockEntity
-  Note: Reading existing org.geysermc.geyser.translator.collision.CollisionRemapper list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.collision.CollisionRemapper
-  Note: Writing org.geysermc.geyser.translator.collision.CollisionRemapper to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.collision.CollisionRemapper
-  Note: Completed processing for org.geysermc.geyser.translator.collision.CollisionRemapper
-  Note: Reading existing org.geysermc.geyser.translator.protocol.Translator list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.protocol.Translator
-  Note: Writing org.geysermc.geyser.translator.protocol.Translator to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.protocol.Translator
-  Note: Completed processing for org.geysermc.geyser.translator.protocol.Translator
-  Note: Reading existing org.geysermc.geyser.translator.sound.SoundTranslator list from file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.sound.SoundTranslator
-  Note: Writing org.geysermc.geyser.translator.sound.SoundTranslator to file:///home/runner/work/RupGeyser/RupGeyser/core/build/classes/java/main/org.geysermc.geyser.translator.sound.SoundTranslator
-  Note: Completed processing for org.geysermc.geyser.translator.sound.SoundTranslator
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/session/dialog/input/DialogInputParseException.java:36: warning: [serial] non-transient instance field of a serializable class declared with an array having a non-serializable base component type Object
-      private final Object[] values;
-                             ^
-  1 error
-  100 warnings
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:48: error: class, interface, enum, or record expected
+import java.net.NetworkInterface;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:49: error: class, interface, enum, or record expected
+import java.net.SocketException;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:50: error: class, interface, enum, or record expected
+import java.security.SecureRandom;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:51: error: class, interface, enum, or record expected
+import java.util.ArrayList;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:52: error: class, interface, enum, or record expected
+import java.util.Collections;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:53: error: class, interface, enum, or record expected
+import java.util.LinkedHashSet;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:54: error: class, interface, enum, or record expected
+import java.util.List;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:55: error: class, interface, enum, or record expected
+import java.util.Map;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:56: error: class, interface, enum, or record expected
+import java.util.Set;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:57: error: class, interface, enum, or record expected
+import java.util.concurrent.CompletableFuture;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:58: error: class, interface, enum, or record expected
+import java.util.concurrent.ConcurrentHashMap;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:59: error: class, interface, enum, or record expected
+import java.util.concurrent.TimeUnit;
+^
+/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:60: error: class, interface, enum, or record expected
+import java.util.concurrent.atomic.AtomicInteger;
+^
+31 errors
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797768125379.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':core:compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:28: error: class, interface, enum, or record expected
+  package org.geysermc.geyser.network.bedrock;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:30: error: class, interface, enum, or record expected
+  import io.netty.bootstrap.Bootstrap;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:31: error: class, interface, enum, or record expected
+  import io.netty.buffer.ByteBuf;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:32: error: class, interface, enum, or record expected
+  import io.netty.buffer.Unpooled;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:33: error: class, interface, enum, or record expected
+  import io.netty.channel.Channel;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:34: error: class, interface, enum, or record expected
+  import io.netty.channel.ChannelHandlerContext;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:35: error: class, interface, enum, or record expected
+  import io.netty.channel.ChannelOption;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:36: error: class, interface, enum, or record expected
+  import io.netty.channel.EventLoopGroup;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:37: error: class, interface, enum, or record expected
+  import io.netty.channel.SimpleChannelInboundHandler;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:38: error: class, interface, enum, or record expected
+  import io.netty.channel.nio.NioEventLoopGroup;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:39: error: class, interface, enum, or record expected
+  import io.netty.channel.socket.DatagramPacket;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:40: error: class, interface, enum, or record expected
+  import io.netty.channel.socket.nio.NioDatagramChannel;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:41: error: class, interface, enum, or record expected
+  import io.netty.util.concurrent.DefaultThreadFactory;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:42: error: class, interface, enum, or record expected
+  import org.geysermc.geyser.GeyserImpl;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:43: error: class, interface, enum, or record expected
+  import org.geysermc.geyser.configuration.GeyserConfig;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:45: error: class, interface, enum, or record expected
+  import java.net.Inet4Address;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:46: error: class, interface, enum, or record expected
+  import java.net.InetAddress;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:47: error: class, interface, enum, or record expected
+  import java.net.InetSocketAddress;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:48: error: class, interface, enum, or record expected
+  import java.net.NetworkInterface;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:49: error: class, interface, enum, or record expected
+  import java.net.SocketException;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:50: error: class, interface, enum, or record expected
+  import java.security.SecureRandom;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:51: error: class, interface, enum, or record expected
+  import java.util.ArrayList;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:52: error: class, interface, enum, or record expected
+  import java.util.Collections;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:53: error: class, interface, enum, or record expected
+  import java.util.LinkedHashSet;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:54: error: class, interface, enum, or record expected
+  import java.util.List;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:55: error: class, interface, enum, or record expected
+  import java.util.Map;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:56: error: class, interface, enum, or record expected
+  import java.util.Set;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:57: error: class, interface, enum, or record expected
+  import java.util.concurrent.CompletableFuture;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:58: error: class, interface, enum, or record expected
+  import java.util.concurrent.ConcurrentHashMap;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:59: error: class, interface, enum, or record expected
+  import java.util.concurrent.TimeUnit;
+  ^
+  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:60: error: class, interface, enum, or record expected
+  import java.util.concurrent.atomic.AtomicInteger;
+  ^
+  31 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
-BUILD FAILED in 20s
+BUILD FAILED in 9s
 26 actionable tasks: 1 executed, 25 up-to-date
