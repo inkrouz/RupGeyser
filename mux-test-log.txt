@@ -152,32 +152,32 @@
                       ^
 Note: Some input files additionally use or override a deprecated API.
 100 warnings
-Class dependency analysis for incremental compilation took 0.034 secs.
-Created classpath snapshot for incremental compilation in 0.954 secs.
-Stored cache entry for task ':core:compileTestJava' with cache key ea38a6af88cac3e6bf24ef6f7abf303e
-Resolve mutations for :core:testClasses (Thread[#67,Execution worker Thread 2,5,main]) started.
-:core:testClasses (Thread[#67,Execution worker Thread 2,5,main]) started.
+Class dependency analysis for incremental compilation took 0.041 secs.
+Created classpath snapshot for incremental compilation in 1.189 secs.
+Stored cache entry for task ':core:compileTestJava' with cache key 2749202517ce85c4402ae318c0eecdb6
+Resolve mutations for :core:testClasses (Thread[#66,Execution worker,5,main]) started.
+:core:testClasses (Thread[#66,Execution worker,5,main]) started.
 
 > Task :core:testClasses
 Skipping task ':core:testClasses' as it has no actions.
-Resolve mutations for :core:test (Thread[#67,Execution worker Thread 2,5,main]) started.
-:core:test (Thread[#67,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :core:test (Thread[#66,Execution worker,5,main]) started.
+:core:test (Thread[#68,Execution worker Thread 3,5,main]) started.
 Gradle Test Executor 1 started executing tests.
 
 > Task :core:test
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download14866337854492779485bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download8404446492793888938bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download11921833934439716278bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download10516260032596142410bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download9717365463410620808bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download9062409955681279087bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download16772786088991556785bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download16870464934285784426bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download1232436326115975237bin
-Build cache key for task ':core:test' is b98234b63bb513e8630e6b37a0be62bd
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download15563551505200210708bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download4102910504282443494bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download13619712305247118540bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download4038706158695685244bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download16303834270666585299bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download1884258937803069920bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download1322296717207643456bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download8088697002672935663bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download6240349986841155805bin
+Build cache key for task ':core:test' is 051530eb8842e9775ecf65d872452177
 Task ':core:test' is not up-to-date because:
   No history is available.
-Starting process 'Gradle Test Executor 1'. Working directory: /home/runner/work/RupGeyser/RupGeyser/core Command: /usr/lib/jvm/temurin-21-jdk-amd64/bin/java -Dorg.gradle.internal.worker.tmpdir=/home/runner/work/RupGeyser/RupGeyser/core/build/tmp/test/work @/home/runner/.gradle/.tmp/gradle-worker-classpath15386522418009573981txt -Xmx512m -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 1'
+Starting process 'Gradle Test Executor 1'. Working directory: /home/runner/work/RupGeyser/RupGeyser/core Command: /usr/lib/jvm/temurin-21-jdk-amd64/bin/java -Dorg.gradle.internal.worker.tmpdir=/home/runner/work/RupGeyser/RupGeyser/core/build/tmp/test/work @/home/runner/.gradle/.tmp/gradle-worker-classpath13861861552875285637txt -Xmx512m -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 1'
 Successfully started process 'Gradle Test Executor 1'
 
 TcpDemuxHandlerTest > tlsIsRelayedAsItIs() STANDARD_ERROR
@@ -189,12 +189,12 @@ Gradle Test Executor 1 finished executing tests.
 
 > Task :core:test
 Generating HTML test report...
-Finished generating test html results (0.024 secs) into: /home/runner/work/RupGeyser/RupGeyser/core/build/reports/tests/test
-Finished generating test XML results (0.014 secs) into: /home/runner/work/RupGeyser/RupGeyser/core/build/test-results/test
-Stored cache entry for task ':core:test' with cache key b98234b63bb513e8630e6b37a0be62bd
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797771720426.json
+Finished generating test html results (0.023 secs) into: /home/runner/work/RupGeyser/RupGeyser/core/build/reports/tests/test
+Finished generating test XML results (0.016 secs) into: /home/runner/work/RupGeyser/RupGeyser/core/build/test-results/test
+Stored cache entry for task ':core:test' with cache key 051530eb8842e9775ecf65d872452177
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797772607341.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 25s
+BUILD SUCCESSFUL in 24s
 27 actionable tasks: 4 executed, 23 up-to-date
