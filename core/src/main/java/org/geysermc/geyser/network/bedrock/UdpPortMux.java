@@ -141,6 +141,8 @@ public final class UdpPortMux {
         volatile Channel pub;
         final IpState ip;
         volatile long lastUsed = System.nanoTime();
+        final AtomicInteger in = new AtomicInteger();
+        final AtomicInteger out = new AtomicInteger();
 
         Session(IpState ip) {
             this.ip = ip;
@@ -392,6 +394,11 @@ public final class UdpPortMux {
         (ice ? iceIn : rakIn).incrementAndGet();
         s.pub = pub;
         s.lastUsed = now;
+        int inN = s.in.incrementAndGet();
+        if (inN <= 10) {
+            info((ice ? "ICE" : "Rak") + " " + p.sender() + " -> server #" + inN + ": 0x"
+                + Integer.toHexString(buf.getUnsignedByte(buf.readerIndex())) + ", " + buf.readableBytes() + " bytes");
+        }
         s.channel.writeAndFlush(new DatagramPacket(buf.retain(), ice ? iceTarget : rakTarget));
     }
 
@@ -405,8 +412,12 @@ public final class UdpPortMux {
                 @Override
                 protected void channelRead0(ChannelHandlerContext ctx, DatagramPacket r) {
                     s.lastUsed = System.nanoTime();
-                    if ((key.ice() ? iceOut : rakOut).incrementAndGet() == 1) {
-                        info("first " + (key.ice() ? "NetherNet(ICE)" : "RakNet") + " reply from backend to " + key.client());
+                    (key.ice() ? iceOut : rakOut).incrementAndGet();
+                    int outN = s.out.incrementAndGet();
+                    if (outN <= 10) {
+                        info((key.ice() ? "ICE" : "Rak") + " server -> " + key.client() + " #" + outN + ": 0x"
+                            + Integer.toHexString(r.content().getUnsignedByte(r.content().readerIndex())) + ", "
+                            + r.content().readableBytes() + " bytes");
                     }
                     s.pub.writeAndFlush(new DatagramPacket(r.content().retain(), key.client()));
                 }
@@ -444,6 +455,8 @@ public final class UdpPortMux {
         sessions.entrySet().removeIf(e -> {
             Session session = e.getValue();
             if (now - session.lastUsed > IDLE_NANOS) {
+                info("session " + e.getKey().client() + (e.getKey().ice() ? " (ICE)" : " (RakNet)")
+                    + " closed by idle: packets from client=" + session.in + ", from server=" + session.out);
                 session.channel.close();
                 session.ip.sessionClosed();
                 return true;
