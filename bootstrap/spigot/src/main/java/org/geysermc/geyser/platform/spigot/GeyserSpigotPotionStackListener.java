@@ -56,6 +56,8 @@ import java.util.List;
 public final class GeyserSpigotPotionStackListener implements Listener {
     private final Plugin plugin;
     private boolean failed;
+    /** Игроки, у которых проверка уже запланирована: не больше одного прохода по инвентарю за тик. */
+    private final java.util.Set<java.util.UUID> pending = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public GeyserSpigotPotionStackListener(Plugin plugin) {
         this.plugin = plugin;
@@ -142,17 +144,22 @@ public final class GeyserSpigotPotionStackListener implements Listener {
     }
 
     private void fixNextTick(Player player) {
-        if (failed) {
+        java.util.UUID id = player.getUniqueId();
+        if (failed || !pending.add(id)) {
             return;
         }
-        player.getScheduler().run(plugin, task -> {
+        var scheduled = player.getScheduler().run(plugin, task -> {
+            pending.remove(id);
             fix(player.getInventory());
             fix(player.getOpenInventory().getTopInventory());
             ItemStack cursor = player.getItemOnCursor();
             if (fix(cursor)) {
                 player.setItemOnCursor(cursor);
             }
-        }, null);
+        }, () -> pending.remove(id));
+        if (scheduled == null) {
+            pending.remove(id);
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

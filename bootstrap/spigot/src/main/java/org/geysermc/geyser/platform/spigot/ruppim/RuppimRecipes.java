@@ -60,7 +60,8 @@ final class RuppimRecipes {
     record Result(ItemStack item, int levels, int firstUsed, int secondUsed) {}
 
     static int level(ItemStack item, String id) {
-        return item == null || !item.hasItemMeta() ? 0 : item.getItemMeta().getPersistentDataContainer()
+        // только чтение: без копии ItemMeta (метод вызывается на каждом ударе, подборе и движении)
+        return item == null || item.isEmpty() ? 0 : item.getPersistentDataContainer()
                 .getOrDefault(new NamespacedKey("ruppim", "charm_" + id), PersistentDataType.INTEGER, 0);
     }
 

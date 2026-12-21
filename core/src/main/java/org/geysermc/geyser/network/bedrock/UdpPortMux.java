@@ -91,8 +91,8 @@ public final class UdpPortMux {
     // random packets cost nothing; per address, packets and new sessions are rate limited, and sessions are capped.
     static final double PACKET_RATE = 6000;
     static final double PACKET_BURST = 12000;
-    static final double SESSION_RATE = 2;
-    static final int SESSION_BURST = 20;
+    static final double SESSION_RATE = 10;
+    static final int SESSION_BURST = 60;
     static final int MAX_SESSIONS_PER_IP = 64;
     static final int MAX_SESSIONS = 8192;
 
@@ -185,7 +185,7 @@ public final class UdpPortMux {
         String key = "ice=" + iceIn + "/" + iceOut + " dropped=" + droppedUnknown + "/" + droppedLimit;
         if (!key.equals(lastStats)) {
             lastStats = key;
-            info("in rak=" + rakIn + " ice=" + iceIn + ", out rak=" + rakOut + " ice=" + iceOut
+            debug("[UdpMux] " + "in rak=" + rakIn + " ice=" + iceIn + ", out rak=" + rakOut + " ice=" + iceOut
                 + ", dropped unknown=" + droppedUnknown + " limit=" + droppedLimit + ", sessions=" + sessions.size());
         }
     }
@@ -392,7 +392,7 @@ public final class UdpPortMux {
             // Only a packet that opens a handshake may create a relay socket
             if (!(ice ? opensIce(buf) : opensRakNet(buf))) {
                 if (droppedUnknown.incrementAndGet() <= 20) {
-                    info("dropped " + buf.readableBytes() + " bytes from " + p.sender() + ": first byte 0x"
+                    debug("[UdpMux] " + "dropped " + buf.readableBytes() + " bytes from " + p.sender() + ": first byte 0x"
                         + Integer.toHexString(buf.getUnsignedByte(buf.readerIndex())) + " opens no RakNet/ICE handshake (classified as "
                         + (ice ? "ICE" : "RakNet") + ")");
                 }
@@ -411,7 +411,7 @@ public final class UdpPortMux {
             }
             s.pingOnly = !ice && isPing(buf);
             sessions.put(key, s);
-            if (!s.pingOnly) info("new " + (ice ? "NetherNet(ICE)" : "RakNet") + " session from " + p.sender()
+            if (!s.pingOnly) debug("[UdpMux] " + "new " + (ice ? "NetherNet(ICE)" : "RakNet") + " session from " + p.sender()
                 + " via relay " + s.channel.localAddress());
         }
         (ice ? iceIn : rakIn).incrementAndGet();
@@ -420,7 +420,7 @@ public final class UdpPortMux {
         if (s.pingOnly && !(isPing(buf))) s.pingOnly = false;
         int inN = s.in.incrementAndGet();
         if (inN <= 10 && !s.pingOnly) {
-            info((ice ? "ICE" : "Rak") + " " + p.sender() + " -> server #" + inN + ": 0x"
+            debug("[UdpMux] " + (ice ? "ICE" : "Rak") + " " + p.sender() + " -> server #" + inN + ": 0x"
                 + Integer.toHexString(buf.getUnsignedByte(buf.readerIndex())) + ", " + buf.readableBytes() + " bytes");
         }
         s.channel.writeAndFlush(new DatagramPacket(buf.retain(), ice ? iceTarget : rakTarget));
@@ -439,7 +439,7 @@ public final class UdpPortMux {
                     (key.ice() ? iceOut : rakOut).incrementAndGet();
                     int outN = s.out.incrementAndGet();
                     if (outN <= 10 && !s.pingOnly) {
-                        info((key.ice() ? "ICE" : "Rak") + " server -> " + key.client() + " #" + outN + ": 0x"
+                        debug("[UdpMux] " + (key.ice() ? "ICE" : "Rak") + " server -> " + key.client() + " #" + outN + ": 0x"
                             + Integer.toHexString(r.content().getUnsignedByte(r.content().readerIndex())) + ", "
                             + r.content().readableBytes() + " bytes");
                     }
@@ -479,7 +479,7 @@ public final class UdpPortMux {
         sessions.entrySet().removeIf(e -> {
             Session session = e.getValue();
             if (now - session.lastUsed > (session.pingOnly ? PING_IDLE_NANOS : IDLE_NANOS)) {
-                if (!session.pingOnly) info("session " + e.getKey().client() + (e.getKey().ice() ? " (ICE)" : " (RakNet)")
+                if (!session.pingOnly) debug("[UdpMux] " + "session " + e.getKey().client() + (e.getKey().ice() ? " (ICE)" : " (RakNet)")
                     + " closed by idle: packets from client=" + session.in + ", from server=" + session.out);
                 session.channel.close();
                 session.ip.sessionClosed();
