@@ -39,6 +39,8 @@ public final class RuppimAnvil implements Listener {
     private final Set<Menu> menus = Collections.newSetFromMap(new IdentityHashMap<>());
     public RuppimAnvil(JavaPlugin plugin) {
         this.plugin = plugin;
+        // по этой строке в консоли видно, что стоит новый jar
+        plugin.getLogger().info("[Anvil] Наковальня Ruppim: без бирки, вместо неё кнопка обычной наковальни");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -309,7 +311,7 @@ public final class RuppimAnvil implements Listener {
             for (int i = 0; i < inventory.getSize(); i++) {
                 if (i != FIRST && i != SECOND) inventory.setItem(i, pane());
             }
-            inventory.setItem(HELP, potions ? icon(Material.NAME_TAG, "Положите по зелью в обе пустые ячейки")
+            inventory.setItem(HELP, potions ? icon(Material.BREWING_STAND, "Положите по зелью в обе пустые ячейки")
                     : icon(Material.ANVIL, "Обычная наковальня (переименовать, чинить)"));
             inventory.setItem(11, icon(potions ? Material.ANVIL : Material.LIME_STAINED_GLASS_PANE, "+"));
             inventory.setItem(13, icon(Material.ARROW, "Результат →"));

@@ -102,3 +102,12 @@ jobs:
         with:
           name: Geyser-Spigot-all-versions
           path: bootstrap/spigot/build/libs/*.jar
+      - name: Publish fresh jar to Releases
+        if: github.ref == 'refs/heads/all-versions'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=all-versions-latest
+          gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --target "$GITHUB_SHA" --title "Свежая сборка all-versions" --notes ""
+          gh release upload $TAG bootstrap/spigot/build/libs/Geyser-Spigot.jar --clobber
+          gh release edit $TAG --notes "Коммит $GITHUB_SHA"
