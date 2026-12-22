@@ -1,150 +1,38 @@
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:48: error: class, interface, enum, or record expected
-import java.net.NetworkInterface;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:49: error: class, interface, enum, or record expected
-import java.net.SocketException;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:50: error: class, interface, enum, or record expected
-import java.security.SecureRandom;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:51: error: class, interface, enum, or record expected
-import java.util.ArrayList;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:52: error: class, interface, enum, or record expected
-import java.util.Collections;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:53: error: class, interface, enum, or record expected
-import java.util.LinkedHashSet;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:54: error: class, interface, enum, or record expected
-import java.util.List;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:55: error: class, interface, enum, or record expected
-import java.util.Map;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:56: error: class, interface, enum, or record expected
-import java.util.Set;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:57: error: class, interface, enum, or record expected
-import java.util.concurrent.CompletableFuture;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:58: error: class, interface, enum, or record expected
-import java.util.concurrent.ConcurrentHashMap;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:59: error: class, interface, enum, or record expected
-import java.util.concurrent.TimeUnit;
-^
-/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:60: error: class, interface, enum, or record expected
-import java.util.concurrent.atomic.AtomicInteger;
-^
-31 errors
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797768125379.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/build/reports/problems/problems-report.html
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Configuration on demand is an incubating feature.
 
 FAILURE: Build failed with an exception.
 
+* Where:
+Settings file '/home/runner/work/RupGeyser/RupGeyser/settings.gradle.kts' line: 45
+
 * What went wrong:
-Execution failed for task ':core:compileJava'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:28: error: class, interface, enum, or record expected
-  package org.geysermc.geyser.network.bedrock;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:30: error: class, interface, enum, or record expected
-  import io.netty.bootstrap.Bootstrap;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:31: error: class, interface, enum, or record expected
-  import io.netty.buffer.ByteBuf;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:32: error: class, interface, enum, or record expected
-  import io.netty.buffer.Unpooled;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:33: error: class, interface, enum, or record expected
-  import io.netty.channel.Channel;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:34: error: class, interface, enum, or record expected
-  import io.netty.channel.ChannelHandlerContext;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:35: error: class, interface, enum, or record expected
-  import io.netty.channel.ChannelOption;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:36: error: class, interface, enum, or record expected
-  import io.netty.channel.EventLoopGroup;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:37: error: class, interface, enum, or record expected
-  import io.netty.channel.SimpleChannelInboundHandler;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:38: error: class, interface, enum, or record expected
-  import io.netty.channel.nio.NioEventLoopGroup;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:39: error: class, interface, enum, or record expected
-  import io.netty.channel.socket.DatagramPacket;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:40: error: class, interface, enum, or record expected
-  import io.netty.channel.socket.nio.NioDatagramChannel;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:41: error: class, interface, enum, or record expected
-  import io.netty.util.concurrent.DefaultThreadFactory;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:42: error: class, interface, enum, or record expected
-  import org.geysermc.geyser.GeyserImpl;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:43: error: class, interface, enum, or record expected
-  import org.geysermc.geyser.configuration.GeyserConfig;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:45: error: class, interface, enum, or record expected
-  import java.net.Inet4Address;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:46: error: class, interface, enum, or record expected
-  import java.net.InetAddress;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:47: error: class, interface, enum, or record expected
-  import java.net.InetSocketAddress;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:48: error: class, interface, enum, or record expected
-  import java.net.NetworkInterface;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:49: error: class, interface, enum, or record expected
-  import java.net.SocketException;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:50: error: class, interface, enum, or record expected
-  import java.security.SecureRandom;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:51: error: class, interface, enum, or record expected
-  import java.util.ArrayList;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:52: error: class, interface, enum, or record expected
-  import java.util.Collections;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:53: error: class, interface, enum, or record expected
-  import java.util.LinkedHashSet;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:54: error: class, interface, enum, or record expected
-  import java.util.List;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:55: error: class, interface, enum, or record expected
-  import java.util.Map;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:56: error: class, interface, enum, or record expected
-  import java.util.Set;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:57: error: class, interface, enum, or record expected
-  import java.util.concurrent.CompletableFuture;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:58: error: class, interface, enum, or record expected
-  import java.util.concurrent.ConcurrentHashMap;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:59: error: class, interface, enum, or record expected
-  import java.util.concurrent.TimeUnit;
-  ^
-  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:60: error: class, interface, enum, or record expected
-  import java.util.concurrent.atomic.AtomicInteger;
-  ^
-  31 errors
+Error resolving plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0']
+> A problem occurred configuring project ':build-logic'.
+   > Could not resolve all artifacts for configuration 'classpath'.
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.0.
+        Required by:
+            buildscript of project ':build-logic'
+         > Repository Gradle Central Plugin Repository is disabled due to earlier error below:
+            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.3.0.
+               > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'.
+                  > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
+        Required by:
+            buildscript of project ':build-logic' > org.gradle.kotlin.kotlin-dsl:org.gradle.kotlin.kotlin-dsl.gradle.plugin:6.5.2 > org.gradle.kotlin:gradle-kotlin-dsl-plugins:6.5.2
+         > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
+            > Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.0/kotlin-gradle-plugin-2.3.0.pom
+               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
+                  > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
+                     > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'.
+                        > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+> There are 4 more failures with identical causes.
 
 * Try:
-> Check your code and dependencies to fix the compilation error(s)
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
-BUILD FAILED in 9s
-26 actionable tasks: 1 executed, 25 up-to-date
+BUILD FAILED in 10s

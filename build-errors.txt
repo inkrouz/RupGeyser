@@ -1,65 +1,14 @@
-43:> Task :core:compileJava FAILED
-44:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:28: error: class, interface, enum, or record expected
-47:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:30: error: class, interface, enum, or record expected
-50:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:31: error: class, interface, enum, or record expected
-53:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:32: error: class, interface, enum, or record expected
-56:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:33: error: class, interface, enum, or record expected
-59:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:34: error: class, interface, enum, or record expected
-62:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:35: error: class, interface, enum, or record expected
-65:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:36: error: class, interface, enum, or record expected
-68:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:37: error: class, interface, enum, or record expected
-71:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:38: error: class, interface, enum, or record expected
-74:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:39: error: class, interface, enum, or record expected
-77:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:40: error: class, interface, enum, or record expected
-80:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:41: error: class, interface, enum, or record expected
-83:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:42: error: class, interface, enum, or record expected
-86:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:43: error: class, interface, enum, or record expected
-89:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:45: error: class, interface, enum, or record expected
-92:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:46: error: class, interface, enum, or record expected
-95:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:47: error: class, interface, enum, or record expected
-98:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:48: error: class, interface, enum, or record expected
-101:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:49: error: class, interface, enum, or record expected
-104:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:50: error: class, interface, enum, or record expected
-107:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:51: error: class, interface, enum, or record expected
-110:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:52: error: class, interface, enum, or record expected
-113:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:53: error: class, interface, enum, or record expected
-116:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:54: error: class, interface, enum, or record expected
-119:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:55: error: class, interface, enum, or record expected
-122:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:56: error: class, interface, enum, or record expected
-125:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:57: error: class, interface, enum, or record expected
-128:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:58: error: class, interface, enum, or record expected
-131:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:59: error: class, interface, enum, or record expected
-134:/home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:60: error: class, interface, enum, or record expected
-144:* What went wrong:
-147:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:28: error: class, interface, enum, or record expected
-150:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:30: error: class, interface, enum, or record expected
-153:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:31: error: class, interface, enum, or record expected
-156:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:32: error: class, interface, enum, or record expected
-159:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:33: error: class, interface, enum, or record expected
-162:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:34: error: class, interface, enum, or record expected
-165:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:35: error: class, interface, enum, or record expected
-168:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:36: error: class, interface, enum, or record expected
-171:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:37: error: class, interface, enum, or record expected
-174:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:38: error: class, interface, enum, or record expected
-177:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:39: error: class, interface, enum, or record expected
-180:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:40: error: class, interface, enum, or record expected
-183:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:41: error: class, interface, enum, or record expected
-186:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:42: error: class, interface, enum, or record expected
-189:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:43: error: class, interface, enum, or record expected
-192:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:45: error: class, interface, enum, or record expected
-195:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:46: error: class, interface, enum, or record expected
-198:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:47: error: class, interface, enum, or record expected
-201:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:48: error: class, interface, enum, or record expected
-204:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:49: error: class, interface, enum, or record expected
-207:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:50: error: class, interface, enum, or record expected
-210:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:51: error: class, interface, enum, or record expected
-213:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:52: error: class, interface, enum, or record expected
-216:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:53: error: class, interface, enum, or record expected
-219:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:54: error: class, interface, enum, or record expected
-222:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:55: error: class, interface, enum, or record expected
-225:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:56: error: class, interface, enum, or record expected
-228:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:57: error: class, interface, enum, or record expected
-231:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:58: error: class, interface, enum, or record expected
-234:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:59: error: class, interface, enum, or record expected
-237:  /home/runner/work/RupGeyser/RupGeyser/core/src/main/java/org/geysermc/geyser/network/bedrock/UdpPortMux.java:60: error: class, interface, enum, or record expected
-246:BUILD FAILED in 9s
+10:* What went wrong:
+13:   > Could not resolve all artifacts for configuration 'classpath'.
+14:      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.3.0.
+18:            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin-api:2.3.0.
+19:               > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'.
+20:                  > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.0/kotlin-gradle-plugin-api-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+21:      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
+24:         > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0.
+25:            > Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.0/kotlin-gradle-plugin-2.3.0.pom
+26:               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
+27:                  > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.3.0.
+28:                     > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'.
+29:                        > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.0/kotlin-gradle-plugins-bom-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+38:BUILD FAILED in 10s
