@@ -40,7 +40,7 @@ public final class RuppimAnvil implements Listener {
     public RuppimAnvil(JavaPlugin plugin) {
         this.plugin = plugin;
         // по этой строке в консоли видно, что стоит новый jar
-        plugin.getLogger().info("[Anvil] Наковальня Ruppim: без бирки, вместо неё кнопка обычной наковальни");
+        plugin.getLogger().info("[Anvil] Наковальня Ruppim: без бирки, в меню зелий кнопка-наковальня открывает кастомную наковальню");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -57,7 +57,21 @@ public final class RuppimAnvil implements Listener {
         if (menu != null) menu.block = block.getLocation();
     }
 
-    /** Кнопка-наковальня в нашем меню: меню закрывается (предметы возвращаются игроку) и открывается обычная наковальня. */
+    /** Кнопка-наковальня в меню зелий: предметы возвращаются игроку и открывается кастомная наковальня. */
+    private void openCustom(Player player, Menu menu) {
+        if (menu.switching) return;
+        menu.switching = true;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline() || menu.closed) return;
+            close(menu, player);
+            player.closeInventory();
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && !player.isDead()) open(player, false);
+            }, 4L);
+        });
+    }
+
+    /** Кнопка-наковальня в кастомной наковальне: меню закрывается (предметы возвращаются игроку) и открывается обычная наковальня. */
     private void openVanilla(Player player, Menu menu) {
         if (menu.switching) return; // Bedrock на одно нажатие может прислать несколько кликов
         menu.switching = true;
@@ -130,10 +144,11 @@ public final class RuppimAnvil implements Listener {
         if (!(event.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
         int slot = event.getRawSlot();
         // Наковальня-кнопка: срабатывает от любого нажатия (в креативе и у Bedrock тип клика бывает не LEFT)
-        if (slot == HELP && !menu.potions && !menu.closed && event.getWhoClicked() instanceof Player clicker
+        if (slot == HELP && !menu.closed && event.getWhoClicked() instanceof Player clicker
                 && menu.owner.equals(clicker.getUniqueId())) {
             event.setCancelled(true);
-            openVanilla(clicker, menu);
+            if (menu.potions) openCustom(clicker, menu);
+            else openVanilla(clicker, menu);
             return;
         }
         if (event.isShiftClick() && slot >= 0 && !menu.closed && event.getWhoClicked() instanceof Player shifter
@@ -311,9 +326,9 @@ public final class RuppimAnvil implements Listener {
             for (int i = 0; i < inventory.getSize(); i++) {
                 if (i != FIRST && i != SECOND) inventory.setItem(i, pane());
             }
-            inventory.setItem(HELP, potions ? icon(Material.BREWING_STAND, "Положите по зелью в обе пустые ячейки")
+            inventory.setItem(HELP, potions ? icon(Material.ANVIL, "Кастомная наковальня (чары) - нажмите")
                     : icon(Material.ANVIL, "Обычная наковальня (переименовать, чинить)"));
-            inventory.setItem(11, icon(potions ? Material.ANVIL : Material.LIME_STAINED_GLASS_PANE, "+"));
+            inventory.setItem(11, icon(Material.LIME_STAINED_GLASS_PANE, "+"));
             inventory.setItem(13, icon(Material.ARROW, "Результат →"));
             inventory.setItem(RESULT, icon(Material.BARRIER, "Нет результата"));
         }
