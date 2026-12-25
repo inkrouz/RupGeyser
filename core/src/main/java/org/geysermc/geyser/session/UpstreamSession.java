@@ -30,7 +30,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.cloudburstmc.protocol.bedrock.BedrockServerSession;
+import org.cloudburstmc.protocol.bedrock.codec.BedrockCodec;
 import org.cloudburstmc.protocol.bedrock.codec.BedrockCodecHelper;
+import org.cloudburstmc.protocol.bedrock.data.entity.EntityDataMap;
+import org.cloudburstmc.protocol.bedrock.data.entity.EntityFlag;
+import org.cloudburstmc.protocol.bedrock.packet.AddEntityPacket;
+import org.cloudburstmc.protocol.bedrock.packet.AddItemEntityPacket;
+import org.cloudburstmc.protocol.bedrock.packet.AddPlayerPacket;
+import org.cloudburstmc.protocol.bedrock.packet.SetEntityDataPacket;
 import org.cloudburstmc.protocol.bedrock.packet.BedrockPacket;
 import org.geysermc.geyser.network.bedrock.GeyserBedrockPeer;
 
@@ -197,8 +204,61 @@ public class UpstreamSession {
         };
     }
 
+    // флаги сущностей, которых нет в кодеке данной версии (например RENDER_WHEN_INVISIBLE у 1.21.50); считается один раз на протокол
+    private static final java.util.Map<Integer, java.util.Set<EntityFlag>> UNSUPPORTED_FLAGS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private java.util.Set<EntityFlag> findUnsupportedFlags(BedrockCodec codec) {
+        var unsupported = java.util.EnumSet.noneOf(EntityFlag.class);
+        io.netty.buffer.ByteBuf buf = io.netty.buffer.Unpooled.buffer();
+        try {
+            for (EntityFlag flag : EntityFlag.values()) {
+                var probe = new SetEntityDataPacket();
+                probe.getMetadata().setFlag(flag, true);
+                try {
+                    codec.tryEncode(session.getPeer().getCodecHelper(), buf.clear(), probe);
+                } catch (Exception e) {
+                    unsupported.add(flag);
+                }
+            }
+        } finally {
+            buf.release();
+        }
+        return unsupported;
+    }
+
+    /**
+     * Убирает из метаданных флаги, неизвестные версии клиента, иначе кодек кидает
+     * "No id found" и игрока выкидывает. Работает с копией: исходная карта принадлежит сущности.
+     */
+    private void stripUnsupportedFlags(BedrockPacket packet) {
+        EntityDataMap metadata;
+        if (packet instanceof AddEntityPacket add) {
+            metadata = add.getMetadata();
+        } else if (packet instanceof SetEntityDataPacket data) {
+            metadata = data.getMetadata();
+        } else if (packet instanceof AddPlayerPacket player) {
+            metadata = player.getMetadata();
+        } else if (packet instanceof AddItemEntityPacket item) {
+            metadata = item.getMetadata();
+        } else {
+            return;
+        }
+        var codec = session.getCodec();
+        var flags = metadata.getFlags();
+        if (codec == null || flags == null) {
+            return;
+        }
+        var unsupported = UNSUPPORTED_FLAGS.computeIfAbsent(codec.getProtocolVersion(), v -> findUnsupportedFlags(codec));
+        if (!unsupported.isEmpty()) {
+            var copy = new java.util.EnumMap<>(flags);
+            copy.keySet().removeAll(unsupported);
+            metadata.putFlags(copy);
+        }
+    }
+
     public void sendPacket(@NonNull BedrockPacket packet) {
         if (!isClosed() && isSupported(packet) && isEntityEventSupported(packet) && !isDisabledByDiag(packet)) {
+            stripUnsupportedFlags(packet);
             record(packet);
             session.sendPacket(packet);
         }
@@ -206,6 +266,7 @@ public class UpstreamSession {
 
     public void sendPacketImmediately(@NonNull BedrockPacket packet) {
         if (!isClosed() && isSupported(packet) && isEntityEventSupported(packet) && !isDisabledByDiag(packet)) {
+            stripUnsupportedFlags(packet);
             record(packet);
             session.sendPacketImmediately(packet);
         }
@@ -230,6 +291,7 @@ public class UpstreamSession {
         BedrockPacket packet;
         while ((packet = postStartGamePackets.poll()) != null) {
             if (isSupported(packet) && isEntityEventSupported(packet) && !isDisabledByDiag(packet)) {
+                stripUnsupportedFlags(packet);
                 record(packet);
                 session.sendPacket(packet);
             }
