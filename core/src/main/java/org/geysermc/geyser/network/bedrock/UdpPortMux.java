@@ -260,25 +260,50 @@ public final class UdpPortMux {
         if (localAddresses.isEmpty()) {
             throw new IllegalStateException("No usable local IPv4 address found for the shared UDP port");
         }
-        for (InetAddress address : localAddresses) {
-            Channel channel = new Bootstrap()
-                .group(publicGroup)
-                .channel(NioDatagramChannel.class)
-                .option(ChannelOption.SO_RCVBUF, 1 << 21)
-                .option(ChannelOption.SO_SNDBUF, 1 << 21)
-                .handler(new SimpleChannelInboundHandler<DatagramPacket>() {
-                    @Override
-                    protected void channelRead0(ChannelHandlerContext ctx, DatagramPacket p) {
-                        forward(ctx.channel(), p);
-                    }
-                })
-                .bind(new InetSocketAddress(address, port)).sync().channel();
-            publicChannels.add(channel);
-            info("public UDP socket bound on " + address.getHostAddress() + ":" + port
-                + " (RakNet -> " + RAK_HOST + ", NetherNet ICE -> " + ICE_HOST + ")");
+        Exception lastError = null;
+        for (InetAddress address : new ArrayList<>(localAddresses)) {
+            try {
+                publicChannels.add(bindPublic(address));
+                info("public UDP socket bound on " + address.getHostAddress() + ":" + port
+                    + " (RakNet -> " + RAK_HOST + ", NetherNet ICE -> " + ICE_HOST + ")");
+            } catch (Exception e) {
+                // one unusable interface (docker bridge, VPN) must not take the others down with it
+                lastError = e;
+                localAddresses.remove(address);
+                info("could not bind UDP " + address.getHostAddress() + ":" + port + ": " + e);
+            }
+        }
+        if (publicChannels.isEmpty()) {
+            // free the threads, so that nothing is left holding the port before RakNet binds it itself
+            close();
+            throw lastError;
         }
         publicGroup.scheduleAtFixedRate(this::sweep, 5, 5, TimeUnit.SECONDS);
         publicGroup.scheduleAtFixedRate(this::reportStats, 10, 10, TimeUnit.SECONDS);
+    }
+
+    /** Right after a restart the old process may still hold the port for a few seconds, so wait for it. */
+    private Channel bindPublic(InetAddress address) throws Exception {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return new Bootstrap()
+                    .group(publicGroup)
+                    .channel(NioDatagramChannel.class)
+                    .option(ChannelOption.SO_RCVBUF, 1 << 21)
+                    .option(ChannelOption.SO_SNDBUF, 1 << 21)
+                    .handler(new SimpleChannelInboundHandler<DatagramPacket>() {
+                        @Override
+                        protected void channelRead0(ChannelHandlerContext ctx, DatagramPacket p) {
+                            forward(ctx.channel(), p);
+                        }
+                    })
+                    .bind(new InetSocketAddress(address, port)).sync().channel();
+            } catch (Exception e) {
+                if (attempt >= 10) throw e;
+                info("UDP port " + port + " is busy, retry " + attempt + "/10 in 1s");
+                Thread.sleep(1000);
+            }
+        }
     }
 
     /** Local addresses plus (optionally) the public address STUN sees for this very port, as "ip:port" entries. */
@@ -491,7 +516,9 @@ public final class UdpPortMux {
     }
 
     public void close() {
-        publicChannels.forEach(Channel::close);
+        // wait until the sockets are really closed, so that a reload can bind the port again
+        publicChannels.forEach(c -> c.close().awaitUninterruptibly(2, TimeUnit.SECONDS));
+        publicChannels.clear();
         sessions.values().forEach(s -> s.channel.close());
         sessions.clear();
         publicGroup.shutdownGracefully(0, 500, TimeUnit.MILLISECONDS);

@@ -521,6 +521,13 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         GeyserConfig.BedrockConfig.Transport transport = config.bedrock().transport();
         this.geyserServer = null;
         this.netherNetServer = null;
+        logger.info("Network ports: RakNet UDP " + config.bedrock().raknetPort()
+            + ", NetherNet UDP " + (config.bedrock().webrtcPort() == 0 ? config.bedrock().port() : config.bedrock().webrtcPort())
+            + ", signaling TCP " + config.bedrock().signaling().port()
+            + ", transport " + transport.name().toLowerCase(Locale.ROOT));
+        if (config.bedrock().cloneRemotePort() && platformType() != PlatformType.STANDALONE) {
+            logger.warning("\"clone-remote-port\" is enabled: the Bedrock \"port\" from the config is replaced by the Java server port");
+        }
         if (UdpPortMux.enabled(config)) {
             // RakNet and NetherNet share one public UDP port: a relay owns it and hands packets to the right backend
             try {
@@ -686,26 +693,44 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         }
 
         this.geyserServer = new RaknetServer(this, bedrockThreadCount);
-        this.geyserServer.bind(new InetSocketAddress(this.udpMux != null ? UdpPortMux.RAK_HOST : config.bedrock().address(), config.bedrock().raknetPort()))
-            .whenComplete((avoid, throwable) -> {
-                String address = config.bedrock().address();
-                String port = String.valueOf(config.bedrock().raknetPort()); // otherwise we get commas
+        String address = config.bedrock().address();
+        int udpPort = config.bedrock().raknetPort();
+        String port = String.valueOf(udpPort); // otherwise we get commas
+        InetSocketAddress bindAddress = new InetSocketAddress(this.udpMux != null ? UdpPortMux.RAK_HOST : address, udpPort);
 
-                if (throwable == null) {
-                    if ("0.0.0.0".equals(address)) {
-                        // basically just hide it in the log because some people get confused and try to change it
-                        logger.info(GeyserLocale.getLocaleStringLog("geyser.core.start.ip_suppressed", port));
-                    } else {
-                        logger.info(GeyserLocale.getLocaleStringLog("geyser.core.start", address, port));
-                    }
-                } else {
-                    logger.severe(GeyserLocale.getLocaleStringLog("geyser.core.fail", address, port));
-                    if (!"0.0.0.0".equals(address)) {
-                        logger.info(Component.text("Suggestion: try setting `address` under `bedrock` in the Geyser config back to 0.0.0.0", NamedTextColor.GREEN));
-                        logger.info(Component.text("Then, restart this server.", NamedTextColor.GREEN));
+        // Right after a restart the old process may still hold the port for a few seconds, so try more than once
+        for (int attempt = 1; ; attempt++) {
+            try {
+                this.geyserServer.bind(bindAddress).join();
+                break;
+            } catch (Exception e) {
+                if (attempt < 10) {
+                    logger.warning("RakNet: UDP port " + port + " is busy, retry " + attempt + "/10 in 1s");
+                    try {
+                        Thread.sleep(1000);
+                        continue;
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
                     }
                 }
-            }).join();
+                logger.severe(GeyserLocale.getLocaleStringLog("geyser.core.fail", address, port), e);
+                if (!"0.0.0.0".equals(address)) {
+                    logger.info(Component.text("Suggestion: try setting `address` under `bedrock` in the Geyser config back to 0.0.0.0", NamedTextColor.GREEN));
+                    logger.info(Component.text("Then, restart this server.", NamedTextColor.GREEN));
+                }
+                // NetherNet still has to start
+                this.geyserServer.shutdown();
+                this.geyserServer = null;
+                return;
+            }
+        }
+
+        if ("0.0.0.0".equals(address)) {
+            // basically just hide it in the log because some people get confused and try to change it
+            logger.info(GeyserLocale.getLocaleStringLog("geyser.core.start.ip_suppressed", port));
+        } else {
+            logger.info(GeyserLocale.getLocaleStringLog("geyser.core.start", address, port));
+        }
     }
 
     public void disable() {
