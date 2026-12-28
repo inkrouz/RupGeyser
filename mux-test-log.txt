@@ -1,164 +1,164 @@
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:271: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/playerlist/BasicPlayerlistScoreboardTests.java:320: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:271: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/playerlist/BasicPlayerlistScoreboardTests.java:320: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:323: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/playerlist/BasicPlayerlistScoreboardTests.java:335: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:323: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/playerlist/BasicPlayerlistScoreboardTests.java:335: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:359: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:359: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:397: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:397: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:433: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/SidebarTeamColorTests.java:433: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:112: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:112: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:141: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/playerlist/BasicPlayerlistScoreboardTests.java:348: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.REMOVE);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:141: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/playerlist/BasicPlayerlistScoreboardTests.java:348: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.REMOVE);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:147: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:86: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:147: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:86: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:159: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:159: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:165: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:128: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:165: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:128: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:177: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:177: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:186: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:137: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:186: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:137: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:201: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:201: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:211: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:180: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:211: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:180: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:227: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:192: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.REMOVE);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:227: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:236: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:236: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:251: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:251: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:192: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.REMOVE);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:260: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:198: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:260: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:198: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:341: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:241: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:341: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:370: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:370: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.REMOVE);
-                      ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:376: warning: [deprecation] Action in SetScorePacket has been deprecated
-                packet.setAction(SetScorePacket.Action.SET);
-                                               ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:376: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:241: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.SET);
                       ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:388: warning: [deprecation] Action in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:253: warning: [deprecation] Action in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.REMOVE);
                                                ^
-/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/OrderAndLimitSidebarScoreboardTests.java:388: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:253: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
                 packet.setAction(SetScorePacket.Action.REMOVE);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:259: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/VanillaSidebarScoreboardTests.java:259: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:176: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:176: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:233: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:233: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:261: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:261: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:304: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:304: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:327: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.REMOVE);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:327: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.REMOVE);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:333: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:333: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:355: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.REMOVE);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:355: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.REMOVE);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:361: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:361: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:383: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.REMOVE);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:383: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.REMOVE);
+                      ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:389: warning: [deprecation] Action in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
+                                               ^
+/home/runner/work/RupGeyser/RupGeyser/core/src/test/java/org/geysermc/geyser/scoreboard/network/sidebar/BasicSidebarScoreboardTests.java:389: warning: [deprecation] setAction(Action) in SetScorePacket has been deprecated
+                packet.setAction(SetScorePacket.Action.SET);
                       ^
 Note: Some input files additionally use or override a deprecated API.
 100 warnings
-Class dependency analysis for incremental compilation took 0.055 secs.
-Created classpath snapshot for incremental compilation in 1.529 secs.
-Stored cache entry for task ':core:compileTestJava' with cache key 1b4ce634ff8cb407a99425a7b20ffd4d
-Resolve mutations for :core:testClasses (Thread[#67,Execution worker Thread 2,5,main]) started.
-:core:testClasses (Thread[#67,Execution worker Thread 2,5,main]) started.
+Class dependency analysis for incremental compilation took 0.032 secs.
+Created classpath snapshot for incremental compilation in 0.915 secs.
+Stored cache entry for task ':core:compileTestJava' with cache key a8e92a2b1df75a8144573a94506d90fe
+Resolve mutations for :core:testClasses (Thread[#65,included builds,5,main]) started.
+:core:testClasses (Thread[#65,included builds,5,main]) started.
 
 > Task :core:testClasses
 Skipping task ':core:testClasses' as it has no actions.
-Resolve mutations for :core:test (Thread[#67,Execution worker Thread 2,5,main]) started.
-:core:test (Thread[#67,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :core:test (Thread[#65,included builds,5,main]) started.
+:core:test (Thread[#65,included builds,5,main]) started.
 Gradle Test Executor 1 started executing tests.
 
 > Task :core:test
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download10450407869040911796bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download18077227810295865641bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download13906034096983486470bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download12386042183880204015bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download6611618523198680546bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download10511263291583576441bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download3727923426125830708bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download14940810098012737716bin
-Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download9090450368051812154bin
-Build cache key for task ':core:test' is 62a0db46328fa8e610cda010cd8ff6f7
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download18258451809022644785bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download18304175541752319100bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download17123249786063065911bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download9058199435491016426bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.pom to /home/runner/.gradle/.tmp/gradle_download18324869403958490844bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.module to /home/runner/.gradle/.tmp/gradle_download6167818447256015341bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/jupiter/junit-jupiter-engine/6.0.0/junit-jupiter-engine-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download4491799486151305398bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-engine/6.0.0/junit-platform-engine-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download15843984276405353397bin
+Downloading https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/6.0.0/junit-platform-launcher-6.0.0.jar to /home/runner/.gradle/.tmp/gradle_download9773854410571870312bin
+Build cache key for task ':core:test' is b4bd6e74e50b45ddcf63c36e81d1ab84
 Task ':core:test' is not up-to-date because:
   No history is available.
-Starting process 'Gradle Test Executor 1'. Working directory: /home/runner/work/RupGeyser/RupGeyser/core Command: /usr/lib/jvm/temurin-21-jdk-amd64/bin/java -Dorg.gradle.internal.worker.tmpdir=/home/runner/work/RupGeyser/RupGeyser/core/build/tmp/test/work @/home/runner/.gradle/.tmp/gradle-worker-classpath7546924554838271186txt -Xmx512m -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 1'
+Starting process 'Gradle Test Executor 1'. Working directory: /home/runner/work/RupGeyser/RupGeyser/core Command: /usr/lib/jvm/temurin-21-jdk-amd64/bin/java -Dorg.gradle.internal.worker.tmpdir=/home/runner/work/RupGeyser/RupGeyser/core/build/tmp/test/work @/home/runner/.gradle/.tmp/gradle-worker-classpath5124839808885837243txt -Xmx512m -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 1'
 Successfully started process 'Gradle Test Executor 1'
 
 TcpDemuxHandlerTest > tlsIsRelayedAsItIs() STANDARD_ERROR
@@ -181,9 +181,9 @@ Gradle Test Executor 1 finished executing tests.
 
 10 tests completed, 1 failed
 Generating HTML test report...
-Finished generating test html results (0.031 secs) into: /home/runner/work/RupGeyser/RupGeyser/core/build/reports/tests/test
-Finished generating test XML results (0.024 secs) into: /home/runner/work/RupGeyser/RupGeyser/core/build/test-results/test
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798463246826.json
+Finished generating test html results (0.021 secs) into: /home/runner/work/RupGeyser/RupGeyser/core/build/reports/tests/test
+Finished generating test XML results (0.012 secs) into: /home/runner/work/RupGeyser/RupGeyser/core/build/test-results/test
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798468345147.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/RupGeyser/RupGeyser/build/reports/problems/problems-report.html
 
@@ -196,5 +196,5 @@ Execution failed for task ':core:test'.
 * Try:
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
-BUILD FAILED in 30s
+BUILD FAILED in 26s
 27 actionable tasks: 4 executed, 23 up-to-date
