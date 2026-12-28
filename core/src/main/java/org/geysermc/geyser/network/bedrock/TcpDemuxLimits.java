@@ -54,7 +54,7 @@ public final class TcpDemuxLimits {
     }
 
     public TcpDemuxLimits() {
-        this(24, 2048, 30, 3.0);
+        this(64, 2048, 120, 20.0); // many players may share one address (NAT, hosting proxy)
     }
 
     public TcpDemuxLimits(int maxPerIp, int maxGlobal, int burst, double refillPerSecond) {

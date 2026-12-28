@@ -312,7 +312,9 @@ public final class UdpPortMux {
         for (InetAddress a : localAddresses) {
             result.add(a.getHostAddress() + ":" + port);
         }
-        if (useStun) {
+        // Right after a restart STUN may not answer. Without the public address players get "Door", so ask again
+        boolean havePublic = localAddresses.stream().anyMatch(UdpPortMux::isPublic);
+        for (int attempt = 1; useStun && attempt <= 3; attempt++) {
             List<CompletableFuture<InetSocketAddress>> futures = new ArrayList<>();
             for (Channel channel : publicChannels) {
                 for (String server : STUN_SERVERS) {
@@ -329,8 +331,20 @@ public final class UdpPortMux {
                     // that server did not answer: the others may
                 }
             }
+            if (havePublic || result.size() > localAddresses.size()) break;
+            info("STUN did not answer, attempt " + attempt + "/3");
+        }
+        if (useStun && !havePublic && result.size() == localAddresses.size()) {
+            info("public address is unknown: players from the internet may get \"Door\". "
+                + "Set \"advertise-addresses\" in the Geyser config to your public ip:port");
         }
         this.advertised = List.copyOf(result);
+    }
+
+    private static boolean isPublic(InetAddress a) {
+        byte[] b = a.getAddress();
+        boolean carrierNat = b.length == 4 && (b[0] & 0xff) == 100 && (b[1] & 0xc0) == 64;
+        return !a.isSiteLocalAddress() && !a.isLoopbackAddress() && !a.isLinkLocalAddress() && !carrierNat;
     }
 
     public List<String> advertisedAddresses() {

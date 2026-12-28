@@ -201,6 +201,7 @@ public final class TcpDemuxHandler extends ChannelInboundHandlerAdapter {
     private void startRelay(ChannelHandlerContext ctx, boolean http) {
         InetAddress ip = remoteIp(ctx);
         if (ip == null || !limits.acquire(ip)) {
+            log("connection limit reached for " + ipString(ctx) + ", closed");
             ctx.close();
             return;
         }
