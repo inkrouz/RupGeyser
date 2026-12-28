@@ -8,7 +8,7 @@ MC=26.3
 URL=$(curl -fsS -A rupgeyser-ci "https://fill.papermc.io/v3/projects/paper/versions/$MC/builds/latest" | jq -r '.downloads["server:default"].url')
 curl -fsSL -A rupgeyser-ci -o paper.jar "$URL"
 echo eula=true > eula.txt
-printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenforce-secure-profile=false\n' > server.properties
+printf 'online-mode=false\nwhite-list=false\nenforce-whitelist=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenforce-secure-profile=false\n' > server.properties
 
 start() {
   rm -f in; mkfifo in

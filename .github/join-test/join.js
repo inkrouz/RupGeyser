@@ -32,6 +32,8 @@ client.once('resource_packs_info', info => {
     setTimeout(() => client.queue('request_chunk_radius', { chunk_radius: 8, max_radius: 8 }), 500)
   })
   if (mode === 'skip' || packs.length === 0) return reply('completed')
+  // библиотека читает UUID без перестановки байт, как у Bedrock: берём настоящий UUID из content_identity
+  packs.forEach(p => { p.uuid = p.content_identity })
   const pending = new Map()
   client.on('resource_pack_data_info', d => {
     log('data_info', d.pack_id, 'chunks', d.chunk_count, 'size', String(d.size))
