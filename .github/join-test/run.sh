@@ -12,7 +12,7 @@ printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nenfo
 
 start() {
   rm -f in; mkfifo in
-  java -Xmx2G -jar paper.jar --nogui < in > "$1" 2>&1 &
+  java -Xmx2G -DGeyser.RakSendCookie=false -jar paper.jar --nogui < in > "$1" 2>&1 &
   PID=$!; exec 3> in
   for i in $(seq 1 180); do grep -q 'Done (' "$1" && return 0; kill -0 $PID 2>/dev/null || return 1; sleep 2; done
   return 1
