@@ -26,7 +26,7 @@ cp $CFG $OUT/geyser-config.yml
 
 start $OUT/server.log || echo "сервер не стартовал"
 cd "$HERE"
-npm install --ignore-scripts bedrock-protocol >/dev/null 2>&1
-for mode in skip download; do timeout 90 node join.js $mode 2>&1 | head -c 200000 > $OUT/client-$mode.log; sleep 5; done
+npm install bedrock-protocol > $OUT/npm.log 2>&1
+for mode in skip download; do timeout 90 node join.js $mode 2>&1 | head -c 200000 > $OUT/client-$mode.log; sleep 20; done
 cd $RUN; stop
 grep -h -E 'RESULT|SPAWNED|KICK|ERROR' $OUT/client-*.log

@@ -7,8 +7,9 @@ const log = (...a) => console.log(`[${mode}]`, ...a)
 const counts = {}
 let spawned = false
 
+process.on('uncaughtException', e => log('UNCAUGHT', e.message))
 const client = new Client({ host: '127.0.0.1', port: 19132, username: 'Tester_' + mode, version, offline: true,
-  raknetBackend: 'jsp-raknet', connectTimeout: 20000, autoInitPlayer: true })
+  raknetBackend: 'raknet-native', connectTimeout: 20000, autoInitPlayer: true })
 
 client.on('packet', ({ data }) => {
   counts[data.name] = (counts[data.name] || 0) + 1
@@ -53,5 +54,6 @@ client.once('resource_packs_info', info => {
 client.connect()
 setTimeout(() => {
   log('RESULT spawned=' + spawned, JSON.stringify(counts))
-  process.exit(0)
+  try { client.disconnect() } catch (e) {}
+  setTimeout(() => process.exit(0), 2000)
 }, 40000)
