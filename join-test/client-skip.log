@@ -39,43 +39,12 @@
 [skip] <- available_commands
 [skip] <- unlocked_recipes
 [skip] <- player_list
-[skip] ERROR Error: Checksum mismatch 0fa51580343f94eb != b3cee16e41eaf57c
-    at Decipheriv.verify (/home/runner/work/RupGeyser/RupGeyser/.github/join-test/node_modules/bedrock-protocol/src/transforms/encryption.js:71:28)
-    at Decipheriv.emit (node:events:519:28)
-    at addChunk (node:internal/streams/readable:561:12)
-    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
-    at Readable.push (node:internal/streams/readable:392:5)
-    at Decipheriv._transform (node:internal/crypto/cipher:150:8)
-    at Transform._write (node:internal/streams/transform:171:8)
-    at writeOrBuffer (node:internal/streams/writable:572:12)
-    at _write (node:internal/streams/writable:501:10)
-    at Writable.write (node:internal/streams/writable:510:10)
+[skip] <- add_entity
+[skip] <- move_entity_delta
+[skip] <- move_entity
+[skip] <- play_sound
+[skip] <- remove_entity
+[skip] <- entity_event
+[skip] <- update_block
+[skip] RESULT spawned=true {"network_settings":1,"server_to_client_handshake":1,"play_status":2,"resource_packs_info":1,"jigsaw_structure_data":1,"start_game":1,"sync_entity_property":12,"item_component":1,"level_chunk":474,"biome_definition_list":1,"available_entity_identifiers":1,"camera_presets":1,"creative_content":1,"set_commands_enabled":1,"update_attributes":252,"game_rules_changed":5,"set_time":3,"crafting_data":3,"set_entity_data":89,"chunk_radius_update":3,"set_difficulty":1,"update_adventure_settings":2,"update_abilities":2,"player_hotbar":1,"trim_data":1,"respawn":1,"move_player":2,"set_entity_motion":3778,"network_chunk_publisher_update":1,"set_spawn_position":2,"level_event":4,"inventory_slot":10,"inventory_content":8,"text":1,"available_commands":1,"unlocked_recipes":1,"player_list":2,"add_entity":70,"move_entity_delta":8984,"move_entity":464,"play_sound":53,"remove_entity":9,"entity_event":1,"update_block":2}
 [skip] CLOSE
-node:events:497
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: Checksum mismatch 01318049692e26d8 != e6d2ce7d2e177e8a
-    at Decipheriv.verify (/home/runner/work/RupGeyser/RupGeyser/.github/join-test/node_modules/bedrock-protocol/src/transforms/encryption.js:71:28)
-    at Decipheriv.emit (node:events:519:28)
-    at addChunk (node:internal/streams/readable:561:12)
-    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
-    at Readable.push (node:internal/streams/readable:392:5)
-    at Decipheriv._transform (node:internal/crypto/cipher:150:8)
-    at Transform._write (node:internal/streams/transform:171:8)
-    at writeOrBuffer (node:internal/streams/writable:572:12)
-    at _write (node:internal/streams/writable:501:10)
-    at Writable.write (node:internal/streams/writable:510:10)
-Emitted 'error' event on Client instance at:
-    at Decipheriv.verify (/home/runner/work/RupGeyser/RupGeyser/.github/join-test/node_modules/bedrock-protocol/src/transforms/encryption.js:71:14)
-    at Decipheriv.emit (node:events:519:28)
-    at addChunk (node:internal/streams/readable:561:12)
-    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
-    at Readable.push (node:internal/streams/readable:392:5)
-    at Decipheriv._transform (node:internal/crypto/cipher:150:8)
-    at Transform._write (node:internal/streams/transform:171:8)
-    at writeOrBuffer (node:internal/streams/writable:572:12)
-    at _write (node:internal/streams/writable:501:10)
-    at Writable.write (node:internal/streams/writable:510:10)
-
-Node.js v22.24.0
