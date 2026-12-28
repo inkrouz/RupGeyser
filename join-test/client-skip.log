@@ -1,0 +1,6 @@
+[skip] ERROR Error: Connect timed out
+    at Timeout._onTimeout (/home/runner/work/RupGeyser/RupGeyser/.github/join-test/node_modules/bedrock-protocol/src/client.js:130:28)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+Server closed connection: undefined
+[skip] RESULT spawned=false {}
