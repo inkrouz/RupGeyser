@@ -530,14 +530,15 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         }
         if (UdpPortMux.enabled(config)) {
             // RakNet and NetherNet share one public UDP port: a relay owns it and hands packets to the right backend
+            UdpPortMux mux = new UdpPortMux(config.bedrock().raknetPort());
             try {
-                UdpPortMux mux = new UdpPortMux(config.bedrock().raknetPort());
                 mux.bind(config.bedrock().address());
                 mux.discoverAdvertised(config.bedrock().signaling().stunDiscovery());
                 this.udpMux = mux;
                 logger.info("Shared UDP port " + config.bedrock().raknetPort() + " for RakNet + NetherNet. Advertised: "
                     + String.join(", ", mux.advertisedAddresses()));
             } catch (Exception e) {
+                closeSafely("shared UDP port", mux::close);
                 this.udpMux = null;
                 logger.severe("Could not start the shared UDP port, RakNet and NetherNet need separate ports", e);
             }
@@ -704,8 +705,8 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
                 this.geyserServer.bind(bindAddress).join();
                 break;
             } catch (Exception e) {
-                if (attempt < 10) {
-                    logger.warning("RakNet: UDP port " + port + " is busy, retry " + attempt + "/10 in 1s");
+                if (attempt < 30) {
+                    logger.warning("RakNet: UDP port " + port + " is busy, retry " + attempt + "/30 in 1s");
                     try {
                         Thread.sleep(1000);
                         continue;
@@ -745,9 +746,7 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         runIfNonNull(metrics, MetricsBase::shutdown);
         runIfNonNull(scheduledThread, ScheduledExecutorService::shutdown);
         runIfNonNull(scoreboardUpdater, ScoreboardUpdater::shutdown);
-        runIfNonNull(netherNetServer, NetherNetServer::shutdown);
-        runIfNonNull(geyserServer, RaknetServer::shutdown);
-        runIfNonNull(udpMux, UdpPortMux::close);
+        closeNetwork();
         SkinProvider.shutdown();
         runIfNonNull(skinUploader, FloodgateSkinUploader::close);
         runIfNonNull(newsHandler, NewsHandler::shutdown);
@@ -764,6 +763,24 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         CodeOfConductManager.trySave();
 
         this.setEnabled(false);
+    }
+
+    /** Releases every port. One failing part must not leave the others bound. */
+    private void closeNetwork() {
+        closeSafely("NetherNet", () -> runIfNonNull(netherNetServer, NetherNetServer::shutdown));
+        closeSafely("RakNet", () -> runIfNonNull(geyserServer, RaknetServer::shutdown));
+        closeSafely("shared UDP port", () -> runIfNonNull(udpMux, UdpPortMux::close));
+        netherNetServer = null;
+        geyserServer = null;
+        udpMux = null;
+    }
+
+    private void closeSafely(String name, Runnable close) {
+        try {
+            close.run();
+        } catch (Throwable e) {
+            getLogger().severe("Could not close " + name, e);
+        }
     }
 
     public void shutdown() {
@@ -897,10 +914,16 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
             throw new RuntimeException("Geyser has not been loaded yet!");
         }
 
-        if (getInstance().isReloading()) {
-            instance.startInstance();
-        } else {
-            instance.initialize();
+        try {
+            if (getInstance().isReloading()) {
+                instance.startInstance();
+            } else {
+                instance.initialize();
+            }
+        } catch (Throwable e) {
+            // a half-started instance is never disabled later, so free its ports now
+            instance.closeNetwork();
+            throw e;
         }
         instance.setEnabled(true);
     }

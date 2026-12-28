@@ -299,8 +299,8 @@ public final class UdpPortMux {
                     })
                     .bind(new InetSocketAddress(address, port)).sync().channel();
             } catch (Exception e) {
-                if (attempt >= 10) throw e;
-                info("UDP port " + port + " is busy, retry " + attempt + "/10 in 1s");
+                if (attempt >= 30) throw e;
+                info("UDP port " + port + " is busy, retry " + attempt + "/30 in 1s");
                 Thread.sleep(1000);
             }
         }

@@ -743,15 +743,15 @@ public final class NetherNetServer implements EventRegistrar {
         refreshProviderStatus();
     }
 
-    /** Waits up to 10s for the TCP port, which the previous process may still hold right after a restart. */
+    /** Waits up to 30s for the TCP port, which the previous process may still hold right after a restart. */
     private void awaitTcpPort(InetSocketAddress address) throws InterruptedException {
-        for (int attempt = 1; attempt <= 10; attempt++) {
+        for (int attempt = 1; attempt <= 30; attempt++) {
             try (java.net.ServerSocket socket = new java.net.ServerSocket()) {
                 socket.setReuseAddress(true);
                 socket.bind(address);
                 return;
             } catch (IOException e) {
-                logger().warning("Signaling: TCP port " + address.getPort() + " is busy, retry " + attempt + "/10 in 1s");
+                logger().warning("Signaling: TCP port " + address.getPort() + " is busy, retry " + attempt + "/30 in 1s");
                 Thread.sleep(1000);
             }
         }
