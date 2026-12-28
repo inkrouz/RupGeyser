@@ -1,6 +1,12 @@
-[skip] ERROR Error: Connect timed out
-    at Timeout._onTimeout (/home/runner/work/RupGeyser/RupGeyser/.github/join-test/node_modules/bedrock-protocol/src/client.js:130:28)
-    at listOnTimeout (node:internal/timers:585:17)
-    at process.processTimers (node:internal/timers:521:7)
+[skip] <- network_settings
+[skip] <- server_to_client_handshake
+[skip] <- play_status
+[skip] play_status login_success
+[skip] <- resource_packs_info
+[skip] packs {"must_accept":true,"has_addons":false,"has_scripts":false,"world_template":{"uuid":"00000000-0000-0000-0000-000000000000","version":""},"texture_packs":[{"uuid":"1f457100-e612-2922-b614-b84624d4d184","version":"1.0.13","size":[0,2441],"content_key":"","sub_pack_name":"","content_identity":"222912e6-0071-451f-84d1-d42446b814b6","has_scripts":false,"addon_pack":false,"rtx_enabled":false,"cdn_url":""},{"uuid":"b0453084-3d39-5422-65c7-287839bd8a83","version":"1.1.5","size":[0,146304],"content_key":"","sub_pack_name":"","content_identity":"2254393d-8430-45b0-838a-bd397828c765","has_scripts":false,"addon_pack":false,"rtx_enabled":false,"cdn_url":""},{"uuid":"6d412a57-7f42-f021-a30f-cbbed9c50ea9","version":"1.1.0","size":[0,3980],"content_key":"","sub_pack_name":"","content_identity":"21f0427f-572a-416d-a90e-c5d9becb0fa3","has_scripts":false,"addon_pack":false,"rtx_enabled":false,"cdn_url":""}]}
+[skip] <- disconnect
+Server requested disconnect: You are not whitelisted on this server!
+[skip] KICK {"reason":"unknown","hide_disconnect_reason":false,"message":"You are not whitelisted on this server!","filtered_message":""}
+[skip] CLOSE
 Server closed connection: undefined
-[skip] RESULT spawned=false {}
+[skip] RESULT spawned=false {"network_settings":1,"server_to_client_handshake":1,"play_status":1,"resource_packs_info":1,"disconnect":1}
