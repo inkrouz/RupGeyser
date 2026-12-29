@@ -8,6 +8,14 @@ permissions:
 jobs:
   join:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - { case: cookie, transport: raknet, webrtc: 0, cookie: 'true' }
+          - { case: both-same-port, transport: both, webrtc: 0, cookie: 'true' }
+          - { case: nethernet, transport: nethernet, webrtc: 0, cookie: 'true' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -32,6 +40,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Join with a 1.21.50 client
+        env:
+          CASE: ${{ matrix.case }}
+          TRANSPORT: ${{ matrix.transport }}
+          WEBRTC: ${{ matrix.webrtc }}
+          COOKIE: ${{ matrix.cookie }}
         run: bash .github/join-test/run.sh bootstrap/spigot/build/libs/Geyser-Spigot.jar
       - name: Publish logs
         if: always()
@@ -39,8 +52,8 @@ jobs:
         run: |
           [ -d /tmp/join ] || exit 0
           git clone -q --branch ci-logs --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/logs
-          mkdir -p /tmp/logs/join-test
-          for f in /tmp/join/*; do tail -c 300000 "$f" > "/tmp/logs/join-test/$(basename "$f")"; done
+          mkdir -p /tmp/logs/join-test/${{ matrix.case }}
+          for f in /tmp/join/${{ matrix.case }}/*; do tail -c 300000 "$f" > "/tmp/logs/join-test/${{ matrix.case }}/$(basename "$f")"; done
           cd /tmp/logs
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -q -m "join test ${{ github.sha }}" && git push -q origin ci-logs
