@@ -1,0 +1,56 @@
+[download] <- network_settings
+[download] <- server_to_client_handshake
+[download] <- play_status
+[download] play_status login_success
+[download] <- resource_packs_info
+[download] packs {"must_accept":true,"has_addons":false,"has_scripts":false,"world_template":{"uuid":"00000000-0000-0000-0000-000000000000","version":""},"texture_packs":[{"uuid":"1f457100-e612-2922-b614-b84624d4d184","version":"1.0.13","size":[0,2441],"content_key":"","sub_pack_name":"","content_identity":"222912e6-0071-451f-84d1-d42446b814b6","has_scripts":false,"addon_pack":false,"rtx_enabled":false,"cdn_url":""},{"uuid":"b0453084-3d39-5422-65c7-287839bd8a83","version":"1.1.5","size":[0,146304],"content_key":"","sub_pack_name":"","content_identity":"2254393d-8430-45b0-838a-bd397828c765","has_scripts":false,"addon_pack":false,"rtx_enabled":false,"cdn_url":""},{"uuid":"6d412a57-7f42-f021-a30f-cbbed9c50ea9","version":"1.1.0","size":[0,3980],"content_key":"","sub_pack_name":"","content_identity":"21f0427f-572a-416d-a90e-c5d9becb0fa3","has_scripts":false,"addon_pack":false,"rtx_enabled":false,"cdn_url":""}]}
+[download] <- resource_pack_data_info
+[download] data_info 222912e6-0071-451f-84d1-d42446b814b6_1.0.13 chunks 1 size 2441
+[download] <- resource_pack_chunk_data
+[download] data_info 2254393d-8430-45b0-838a-bd397828c765_1.1.5 chunks 1 size 146304
+[download] data_info 21f0427f-572a-416d-a90e-c5d9becb0fa3_1.1.0 chunks 1 size 3980
+[download] <- resource_pack_stack
+[download] <- jigsaw_structure_data
+[download] <- start_game
+[download] <- sync_entity_property
+[download] <- item_component
+[download] <- level_chunk
+[download] <- biome_definition_list
+[download] <- available_entity_identifiers
+[download] <- camera_presets
+[download] <- creative_content
+[download] SPAWNED
+[download] play_status player_spawn
+[download] <- set_commands_enabled
+[download] <- update_attributes
+[download] <- game_rules_changed
+[download] <- set_time
+[download] <- crafting_data
+[download] <- set_entity_data
+[download] <- chunk_radius_update
+[download] <- set_difficulty
+[download] <- update_adventure_settings
+[download] <- update_abilities
+[download] <- player_hotbar
+[download] <- trim_data
+[download] <- respawn
+[download] <- move_player
+[download] <- set_entity_motion
+[download] <- network_chunk_publisher_update
+[download] <- set_spawn_position
+[download] <- level_event
+[download] <- inventory_slot
+[download] <- inventory_content
+[download] <- text
+[download] <- available_commands
+[download] <- unlocked_recipes
+[download] <- player_list
+[download] <- add_entity
+[download] <- move_entity_delta
+[download] <- play_sound
+[download] <- move_entity
+[download] <- remove_entity
+[download] <- update_block
+[download] <- update_subchunk_blocks
+[download] RESULT spawned=true {"network_settings":1,"server_to_client_handshake":1,"play_status":2,"resource_packs_info":1,"resource_pack_data_info":3,"resource_pack_chunk_data":3,"resource_pack_stack":1,"jigsaw_structure_data":1,"start_game":1,"sync_entity_property":12,"item_component":1,"level_chunk":402,"biome_definition_list":1,"available_entity_identifiers":1,"camera_presets":1,"creative_content":1,"set_commands_enabled":1,"update_attributes":191,"game_rules_changed":5,"set_time":3,"crafting_data":3,"set_entity_data":66,"chunk_radius_update":4,"set_difficulty":1,"update_adventure_settings":2,"update_abilities":2,"player_hotbar":1,"trim_data":1,"respawn":1,"move_player":4,"set_entity_motion":3511,"network_chunk_publisher_update":1,"set_spawn_position":2,"level_event":4,"inventory_slot":10,"inventory_content":8,"text":1,"available_commands":1,"unlocked_recipes":1,"player_list":2,"add_entity":54,"move_entity_delta":9633,"play_sound":59,"move_entity":291,"remove_entity":2,"update_block":176,"update_subchunk_blocks":2}
+[download] CLOSE
