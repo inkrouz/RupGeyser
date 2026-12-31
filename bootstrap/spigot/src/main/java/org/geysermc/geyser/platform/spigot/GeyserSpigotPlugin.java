@@ -464,6 +464,11 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
         if (geyser != null) {
             geyser.disable();
         }
+        // A reload may change the signaling port or the transport: the next enable installs it again
+        if (tcpShare != null) {
+            tcpShare.uninstall();
+            tcpShare = null;
+        }
     }
 
     @Override

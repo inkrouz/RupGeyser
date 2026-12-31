@@ -528,6 +528,14 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
         if (config.bedrock().cloneRemotePort() && platformType() != PlatformType.STANDALONE) {
             logger.warning("\"clone-remote-port\" is enabled: the Bedrock \"port\" from the config is replaced by the Java server port");
         }
+        // An address this machine does not hold (a host's public IP, say) would leave every port unbound
+        String bindTo = config.bedrock().address();
+        try (java.net.DatagramSocket probe = new java.net.DatagramSocket(new InetSocketAddress(bindTo, 0))) {
+            logger.debug("Bedrock address " + bindTo + " can be bound");
+        } catch (Exception e) {
+            logger.warning("Cannot listen on the Bedrock \"address\" " + bindTo + " (" + e.getMessage() + "), using 0.0.0.0 instead");
+            config.bedrock().address("0.0.0.0");
+        }
         if (UdpPortMux.enabled(config)) {
             // RakNet and NetherNet share one public UDP port: a relay owns it and hands packets to the right backend
             UdpPortMux mux = new UdpPortMux(config.bedrock().raknetPort());
