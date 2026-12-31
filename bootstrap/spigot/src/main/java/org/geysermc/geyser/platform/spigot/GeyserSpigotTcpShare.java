@@ -56,7 +56,7 @@ public final class GeyserSpigotTcpShare {
     private final List<Runnable> undo = new ArrayList<>();
 
     @SuppressWarnings("unchecked")
-    public boolean install(GeyserLogger logger) {
+    public boolean install(GeyserLogger logger, int signalingPort) {
         try {
             Class<?> serverClazz = Class.forName("net.minecraft.server.MinecraftServer");
             Object server = serverClazz.getDeclaredMethod("getServer").invoke(null);
@@ -87,8 +87,18 @@ public final class GeyserSpigotTcpShare {
             }
 
             int internal = SharedTcpPort.reservePort();
-            InetSocketAddress backend = new InetSocketAddress(InetAddress.getLoopbackAddress(), internal);
             int javaPort = -1;
+            for (ChannelFuture future : listening) {
+                if (future.channel().localAddress() instanceof InetSocketAddress address) {
+                    javaPort = address.getPort();
+                    break;
+                }
+            }
+            // Signaling on its own port does not listen on the internal one: relay to where it really is
+            if (javaPort != -1 && signalingPort != javaPort) {
+                internal = signalingPort;
+            }
+            InetSocketAddress backend = new InetSocketAddress(InetAddress.getLoopbackAddress(), internal);
             for (ChannelFuture future : new ArrayList<>(listening)) {
                 Channel channel = future.channel();
                 if (!(channel instanceof ServerSocketChannel)) continue;

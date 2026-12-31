@@ -227,6 +227,16 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
 
     private boolean potionStackListenerRegistered;
 
+    /** The TCP port built-in signaling is going to use, resolved the same way GeyserImpl does it. */
+    private int signalingPort() {
+        int port = Integer.getInteger("geyserSignalingPort", 0);
+        String env = System.getenv("GEYSER_SIGNALING_PORT");
+        if (port == 0 && env != null && env.matches("\\d{1,5}")) port = Integer.parseInt(env);
+        if (port == 0) port = geyserConfig.bedrock().signaling().port();
+        if (port == 0) port = geyserConfig.bedrock().cloneRemotePort() ? Bukkit.getPort() : geyserConfig.bedrock().port();
+        return port;
+    }
+
     public void onGeyserEnable() {
         // Configs are loaded once early - so we can create the logger, then load extensions and finally register
         // extension commands in #onEnable. To ensure reloading geyser also reloads the geyser config, this exists
@@ -242,7 +252,7 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
         if (tcpShare == null && !"false".equalsIgnoreCase(System.getProperty("geyserSharedTcp"))
             && (geyserConfig.bedrock().transport().nethernet() || !System.getProperty("geyserTransport", "").isEmpty())) {
             GeyserSpigotTcpShare share = new GeyserSpigotTcpShare();
-            if (share.install(geyserLogger)) {
+            if (share.install(geyserLogger, signalingPort())) {
                 tcpShare = share;
             }
         }
