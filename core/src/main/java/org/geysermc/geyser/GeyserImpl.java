@@ -82,6 +82,7 @@ import org.geysermc.geyser.extension.GeyserExtensionManager;
 import org.geysermc.geyser.impl.MinecraftVersionImpl;
 import org.geysermc.geyser.level.BedrockDimension;
 import org.geysermc.geyser.level.WorldManager;
+import org.geysermc.geyser.network.BedrockPorts;
 import org.geysermc.geyser.network.RaknetServer;
 import org.geysermc.geyser.network.bedrock.UdpPortMux;
 import org.geysermc.geyser.network.bedrock.GameProtocol;
@@ -346,10 +347,13 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
             return;
         }
 
-        String geyserUdpPort = System.getProperty("geyserUdpPort", "");
-        String pluginUdpPort = geyserUdpPort.isEmpty() ? System.getProperty("pluginUdpPort", "") : geyserUdpPort;
+        String pluginUdpPort = BedrockPorts.hostUdpPort();
         if ("-1".equals(pluginUdpPort)) {
             throw new UnsupportedOperationException("This hosting/service provider does not support applications running on the UDP port");
+        }
+        if (!pluginUdpPort.isEmpty() && !"server".equals(pluginUdpPort) && BedrockPorts.parse(pluginUdpPort) == 0) {
+            logger.error("Invalid UDP port from the host: " + pluginUdpPort + "! Defaulting to the configured port.");
+            pluginUdpPort = "";
         }
         boolean portPropertyApplied = false;
         boolean udpPortPropertyApplied = false;
@@ -376,18 +380,12 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
                 config.java().port(javaPort);
             }
 
-            boolean forceMatchServerPort = "server".equals(pluginUdpPort);
-            if ((config.bedrock().cloneRemotePort() || forceMatchServerPort) && javaPort != -1) {
-                config.bedrock().port(javaPort);
-                if (forceMatchServerPort) {
-                    if (geyserUdpPort.isEmpty()) {
-                        logger.info("Port set from system generic property to match Java server.");
-                    } else {
-                        logger.info("Port set from system property to match Java server.");
-                    }
-                    portPropertyApplied = true;
-                    udpPortPropertyApplied = true;
-                }
+            config.bedrock().port(BedrockPorts.bedrockPort(pluginUdpPort, config.bedrock().port(),
+                config.bedrock().cloneRemotePort(), javaPort));
+            if ("server".equals(pluginUdpPort) && javaPort != -1) {
+                logger.info("Port set from system property to match Java server: " + javaPort);
+                portPropertyApplied = true;
+                udpPortPropertyApplied = true;
             }
 
             if ("server".equals(pluginUdpAddress)) {
@@ -399,17 +397,10 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
                 config.bedrock().address(pluginUdpAddress);
             }
 
-            if (!portPropertyApplied && !pluginUdpPort.isEmpty()) {
-                int port = Integer.parseInt(pluginUdpPort);
-                config.bedrock().port(port);
-                if (geyserUdpPort.isEmpty()) {
-                    logger.info("Port set from generic system property: " + port);
-                } else {
-                    logger.info("Port set from system property: " + port);
-                }
+            if (!portPropertyApplied && BedrockPorts.parse(pluginUdpPort) != 0) {
+                logger.info("Port set from system property: " + config.bedrock().port());
                 udpPortPropertyApplied = true;
             }
-
 
             if (platformType() != PlatformType.VIAPROXY) {
                 boolean floodgatePresent = bootstrap.testFloodgatePluginPresent();
@@ -668,12 +659,8 @@ public class GeyserImpl implements GeyserApi, EventRegistrar {
      * @return the port, or 0 when the property is unset or does not hold a valid port
      */
     private static int portProperty(String property, String description, GeyserLogger logger) {
-        String value = System.getProperty(property, "");
-        if (value.isEmpty()) {
-            // Hosts that cannot set JVM flags can use an environment variable, e.g. GEYSER_SIGNALING_PORT
-            String env = System.getenv(property.replaceAll("([a-z])([A-Z])", "$1_$2").toUpperCase(java.util.Locale.ROOT));
-            value = env == null ? "" : env.trim();
-        }
+        // Hosts that cannot set JVM flags can use an environment variable, e.g. GEYSER_SIGNALING_PORT
+        String value = BedrockPorts.override(property);
         if (value.isEmpty()) {
             return 0;
         }

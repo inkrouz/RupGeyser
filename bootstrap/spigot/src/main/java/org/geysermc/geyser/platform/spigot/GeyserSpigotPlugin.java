@@ -42,6 +42,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.geysermc.geyser.network.BedrockPorts;
 import org.geysermc.geyser.FloodgateKeyLoader;
 import org.geysermc.geyser.GeyserBootstrap;
 import org.geysermc.geyser.GeyserImpl;
@@ -229,12 +230,10 @@ public class GeyserSpigotPlugin extends JavaPlugin implements GeyserBootstrap {
 
     /** The TCP port built-in signaling is going to use, resolved the same way GeyserImpl does it. */
     private int signalingPort() {
-        int port = Integer.getInteger("geyserSignalingPort", 0);
-        String env = System.getenv("GEYSER_SIGNALING_PORT");
-        if (port == 0 && env != null && env.matches("\\d{1,5}")) port = Integer.parseInt(env);
-        if (port == 0) port = geyserConfig.bedrock().signaling().port();
-        if (port == 0) port = geyserConfig.bedrock().cloneRemotePort() ? Bukkit.getPort() : geyserConfig.bedrock().port();
-        return port;
+        int bedrockPort = BedrockPorts.bedrockPort(BedrockPorts.hostUdpPort(), geyserConfig.bedrock().port(),
+            geyserConfig.bedrock().cloneRemotePort(), Bukkit.getPort());
+        return BedrockPorts.signalingPort(BedrockPorts.override("geyserSignalingPort"),
+            geyserConfig.bedrock().signaling().port(), bedrockPort);
     }
 
     public void onGeyserEnable() {
